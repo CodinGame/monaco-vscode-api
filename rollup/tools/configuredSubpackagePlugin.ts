@@ -78,7 +78,10 @@ export function configuredSubpackagePlugin(): rollup.Plugin {
   return subpackagePlugin({
     ignoreDependencies: [
       'trusted-types' /** only the types are used */,
-      'libsodium-wrappers' /** only the types are used, it's bundled in agentHostCryptoModule */
+      'libsodium-wrappers' /** only the types are used, it's bundled in agentHostCryptoModule */,
+      '@vscode/internal-github' /** only the types are used, the module is provided by the extension host */,
+      '@microsoft/dev-tunnels-connections' /** only the types are used, it's bundled in devTunnelsWebEntry */,
+      '@microsoft/dev-tunnels-management' /** only the types are used, it's bundled in devTunnelsWebEntry */
     ],
     getEntryGroups(entrypoints, options) {
       const serviceOverrideDir = nodePath.resolve(options.dir!, 'service-override')
