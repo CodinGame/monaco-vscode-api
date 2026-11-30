@@ -7,6 +7,8 @@ import { StartupKind } from 'vs/workbench/services/lifecycle/common/lifecycle'
 import { ILifecycleService } from 'vs/workbench/services/lifecycle/common/lifecycle.service'
 import { TimerService } from 'vs/workbench/services/timer/browser/timerService'
 import { ITimerService } from 'vs/workbench/services/timer/browser/timerService.service'
+import { IUnattendedRestartService } from 'vs/workbench/services/lifecycle/common/unattendedRestart.service'
+import { UnattendedRestartService } from 'vs/workbench/services/lifecycle/common/unattendedRestart'
 
 interface StartupKindResolver {
   (resolveDefault: () => StartupKind | undefined): StartupKind | undefined
@@ -48,7 +50,8 @@ export default function getServiceOverride(
 
   return {
     [ILifecycleService.toString()]: new SyncDescriptor(BrowserLifecycleServiceOverride),
-    [ITimerService.toString()]: new SyncDescriptor(TimerService)
+    [ITimerService.toString()]: new SyncDescriptor(TimerService),
+    [IUnattendedRestartService.toString()]: new SyncDescriptor(UnattendedRestartService, [], true)
   }
 }
 

@@ -57,7 +57,7 @@ import { CustomizationsTelemetryService } from 'vs/workbench/contrib/chat/browse
 import { ICustomizationsTelemetryService } from 'vs/workbench/contrib/chat/browser/aiCustomization/customizationsTelemetryService.service'
 import { ChatAttachmentResolveService } from 'vs/workbench/contrib/chat/browser/attachments/chatAttachmentResolveService'
 import { IChatAttachmentResolveService } from 'vs/workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.service'
-import { ChatAttachmentWidgetRegistry } from 'vs/workbench/contrib/chat/browser/attachments/chatAttachmentWidgetRegistry'
+import { DefaultChatAttachmentWidgetRegistry } from 'vs/workbench/contrib/chat/browser/attachments/defaultChatAttachmentWidgetRegistry'
 import { IChatAttachmentWidgetRegistry } from 'vs/workbench/contrib/chat/browser/attachments/chatAttachmentWidgetRegistry.service'
 import { ChatContextPickService } from 'vs/workbench/contrib/chat/browser/attachments/chatContextPickService'
 import { IChatContextPickService } from 'vs/workbench/contrib/chat/browser/attachments/chatContextPickService.service'
@@ -70,6 +70,36 @@ import {
   IChatWidgetService,
   IQuickChatService
 } from 'vs/workbench/contrib/chat/browser/chat.service'
+import { IChatEditPresentationService } from 'vs/workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.service'
+import { DefaultChatEditPresentationService } from 'vs/workbench/contrib/chat/browser/widget/chatContentParts/defaultChatEditPresentation'
+import { IScreenshotToolService } from 'vs/workbench/contrib/screenshotTool/browser/screenshotTool.service'
+import { ScreenshotToolService } from 'vs/workbench/contrib/screenshotTool/browser/screenshotToolService'
+import { IChatViewHostService } from 'vs/workbench/contrib/chat/browser/chatViewHost.service'
+import { ChatViewHostService } from 'vs/workbench/contrib/chat/browser/widgetHosts/viewPane/chatViewHostService'
+import { IChatUserImageAttachmentService } from 'vs/workbench/contrib/chat/browser/attachments/chatUserImageAttachments.service'
+import { ChatUserImageAttachmentService } from 'vs/workbench/contrib/chat/browser/attachments/chatUserImageAttachments'
+import { IChatViewSessionsListService } from 'vs/workbench/contrib/chat/common/chatViewSessionsListService.service'
+import { ChatViewSessionsListService } from 'vs/workbench/contrib/chat/common/chatViewSessionsListService'
+import { ICustomizationInstallationConfigurationService } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/customizationInstallationConfigurationService.service'
+import { CustomizationInstallationConfigurationService } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/customizationInstallationConfigurationService'
+import { ILocalChatAvailabilityService } from 'vs/workbench/contrib/chat/common/localChatAvailability.service'
+import { LocalChatAvailabilityService } from 'vs/workbench/contrib/chat/common/localChatAvailability'
+import { IWorktreeSendChoiceTargetService } from 'vs/workbench/contrib/chat/browser/agentSessions/worktreeSendChoiceTarget.service'
+import { WorktreeSendChoiceTargetService } from 'vs/workbench/contrib/chat/browser/agentSessions/worktreeSendChoiceTarget'
+import { IAgentHostWorktreeLocationsCache } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeFolderChoices.service'
+import { AgentHostWorktreeLocationsCache } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeFolderChoices'
+import { IAgentHostWorktreeSendChoiceService } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeSendChoice.service'
+import { AgentHostWorktreeSendChoice } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeSendChoice'
+import { IRemoteGitHubEnvironmentSharingService } from 'vs/platform/agentHost/common/missionControlEnvironment.service'
+import { RemoteGitHubEnvironmentSharingService } from 'vs/workbench/contrib/chat/browser/remoteAgentHost/remoteGitHubEnvironmentSharingService'
+import { IExtensionRemoteAgentHostsService } from 'vs/platform/agentHost/common/extensionRemoteAgentHosts.service'
+import { ExtensionRemoteAgentHostsService } from 'vs/platform/agentHost/common/extensionRemoteAgentHosts'
+import { ISessionAttentionService } from 'vs/workbench/contrib/sessions/common/sessionAttentionService.service'
+import { SessionAttentionService } from 'vs/workbench/contrib/sessions/browser/sessionAttentionService'
+import { ISessionsViewLocator } from 'vs/workbench/contrib/sessions/browser/views/sessionsView.service'
+import { SessionsViewLocator } from 'vs/workbench/contrib/sessions/browser/views/sessionsView'
+import { INewSessionWorktreeSendChoiceService } from 'vs/workbench/contrib/sessions/browser/chat/newSessionWorktreeSendChoice.service'
+import { NewSessionWorktreeSendChoiceService } from 'vs/workbench/contrib/sessions/browser/chat/newSessionWorktreeSendChoice'
 import 'vs/workbench/contrib/chat/browser/chat.shared.contribution'
 import { ChatEditingExplanationModelManager } from 'vs/workbench/contrib/chat/browser/chatEditing/chatEditingExplanationModelManager'
 import { IChatEditingExplanationModelManager } from 'vs/workbench/contrib/chat/browser/chatEditing/chatEditingExplanationModelManager.service'
@@ -276,6 +306,8 @@ import 'vs/workbench/contrib/chat/browser/attachments/chatReferenceAttachmentWid
 import 'vs/workbench/contrib/chat/browser/attachments/transcriptContextAttachmentWidget.contribution'
 import 'vs/workbench/api/browser/extensionHost.chat.contribution'
 import 'vs/workbench/contrib/chat/browser/agentSessions/experiments/agentSessionsExperiments.contribution'
+import 'vs/workbench/contrib/screenshotTool/browser/screenshotTool.contribution'
+import 'vs/workbench/contrib/sessions/browser/chatBackgroundActions'
 
 import petAssets from 'vs/workbench/contrib/chat/browser/widget/media/chatPet/**/*.png'
 
@@ -434,7 +466,7 @@ export default function getServiceOverride({
     ),
     [IPluginInstallService.toString()]: new SyncDescriptor(PluginInstallService, [], true),
     [IChatAttachmentWidgetRegistry.toString()]: new SyncDescriptor(
-      ChatAttachmentWidgetRegistry,
+      DefaultChatAttachmentWidgetRegistry,
       [],
       true
     ),
@@ -707,7 +739,66 @@ export default function getServiceOverride({
     [IComputerUseSetupService.toString()]: new SyncDescriptor(ComputerUseSetupService, [], true),
     [ICopilotExtensionsService.toString()]: new SyncDescriptor(CopilotExtensionsService, [], true),
     [ICopilotHomeService.toString()]: new SyncDescriptor(WorkbenchCopilotHomeService, [], true),
-    [ILocalModelService.toString()]: new SyncDescriptor(LocalModelService, [], true)
+    [ILocalModelService.toString()]: new SyncDescriptor(LocalModelService, [], true),
+    [IChatEditPresentationService.toString()]: new SyncDescriptor(
+      DefaultChatEditPresentationService,
+      [],
+      true
+    ),
+    [IScreenshotToolService.toString()]: new SyncDescriptor(ScreenshotToolService, [], true),
+    [IChatViewHostService.toString()]: new SyncDescriptor(ChatViewHostService, [], true),
+    [IChatUserImageAttachmentService.toString()]: new SyncDescriptor(
+      ChatUserImageAttachmentService,
+      [],
+      true
+    ),
+    [IChatViewSessionsListService.toString()]: new SyncDescriptor(
+      ChatViewSessionsListService,
+      [],
+      true
+    ),
+    [ICustomizationInstallationConfigurationService.toString()]: new SyncDescriptor(
+      CustomizationInstallationConfigurationService,
+      [],
+      true
+    ),
+    [ILocalChatAvailabilityService.toString()]: new SyncDescriptor(
+      LocalChatAvailabilityService,
+      [],
+      true
+    ),
+    [IWorktreeSendChoiceTargetService.toString()]: new SyncDescriptor(
+      WorktreeSendChoiceTargetService,
+      [],
+      true
+    ),
+    [IAgentHostWorktreeLocationsCache.toString()]: new SyncDescriptor(
+      AgentHostWorktreeLocationsCache,
+      [],
+      true
+    ),
+    [IAgentHostWorktreeSendChoiceService.toString()]: new SyncDescriptor(
+      AgentHostWorktreeSendChoice,
+      [() => Date.now()],
+      false
+    ),
+    [IRemoteGitHubEnvironmentSharingService.toString()]: new SyncDescriptor(
+      RemoteGitHubEnvironmentSharingService,
+      [],
+      true
+    ),
+    [IExtensionRemoteAgentHostsService.toString()]: new SyncDescriptor(
+      ExtensionRemoteAgentHostsService,
+      [],
+      true
+    ),
+    [ISessionAttentionService.toString()]: new SyncDescriptor(SessionAttentionService, [], true),
+    [ISessionsViewLocator.toString()]: new SyncDescriptor(SessionsViewLocator, [], true),
+    [INewSessionWorktreeSendChoiceService.toString()]: new SyncDescriptor(
+      NewSessionWorktreeSendChoiceService,
+      [],
+      true
+    )
   }
 }
 

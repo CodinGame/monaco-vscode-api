@@ -46,6 +46,7 @@ import {
 import { IViewDescriptorService } from 'vs/workbench/common/views.service'
 import 'vs/workbench/contrib/tasks/browser/task.contribution'
 import { IHostService } from 'vs/workbench/services/host/browser/host.service'
+import { IWorkspaceEditingService } from 'vs/workbench/services/workspaces/common/workspaceEditing.service'
 
 class CustomTaskService extends TaskService {
   constructor(
@@ -90,7 +91,8 @@ class CustomTaskService extends TaskService {
     @IInstantiationService _instantiationService: IInstantiationService,
     @IChatService _chatService: IChatService,
     @IChatAgentService _chatAgentService: IChatAgentService,
-    @IHostService _hostService: IHostService
+    @IHostService _hostService: IHostService,
+    @IWorkspaceEditingService _workspaceEditingService: IWorkspaceEditingService
   ) {
     super(
       _configurationService,
@@ -131,7 +133,8 @@ class CustomTaskService extends TaskService {
       _instantiationService,
       _chatService,
       _chatAgentService,
-      _hostService
+      _hostService,
+      _workspaceEditingService
     )
 
     if (forcedSupportedExecutions != null) {

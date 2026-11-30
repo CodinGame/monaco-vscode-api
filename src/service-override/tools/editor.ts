@@ -85,6 +85,7 @@ export type OpenEditor = (
 ) => Promise<ICodeEditor | undefined>
 
 class EmptyEditorGroup implements IEditorGroup, IEditorGroupView {
+  isOpeningEditor = false
   selectedEditors = []
   isSelected = () => false
   setSelection = unsupported
@@ -467,6 +468,7 @@ class StandaloneEditorGroup extends Disposable implements IEditorGroup, IEditorG
 
   private pane: StandaloneEditorPane | undefined
   public active: boolean = false
+  public isOpeningEditor: boolean = false
   constructor(
     public editor: IStandaloneCodeEditor,
     private openEditorFallback: OpenEditor | undefined,
@@ -847,6 +849,24 @@ export class MonacoDelegateEditorGroupsService<D extends IEditorGroupsService>
 
   deleteWorkingSet(workingSet: IEditorWorkingSet): void {
     return this.delegate.deleteWorkingSet(workingSet)
+  }
+
+  resolveWorkingSet: IEditorGroupsService['resolveWorkingSet'] = (workingSet) => {
+    return this.delegate.resolveWorkingSet(workingSet)
+  }
+
+  get isApplyingWorkingSet(): IEditorGroupsService['isApplyingWorkingSet'] {
+    return this.delegate.isApplyingWorkingSet
+  }
+
+  onDidChangeApplyingWorkingSet = this.delegate.onDidChangeApplyingWorkingSet
+
+  get supportsSplitting(): IEditorGroupsService['supportsSplitting'] {
+    return this.delegate.supportsSplitting
+  }
+
+  createEditorPart: IEditorGroupsService['createEditorPart'] = (options) => {
+    return this.delegate.createEditorPart(options)
   }
 
   get isReady(): IEditorGroupsService['isReady'] {

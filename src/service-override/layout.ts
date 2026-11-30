@@ -75,6 +75,16 @@ export class LayoutService extends Disposable implements ILayoutService, IWorkbe
   toggleMaximizedAuxiliaryBar = unsupported
   setAuxiliaryBarMaximized = unsupported
   isAuxiliaryBarMaximized = () => false
+  onDidChangeAuxiliaryBarMaximizeHidden = Event.None
+  hideAuxiliaryBarMaximize = () => Disposable.None
+  isAuxiliaryBarMaximizeHidden = () => false
+  getPanelSpacing = () => 0
+  onDidChangeChatPartVisibility = Event.None
+  hasChatPart = () => false
+  isEditorHiddenByChat = () => false
+  setEditorHiddenByChat = () => {}
+  setChatPartAnchor = () => {}
+  getChatPartPosition = (): Position.LEFT | Position.RIGHT => Position.LEFT
 
   getSize(part: Parts): IViewSize {
     return (

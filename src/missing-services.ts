@@ -469,6 +469,7 @@ import { IChatPasteTargetService } from 'vs/workbench/contrib/chat/browser/chat.
 import { IChatEditingExplanationModelManager } from 'vs/workbench/contrib/chat/browser/chatEditing/chatEditingExplanationModelManager.service'
 import { IChatPetService } from 'vs/workbench/contrib/chat/browser/chatPetService.service'
 import { IChatStatusItemService } from 'vs/workbench/contrib/chat/browser/chatStatus/chatStatusItemService.service'
+import { ChatSubmitRequestOutcome } from 'vs/workbench/contrib/chat/browser/chatSubmitRequestHandlerService'
 import { IChatSubmitRequestHandlerService } from 'vs/workbench/contrib/chat/browser/chatSubmitRequestHandlerService.service'
 import { IChatTipService } from 'vs/workbench/contrib/chat/browser/chatTipService.service.js'
 import { IChatContextService } from 'vs/workbench/contrib/chat/browser/contextContrib/chatContextService.service'
@@ -541,43 +542,42 @@ import { ITerminalSandboxService } from 'vs/platform/sandbox/common/terminalSand
 import { IChatDashboardService } from 'vs/sessions/browser/chatDashboardService.service'
 import { IMobileVisualViewport } from 'vs/sessions/browser/parts/mobile/mobileVisualViewport.service'
 import { ISessionsSetUpService } from 'vs/sessions/browser/sessionsSetUpService.service'
-import { IDevContainerAgentHostService } from 'vs/sessions/common/devContainerAgentHostService.service'
-import { IAgentFeedbackService } from 'vs/sessions/contrib/agentFeedback/browser/agentFeedbackService.service'
-import { IAquariumService } from 'vs/sessions/contrib/aquarium/browser/aquariumOverlay.service'
-import { ChangesViewMode } from 'vs/sessions/contrib/changes/common/changes.js'
-import { IChangesViewService } from 'vs/sessions/contrib/changes/common/changesViewService.service'
-import { ISessionChangesService } from 'vs/sessions/contrib/changes/common/sessionChangesService.service'
-import { ISessionsChatViewStateService } from 'vs/sessions/contrib/chat/browser/chatViewStateService.service'
-import { INewChatVoiceTargetService } from 'vs/sessions/contrib/chat/browser/newChatVoice.service'
-import { INewSessionComposerService } from 'vs/sessions/contrib/chat/browser/newSessionComposerService.service'
-import { ISessionArchiveNudgeService } from 'vs/sessions/contrib/chat/browser/sessionArchiveNudge.service'
-import { ISessionChatPillsDebugService } from 'vs/sessions/contrib/chat/browser/sessionChatInputToolbarDebug.service'
+import { IDevContainerAgentHostService } from 'vs/workbench/contrib/sessions/common/devContainerAgentHostService.service'
+import { IAgentFeedbackService } from 'vs/workbench/contrib/sessions/browser/agentFeedback.service'
+import { IAquariumService } from 'vs/workbench/contrib/sessions/browser/aquarium.service'
+import { ChangesViewMode } from 'vs/workbench/contrib/sessions/common/changes.js'
+import { IChangesViewService } from 'vs/workbench/contrib/sessions/common/changesViewService.service'
+import { ISessionChangesService } from 'vs/workbench/services/sessions/common/sessionChangesService.service'
+import { ISessionsChatViewStateService } from 'vs/workbench/contrib/sessions/browser/chat/chatViewStateService.service'
+import { INewChatVoiceTargetService } from 'vs/workbench/contrib/sessions/browser/chat/newChatVoice.service'
+import { INewSessionComposerService } from 'vs/workbench/contrib/sessions/browser/newSessionComposerService.service'
+import { ISessionArchiveNudgeService } from 'vs/workbench/contrib/sessions/browser/chat/sessionArchiveNudge.service'
+import { ISessionChatPillsDebugService } from 'vs/workbench/contrib/sessions/browser/chat/sessionChatInputToolbarDebug.service'
 import { ISessionTaskRunnerRegistry } from 'vs/sessions/contrib/chat/browser/sessionTaskRunner.service'
 import { ISessionsTasksService } from 'vs/sessions/contrib/chat/browser/sessionsTasksService.service'
-import { ICodeReviewService } from 'vs/sessions/contrib/codeReview/browser/codeReviewService.service'
-import { IDiffEditorOptionsService } from 'vs/sessions/contrib/editor/common/diffEditorOptionsService.service'
-import { IGitHubService as IGitHubSessionService } from 'vs/sessions/contrib/github/browser/githubService.service'
-import { IPullRequestIconCache } from 'vs/sessions/contrib/github/browser/pullRequestIconCache.service'
+import { ICodeReviewService } from 'vs/workbench/contrib/sessions/browser/codeReviewService.service'
+import { IDiffEditorOptionsService } from 'vs/workbench/services/editor/common/diffEditorOptionsService.service'
+import { IGitHubService as IGitHubSessionService } from 'vs/workbench/contrib/sessions/browser/github/githubService.service'
+import { IPullRequestIconCache } from 'vs/workbench/contrib/sessions/browser/github/pullRequestIconCache.service'
 import { ICloudSandboxTelemetryService } from 'vs/workbench/contrib/chat/browser/remoteAgentHost/cloudSandboxTelemetry.service'
 import { CloudSandboxLifecycleTelemetry } from 'vs/workbench/contrib/chat/browser/remoteAgentHost/cloudSandboxLifecycleTelemetry'
 import { IRemoteAgentHostConnectionCustomizationService } from 'vs/workbench/contrib/chat/browser/remoteAgentHost/remoteAgentHostConnectionCustomization.service'
-import { IAgentHostFilterService } from 'vs/sessions/services/agentHostFilter/common/agentHostFilter.service'
-import { ISessionsChatBackgroundService } from 'vs/sessions/services/chatBackground/browser/chatBackgroundService.service'
-import { IChatViewFactory } from 'vs/sessions/services/chatView/browser/chatViewFactory.service'
+import { IAgentHostFilterService } from 'vs/workbench/contrib/sessions/common/agentHostFilter.service'
+import { ISessionsChatBackgroundService } from 'vs/workbench/contrib/sessions/browser/chatBackgroundService.service'
+import { IChatViewFactory } from 'vs/workbench/contrib/sessions/browser/chatViewFactory.service'
 import { ICustomViewGridPartService } from 'vs/sessions/services/customView/browser/customViewGridPartService.service'
-import { ICustomViewService } from 'vs/sessions/services/customView/browser/customViewService.service'
-import { ISessionContext } from 'vs/sessions/services/sessions/browser/sessionContext.service'
-import { ISessionGroupsService } from 'vs/sessions/services/sessions/browser/sessionGroupsService.service'
-import { ISessionOpenTelemetryService } from 'vs/sessions/services/sessions/browser/sessionOpenTelemetryService.service'
-import { ISessionSectionOrderService } from 'vs/sessions/services/sessions/browser/sessionSectionOrderService.service'
-import { ISessionsListModelService } from 'vs/sessions/services/sessions/browser/sessionsListModelService.service'
-import { ISessionsPartService } from 'vs/sessions/services/sessions/browser/sessionsPartService.service'
-import { ISessionsProvidersService } from 'vs/sessions/services/sessions/browser/sessionsProvidersService.service'
-import { ISessionsRecentWorkspacesService } from 'vs/sessions/services/sessions/browser/sessionsRecentWorkspacesService.service'
-import { ISessionsService } from 'vs/sessions/services/sessions/browser/sessionsService.service'
+import { ICustomViewService } from 'vs/workbench/contrib/sessions/browser/customView.service'
+import { ISessionGroupsService } from 'vs/workbench/contrib/sessions/browser/sessionGroupsService.service'
+import { ISessionOpenTelemetryService } from 'vs/workbench/contrib/sessions/browser/sessionOpenTelemetryService.service'
+import { ISessionSectionOrderService } from 'vs/workbench/services/sessions/browser/sessionSectionOrderService.service'
+import { ISessionsListModelService } from 'vs/workbench/contrib/sessions/browser/sessionsListModelService.service'
+import { ISessionsPartService } from 'vs/workbench/services/sessions/browser/sessionsPartService.service'
+import { ISessionsProvidersService } from 'vs/workbench/contrib/sessions/browser/sessionsProvidersService.service'
+import { ISessionsRecentWorkspacesService } from 'vs/workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.service'
+import { ISessionsService } from 'vs/workbench/contrib/sessions/browser/sessionsService.service'
 import { ISessionsWindowUsageService } from 'vs/sessions/services/sessions/browser/sessionsWindowUsageService.service'
-import { ISessionChangesStatsCache } from 'vs/sessions/services/sessions/common/sessionChangesStatsCache.service'
-import { ISessionsManagementService } from 'vs/sessions/services/sessions/common/sessionsManagement.service'
+import { ISessionChangesStatsCache } from 'vs/workbench/services/sessions/common/sessionChangesStatsCache.service'
+import { ISessionsManagementService } from 'vs/workbench/contrib/sessions/common/sessionsManagement.service'
 import { IAgentsVoiceWindowService } from 'vs/workbench/contrib/agentsVoice/common/agentsVoice.service'
 import { IVoiceTranscriptStore } from 'vs/workbench/contrib/agentsVoice/common/voiceTranscriptStore.service'
 import { BrowserEditorInput } from 'vs/workbench/contrib/browserView/common/browserEditorInput'
@@ -629,7 +629,6 @@ import { IGitService } from 'vs/workbench/contrib/git/common/gitService.service.
 import { IGitHubUploadService } from 'vs/workbench/contrib/issue/browser/githubUploadService.service'
 import { RecordingState } from 'vs/workbench/contrib/issue/browser/recordingService'
 import { IRecordingService } from 'vs/workbench/contrib/issue/browser/recordingService.service'
-import { IScreenshotService } from 'vs/workbench/contrib/issue/browser/screenshotService.service'
 import { IMcpDevModeDebugging } from 'vs/workbench/contrib/mcp/common/mcpDevMode.service.js'
 import { IWorkbenchMcpGatewayService } from 'vs/workbench/contrib/mcp/common/mcpGatewayService.service.js'
 import { IMcpSandboxService } from 'vs/workbench/contrib/mcp/common/mcpSandboxService.service.js'
@@ -642,15 +641,15 @@ import { IAgentHostFileSystemService } from 'vs/workbench/services/agentHost/com
 import { IPowerService } from 'vs/workbench/services/power/common/powerService.service.js'
 import { FileSystemProviderCapabilities } from './service-override/files.js'
 import { IWSLRemoteAgentHostService } from 'vs/platform/agentHost/common/wslRemoteAgentHost.service.js'
-import { ISessionWorktreeCleanupService } from 'vs/sessions/contrib/sessionInputBanners/browser/sessionWorktreeCleanupService.service'
+import { ISessionWorktreeCleanupService } from 'vs/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.service'
 import { ISessionEditorWorkingSetService } from 'vs/sessions/contrib/layout/common/sessionEditorWorkingSet.service'
-import { IConnectionDiagnosticsService } from 'vs/sessions/contrib/providers/remoteAgentHost/browser/connectionDiagnostics.service'
+import { IConnectionDiagnosticsService } from 'vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/connectionDiagnostics.service'
 import { IRemoteSessionService } from 'vs/sessions/contrib/remoteSessions/common/remoteSessions.service'
 import { IRemoteSessionChatService } from 'vs/sessions/contrib/remoteSessions/browser/remoteSessionChatService.service'
 import { ISessionComparisonViewService } from 'vs/sessions/contrib/sessionComparison/browser/sessionComparisonViewService.service'
-import { IAICustomizationMcpServerCountService } from 'vs/sessions/contrib/sessions/browser/customizationMcpServerCount.service'
+import { IAICustomizationMcpServerCountService } from 'vs/workbench/contrib/sessions/browser/customizationMcpServerCount.service'
 import { IMcpWorkspaceInstallTargetService } from 'vs/workbench/services/mcp/common/mcpWorkspaceInstallTargetService.service'
-import { ISessionComparisonService } from 'vs/sessions/services/sessions/common/sessionComparison.service'
+import { ISessionComparisonService } from 'vs/workbench/contrib/sessions/common/sessionComparison.service'
 import { IPlatformCustomizationMarketplaceService } from 'vs/platform/customizationMarketplace/common/platformCustomizationMarketplaceService.service'
 import { ICustomizationMarketplaceService } from 'vs/platform/customizationMarketplace/common/customizationMarketplaceService.service'
 import { ICopilotConnectorsService } from 'vs/workbench/contrib/chat/browser/aiCustomization/copilotConnectorsService.service'
@@ -683,7 +682,7 @@ import {
   IAgentHostPolicyContinuationPresenter,
   IAgentHostPolicyContinuationService
 } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostPolicyContinuation.service'
-import { IAgentsWindowExtensionSuggestionsService } from 'vs/sessions/contrib/extensions/browser/agentsWindowExtensionSuggestions.service'
+import { IAgentsWindowExtensionSuggestionsService } from 'vs/workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.service'
 import { IArtifactIntegrationRegistry } from 'vs/platform/artifactIntegrations/common/artifactIntegrationRegistry.service'
 import { IChatOpenDiagnosticsService } from 'vs/workbench/contrib/chat/common/chatOpenDiagnosticsService.service'
 import { IChatSessionReviewPreferencesService } from 'vs/workbench/contrib/chat/common/editing/chatSessionReviewPreferences.service'
@@ -695,15 +694,58 @@ import { ICopilotHomeService } from 'vs/platform/environment/common/copilotHome.
 import { IGetStartedChecklistService } from 'vs/sessions/contrib/getStarted/browser/getStartedChecklistService.service'
 import { GetStartedChecklistMode } from 'vs/sessions/contrib/getStarted/common/getStartedChecklist'
 import { IGitHubCredentialBroker } from 'vs/platform/github/common/remote/ipc.service'
-import { IInboxCanvasHostService } from 'vs/sessions/contrib/inboxOne/browser/inboxCanvasHost.service'
-import { IInboxNotificationsService } from 'vs/sessions/contrib/inboxOne/common/inboxNotificationsService.service'
 import { ILocalModelService } from 'vs/workbench/services/agentHost/common/localModelService.service'
-import { IPinnedCanvasService } from 'vs/sessions/contrib/canvases/browser/pinnedCanvases.service'
-import { ISessionActivityBarActivityService } from 'vs/sessions/services/activity/common/sessionActivityBarActivityService.service'
-import { IWindowCanvasService } from 'vs/sessions/services/canvas/browser/windowCanvasService.service'
-import { IWorktreeSuggestionService } from 'vs/sessions/contrib/worktreeSuggestion/browser/worktreeSuggestionService.service'
-import { WorktreeSuggestionVariant } from 'vs/sessions/contrib/worktreeSuggestion/common/worktreeSuggestion'
+import { IPinnedCanvasService } from 'vs/workbench/contrib/sessions/browser/pinnedCanvases.service'
+import { ISessionActivityBarActivityService } from 'vs/workbench/contrib/sessions/common/sessionActivityBarActivityService.service'
+import { IWindowCanvasService } from 'vs/workbench/contrib/sessions/browser/windowCanvas.service'
+import { IWorktreeSuggestionService } from 'vs/workbench/contrib/sessions/browser/worktreeSuggestion/worktreeSuggestionService.service'
+import { WorktreeSuggestionVariant } from 'vs/workbench/contrib/sessions/common/worktreeSuggestion'
 
+import { IAgentHostWorktreeChatResolverService } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeChatResolver.service'
+import { IAgentHostWorktreeLocations } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeLocationsService.service'
+import { IAgentHostWorktreeLocationsCache } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeFolderChoices.service'
+import { IAgentHostWorktreeSendChoiceService } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeSendChoice.service'
+import { IAgentsChatPartFrame } from 'vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartFrame.service'
+import { IAgentsChatPartService } from 'vs/workbench/contrib/sessions/browser/agentsView/agentsChatPart.service'
+import { IAgentsViewProvidersService } from 'vs/workbench/contrib/sessions/browser/agentsView/agentsViewProviders.service'
+import { IChangesEditorScope } from 'vs/workbench/contrib/sessions/common/changesViewService.service'
+import { IChatEditPresentationService } from 'vs/workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.service'
+import { IChatHostOpenerService } from 'vs/workbench/services/sessions/browser/chatHostOpener.service'
+import { IChatUserImageAttachmentService } from 'vs/workbench/contrib/chat/browser/attachments/chatUserImageAttachments.service'
+import { IChatViewHostService } from 'vs/workbench/contrib/chat/browser/chatViewHost.service'
+import { IChatViewSessionsListService } from 'vs/workbench/contrib/chat/common/chatViewSessionsListService.service'
+import { IChatWindowService } from 'vs/workbench/contrib/chatWindow/browser/chatWindow.service'
+import { IChatWindowTerminalsService } from 'vs/sessions/contrib/terminal/browser/chatWindowTerminals.service'
+import { ICustomizationInstallationConfigurationService } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/customizationInstallationConfigurationService.service'
+import { IEditorWindowChatPartService } from 'vs/workbench/contrib/sessions/browser/agentsView/agentsChatPartContribution.service'
+import { IEditorWindowComposerFoldersService } from 'vs/workbench/contrib/sessions/browser/editorWindow/editorWindowComposerFolders.service'
+import { IEditorWindowSessionsPresenterService } from 'vs/workbench/contrib/sessions/browser/editorWindow/editorWindowSessionsPresenter.service'
+import { IEditorWindowSessionsRuntime } from 'vs/workbench/contrib/sessions/browser/editorWindow/editorWindowSessionsRuntime.service'
+import { IEditorWindowShownChatService } from 'vs/workbench/contrib/sessions/browser/agentsView/editorWindowMainSessionHost.service'
+import { IExtensionRemoteAgentHostsService } from 'vs/platform/agentHost/common/extensionRemoteAgentHosts.service'
+import {
+  IFocusedSessionHostService,
+  ISessionHost,
+  ISessionHostService
+} from 'vs/workbench/services/sessions/browser/sessionHost.service'
+import { ILocalChatAvailabilityService } from 'vs/workbench/contrib/chat/common/localChatAvailability.service'
+import { INewSessionWorktreeSendChoiceService } from 'vs/workbench/contrib/sessions/browser/chat/newSessionWorktreeSendChoice.service'
+import { IRemoteGitHubEnvironmentSharingService } from 'vs/platform/agentHost/common/missionControlEnvironment.service'
+import { IScheduledChatsService } from 'vs/workbench/contrib/sessions/browser/scheduledChatsService.service'
+import { IScreenshotToolService } from 'vs/workbench/contrib/screenshotTool/browser/screenshotTool.service'
+import { ISessionAttentionService } from 'vs/workbench/contrib/sessions/common/sessionAttentionService.service'
+import { ISessionDraftsService } from 'vs/workbench/contrib/sessions/browser/sessionDraftsService.service'
+import { ISessionRepositoryPicker } from 'vs/workbench/contrib/sessions/browser/sessionRepositoryPicker.service'
+import { ISessionsHostLayoutService } from 'vs/workbench/services/sessions/browser/sessionsHostLayoutService.service'
+import { ISessionsListPresentation } from 'vs/workbench/contrib/sessions/browser/sessionsListPresentation.service'
+import { ISessionsNavigationService } from 'vs/workbench/contrib/sessions/browser/sessionsNavigationService.service'
+import { ISessionsViewLocator } from 'vs/workbench/contrib/sessions/browser/views/sessionsView.service'
+import { ISideChatPlacementService } from 'vs/workbench/contrib/sessions/browser/sideChatPlacement.service'
+import { ISizeService } from 'vs/platform/theme/common/sizeService.service'
+import { IUnattendedRestartService } from 'vs/workbench/services/lifecycle/common/unattendedRestart.service'
+import { IUntitledDocumentTelemetryService } from 'vs/workbench/services/untitled/common/untitledDocumentTelemetry.service'
+import { IWorkspaceFolderLocationService } from 'vs/platform/workspace/common/folderLocations.service'
+import { IWorktreeSendChoiceTargetService } from 'vs/workbench/contrib/chat/browser/agentSessions/worktreeSendChoiceTarget.service'
 /**
  * Editor services: all editor service that are not defined in vs/editor/standalone/
  */
@@ -940,6 +982,7 @@ class BrowserResourceService implements IBrowserResourceService {
 }
 registerSingleton(IBrowserResourceService, BrowserResourceService, InstantiationType.Delayed)
 class EmptyEditorGroup implements IEditorGroup, IEditorGroupView {
+  isOpeningEditor: IEditorGroupView['isOpeningEditor'] = false
   selectedEditors: IEditorGroup['selectedEditors'] = []
   isSelected: IEditorGroup['isSelected'] = () => false
   @Unsupported
@@ -1049,6 +1092,7 @@ class EmptyEditorGroup implements IEditorGroup, IEditorGroupView {
 }
 const fakeActiveGroup = new EmptyEditorGroup()
 class EmptyEditorPart implements IEditorPart {
+  supportsSplitting: IEditorPart['supportsSplitting'] = false
   onWillDispose: IEditorPart['onWillDispose'] = Event.None
   windowId: IEditorPart['windowId'] = mainWindow.vscodeWindowId
   hasMaximizedGroup: IEditorPart['hasMaximizedGroup'] = () => false
@@ -1124,6 +1168,12 @@ class EmptyEditorPart implements IEditorPart {
   createEditorDropTarget: IEditorPart['createEditorDropTarget'] = unsupported
 }
 class EmptyEditorGroupsService implements IEditorGroupsService {
+  @Unsupported
+  createEditorPart: IEditorGroupsService['createEditorPart'] = unsupported
+  isApplyingWorkingSet: IEditorGroupsService['isApplyingWorkingSet'] = false
+  onDidChangeApplyingWorkingSet: IEditorGroupsService['onDidChangeApplyingWorkingSet'] = Event.None
+  resolveWorkingSet: IEditorGroupsService['resolveWorkingSet'] = () => undefined
+  supportsSplitting: IEditorGroupsService['supportsSplitting'] = false
   activeModalEditorPart: IModalEditorPart | undefined
   @Unsupported
   getScopedInstantiationService: IEditorGroupsService['getScopedInstantiationService'] = unsupported
@@ -2052,6 +2102,9 @@ class EditSessionIdentityService implements IEditSessionIdentityService {
 }
 registerSingleton(IEditSessionIdentityService, EditSessionIdentityService, InstantiationType.Eager)
 class WorkspaceEditingService implements IWorkspaceEditingService {
+  onWillRemoveFolders: IWorkspaceEditingService['onWillRemoveFolders'] = Event.None
+  @Unsupported
+  setFolderLocation: IWorkspaceEditingService['setFolderLocation'] = unsupported
   _serviceBrand: undefined
   @Unsupported
   addFolders: IWorkspaceEditingService['addFolders'] = unsupported
@@ -2608,6 +2661,7 @@ class TextEditorService implements ITextEditorService {
 }
 registerSingleton(ITextEditorService, TextEditorService, InstantiationType.Eager)
 class EditorResolverService implements IEditorResolverService {
+  onWillSetDefaultEditor: IEditorResolverService['onWillSetDefaultEditor'] = Event.None
   @Unsupported
   getAllUserAssociations: IEditorResolverService['getAllUserAssociations'] = unsupported
   _serviceBrand: undefined
@@ -2798,6 +2852,10 @@ class TreeViewsDnDService implements ITreeViewsDnDService {
 }
 registerSingleton(ITreeViewsDnDService, TreeViewsDnDService, InstantiationType.Delayed)
 class BreadcrumbsService implements IBreadcrumbsService {
+  onDidChangeEditorTypeControl: IBreadcrumbsService['onDidChangeEditorTypeControl'] = Event.None
+  registerEditorTypeControl: IBreadcrumbsService['registerEditorTypeControl'] = () =>
+    Disposable.None
+  getEditorTypeControl: IBreadcrumbsService['getEditorTypeControl'] = () => undefined
   _serviceBrand: undefined
   register: IBreadcrumbsService['register'] = () => Disposable.None
   getWidget: IBreadcrumbsService['getWidget'] = () => undefined
@@ -2813,6 +2871,7 @@ class OutlineService implements IOutlineService {
 }
 registerSingleton(IOutlineService, OutlineService, InstantiationType.Eager)
 class UpdateService implements IUpdateService {
+  setEarlyStagingDefault: IUpdateService['setEarlyStagingDefault'] = async () => {}
   _serviceBrand: undefined
   onStateChange: IUpdateService['onStateChange'] = Event.None
   state: IUpdateService['state'] = State.Uninitialized
@@ -3544,6 +3603,7 @@ registerSingleton(
   InstantiationType.Delayed
 )
 class ChatService implements IChatService {
+  consumePendingRequest: IChatService['consumePendingRequest'] = () => {}
   _serviceBrand: undefined
   onDidAcceptRequest: IChatService['onDidAcceptRequest'] = Event.None
   @Unsupported
@@ -3939,6 +3999,8 @@ registerSingleton(
   InstantiationType.Delayed
 )
 class ExtensionManifestPropertiesService implements IExtensionManifestPropertiesService {
+  isEligibleForSessionsWindowAutoEnablement: IExtensionManifestPropertiesService['isEligibleForSessionsWindowAutoEnablement'] =
+    () => false
   _serviceBrand: undefined
   @Unsupported
   prefersExecuteOnUI: IExtensionManifestPropertiesService['prefersExecuteOnUI'] = unsupported
@@ -4286,6 +4348,8 @@ class UserDataSyncAccountService implements IUserDataSyncAccountService {
 }
 registerSingleton(IUserDataSyncAccountService, UserDataSyncAccountService, InstantiationType.Eager)
 class ChatWidgetService implements IChatWidgetService {
+  registerWidgetRevealer: IChatWidgetService['registerWidgetRevealer'] = () => Disposable.None
+  revealChatView: IChatWidgetService['revealChatView'] = async () => undefined
   _serviceBrand: undefined
   getWidgetsByLocations: IChatWidgetService['getWidgetsByLocations'] = () => []
   onDidAddWidget: IChatWidgetService['onDidAddWidget'] = Event.None
@@ -4790,9 +4854,6 @@ class LanguageModelsService implements ILanguageModelsService {
   migrateLanguageModelsProviderGroup: ILanguageModelsService['migrateLanguageModelsProviderGroup'] =
     unsupported
 
-  getRecentlyUsedModelIds: ILanguageModelsService['getRecentlyUsedModelIds'] = () => []
-  addToRecentlyUsedList: ILanguageModelsService['addToRecentlyUsedList'] = () => {}
-  clearRecentlyUsedList: ILanguageModelsService['clearRecentlyUsedList'] = () => {}
   @Unsupported
   getModelsControlManifest: ILanguageModelsService['getModelsControlManifest'] = unsupported
   onDidChangeModelsControlManifest: ILanguageModelsService['onDidChangeModelsControlManifest'] =
@@ -5619,6 +5680,9 @@ class FakeContextKeyService implements IContextKeyService, IScopedContextKeyServ
 }
 
 class LanguageModelToolsService implements ILanguageModelToolsService {
+  @Unsupported
+  createFullReferenceNameResolver: ILanguageModelToolsService['createFullReferenceNameResolver'] =
+    unsupported
   _serviceBrand: undefined
   getTool: ILanguageModelToolsService['getTool'] = () => undefined
   getToolByName: ILanguageModelToolsService['getToolByName'] = () => undefined
@@ -5734,6 +5798,8 @@ class NullToolResultCompressor implements IToolResultCompressor {
 registerSingleton(IToolResultCompressor, NullToolResultCompressor, InstantiationType.Delayed)
 
 class IssueFormService implements IIssueFormService {
+  @Unsupported
+  createGitHubIssue: IIssueFormService['createGitHubIssue'] = unsupported
   _serviceBrand: undefined
   searchGitHubIssues: IIssueFormService['searchGitHubIssues'] = async () => []
   @Unsupported
@@ -6432,6 +6498,14 @@ class ChatOutputRendererService implements IChatOutputRendererService {
 registerSingleton(IChatOutputRendererService, ChatOutputRendererService, InstantiationType.Delayed)
 
 class ChatSessionsService implements IChatSessionsService {
+  archivedSessionItems: IChatSessionsService['archivedSessionItems'] = constObservable({
+    available: false,
+    state: 'idle'
+  })
+  registerChatSessionItemArchiveProvider: IChatSessionsService['registerChatSessionItemArchiveProvider'] =
+    () => Disposable.None
+  acquireArchivedSessionItems: IChatSessionsService['acquireArchivedSessionItems'] = () =>
+    Disposable.None
   _serviceBrand: undefined
   onDidChangeInProgress: IChatSessionsService['onDidChangeInProgress'] = Event.None
   getAllChatSessionContributions: IChatSessionsService['getAllChatSessionContributions'] = () => []
@@ -6645,6 +6719,9 @@ registerSingleton(
 )
 
 class NullChatPhoneInputPresenter implements IChatPhoneInputPresenter {
+  registerSessionModelPicker: IChatPhoneInputPresenter['registerSessionModelPicker'] = () =>
+    Disposable.None
+  getSessionModelPicker: IChatPhoneInputPresenter['getSessionModelPicker'] = () => undefined
   _serviceBrand: undefined
   enabled: IChatPhoneInputPresenter['enabled'] = constObservable(false)
   showCombinedModeAndModelSheet: IChatPhoneInputPresenter['showCombinedModeAndModelSheet'] =
@@ -7129,10 +7206,16 @@ const nullAICustomizationItemSource: IAICustomizationItemSource = {
   fetchProviderItems: async () => [],
   fetchAICustomizationItems: async () => [],
   fetchSourceFolders: (async () => []) satisfies IAICustomizationItemSource['fetchSourceFolders'],
+  fetchSectionNotices: async () => [],
   dispose: () => {}
 }
 
 class NullAICustomizationItemsModel implements IAICustomizationItemsModel {
+  createSessionModel: IAICustomizationItemsModel['createSessionModel'] = () => ({
+    model: this,
+    dispose: () => {}
+  })
+  getSectionNotices: IAICustomizationItemsModel['getSectionNotices'] = () => constObservable([])
   _serviceBrand: undefined
   getItems: IAICustomizationItemsModel['getItems'] = () => constObservable([])
   getActiveItemSource: IAICustomizationItemsModel['getActiveItemSource'] = () =>
@@ -7263,6 +7346,7 @@ class PluginInstallService implements IPluginInstallService {
 registerSingleton(IPluginInstallService, PluginInstallService, InstantiationType.Delayed)
 
 class ChatAttachmentWidgetRegistry implements IChatAttachmentWidgetRegistry {
+  hasFactory: IChatAttachmentWidgetRegistry['hasFactory'] = () => false
   _serviceBrand: undefined
   registerFactory: IChatAttachmentWidgetRegistry['registerFactory'] = () => Disposable.None
   createWidget: IChatAttachmentWidgetRegistry['createWidget'] = () => undefined
@@ -7498,6 +7582,8 @@ class ChatImageCarouselService implements IChatImageCarouselService {
 registerSingleton(IChatImageCarouselService, ChatImageCarouselService, InstantiationType.Delayed)
 
 class BrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
+  @Unsupported
+  getNetworkFileSystem: IBrowserViewWorkbenchService['getNetworkFileSystem'] = unsupported
   _serviceBrand: undefined
   resolveNetwork: IBrowserViewWorkbenchService['resolveNetwork'] = () => undefined
   acquireNetwork: IBrowserViewWorkbenchService['acquireNetwork'] = async () => ({
@@ -7653,6 +7739,8 @@ registerSingleton(
 )
 
 class AgentHostConnectionsService implements IAgentHostConnectionsService {
+  registerSessionResourceAlias: IAgentHostConnectionsService['registerSessionResourceAlias'] = () =>
+    Disposable.None
   _serviceBrand: undefined
   onDidChangeConnections: IAgentHostConnectionsService['onDidChangeConnections'] = Event.None
   onDidChangeSessionResolution: IAgentHostConnectionsService['onDidChangeSessionResolution'] =
@@ -7686,6 +7774,10 @@ registerSingleton(
 )
 
 class AgentHostNewSessionFolderService implements IAgentHostNewSessionFolderService {
+  isNewWorktree: IAgentHostNewSessionFolderService['isNewWorktree'] = () => false
+  setNewWorktree: IAgentHostNewSessionFolderService['setNewWorktree'] = () => {}
+  isIsolationChosen: IAgentHostNewSessionFolderService['isIsolationChosen'] = () => false
+  setIsolationChosen: IAgentHostNewSessionFolderService['setIsolationChosen'] = () => {}
   _serviceBrand: undefined
   onDidChangeFolder: IAgentHostNewSessionFolderService['onDidChangeFolder'] = Event.None
   getFolder: IAgentHostNewSessionFolderService['getFolder'] = () => undefined
@@ -7792,6 +7884,7 @@ class OnboardingService implements IOnboardingService {
 registerSingleton(IOnboardingService, OnboardingService, InstantiationType.Delayed)
 
 class OnboardingScenarioService implements IOnboardingScenarioService {
+  onDidReachWouldShow: IOnboardingScenarioService['onDidReachWouldShow'] = Event.None
   _serviceBrand: undefined
   isPresenting: IOnboardingScenarioService['isPresenting'] = constObservable(false)
   start: IOnboardingScenarioService['start'] = () => {}
@@ -7825,6 +7918,10 @@ registerSingleton(
 )
 
 class AgentHostUntitledProvisionalSessionService implements IAgentHostUntitledProvisionalSessionService {
+  prepareSessionConfig: IAgentHostUntitledProvisionalSessionService['prepareSessionConfig'] =
+    async () => {}
+  getPreparedSessionConfig: IAgentHostUntitledProvisionalSessionService['getPreparedSessionConfig'] =
+    () => undefined
   _serviceBrand: undefined
 
   onDidChange: IAgentHostUntitledProvisionalSessionService['onDidChange'] = Event.None
@@ -7858,13 +7955,6 @@ registerSingleton(
   AgentHostUntitledProvisionalSessionService,
   InstantiationType.Delayed
 )
-
-class ScreenshotService implements IScreenshotService {
-  _serviceBrand: undefined
-  captureScreenshot: IScreenshotService['captureScreenshot'] = async () => undefined
-}
-
-registerSingleton(IScreenshotService, ScreenshotService, InstantiationType.Delayed)
 
 class RecordingService implements IRecordingService {
   _serviceBrand: undefined
@@ -8033,7 +8123,7 @@ class VoiceSessionController implements IVoiceSessionController {
   markUserCancelled: IVoiceSessionController['markUserCancelled'] = () => {}
   setTargetSession: IVoiceSessionController['setTargetSession'] = () => {}
   setDraftTarget: IVoiceSessionController['setDraftTarget'] = () => {}
-  newSessionAsTarget: IVoiceSessionController['newSessionAsTarget'] = () => {}
+  newSessionAsTarget: IVoiceSessionController['newSessionAsTarget'] = async () => false
   setActiveSessionShown: IVoiceSessionController['setActiveSessionShown'] = () => {}
   promoteDraftTarget: IVoiceSessionController['promoteDraftTarget'] = () => {}
   activateSession: IVoiceSessionController['activateSession'] = () => {}
@@ -8047,6 +8137,8 @@ class VoiceSessionController implements IVoiceSessionController {
 registerSingleton(IVoiceSessionController, VoiceSessionController, InstantiationType.Delayed)
 
 class VoiceToolDispatchService implements IVoiceToolDispatchService {
+  @Unsupported
+  createChatSession: IVoiceToolDispatchService['createChatSession'] = unsupported
   _serviceBrand: undefined
   setDelegate: IVoiceToolDispatchService['setDelegate'] = () => {}
   dispatchToolCall: IVoiceToolDispatchService['dispatchToolCall'] = async () => ''
@@ -8108,6 +8200,9 @@ class AgentHostEnablementService implements IAgentHostEnablementService {
 registerSingleton(IAgentHostEnablementService, AgentHostEnablementService, InstantiationType.Eager)
 
 class AgentHostCustomizationService implements IAgentHostCustomizationService {
+  getHostPermissions: IAgentHostCustomizationService['getHostPermissions'] = () => undefined
+  @Unsupported
+  setHostPermissions: IAgentHostCustomizationService['setHostPermissions'] = unsupported
   _serviceBrand: undefined
   onDidChangeCustomAgents: IAgentHostCustomizationService['onDidChangeCustomAgents'] = Event.None
   onDidChangeCustomizations: IAgentHostCustomizationService['onDidChangeCustomizations'] =
@@ -8310,16 +8405,16 @@ class ChatPetService implements IChatPetService {
   _serviceBrand: undefined
   enabled: IChatPetService['enabled'] = constObservable(false)
   color: IChatPetService['color'] = constObservable('stable')
-  onTheRun: IChatPetService['onTheRun'] = constObservable(false)
   scale: IChatPetService['scale'] = constObservable(1)
   unlockedAchievements: IChatPetService['unlockedAchievements'] = constObservable([])
   unseenAchievements: IChatPetService['unseenAchievements'] = constObservable([])
   selectedAccessory: IChatPetService['selectedAccessory'] = constObservable(undefined)
   onDidUnlockAchievement: IChatPetService['onDidUnlockAchievement'] = Event.None
   horizontalPosition: IChatPetService['horizontalPosition'] = constObservable(undefined)
+  getWindowColor: IChatPetService['getWindowColor'] = () => this.color
+  getWindowAccessory: IChatPetService['getWindowAccessory'] = () => this.selectedAccessory
   toggle: IChatPetService['toggle'] = () => false
   setColor: IChatPetService['setColor'] = () => {}
-  setOnTheRun: IChatPetService['setOnTheRun'] = () => {}
   setScale: IChatPetService['setScale'] = () => {}
   resetScale: IChatPetService['resetScale'] = () => {}
   unlockAchievement: IChatPetService['unlockAchievement'] = () => false
@@ -8391,7 +8486,9 @@ registerSingleton(IChatSpeechToTextService, ChatSpeechToTextService, Instantiati
 class ChatSubmitRequestHandlerService implements IChatSubmitRequestHandlerService {
   _serviceBrand: undefined
   register: IChatSubmitRequestHandlerService['register'] = () => Disposable.None
-  tryHandle: IChatSubmitRequestHandlerService['tryHandle'] = async () => false
+  tryHandle: IChatSubmitRequestHandlerService['tryHandle'] = async () => ({
+    outcome: ChatSubmitRequestOutcome.Continue
+  })
 }
 
 registerSingleton(
@@ -8695,20 +8792,27 @@ registerSingleton(ICustomViewGridPartService, CustomViewGridPartService, Instant
 class SessionsPartService implements ISessionsPartService {
   _serviceBrand: undefined
   shownChatCount: ISessionsPartService['shownChatCount'] = constObservable(0)
-  getSessionAtPosition: ISessionsPartService['getSessionAtPosition'] = () => undefined
-  updateVisibleSessions: ISessionsPartService['updateVisibleSessions'] = () => {}
-  setContentVisible: ISessionsPartService['setContentVisible'] = () => {}
-  onDidFocusSession: ISessionsPartService['onDidFocusSession'] = Event.None
-  toggleMaximizeSession: ISessionsPartService['toggleMaximizeSession'] = () => {}
-  onDidToggleMaximizeSession: ISessionsPartService['onDidToggleMaximizeSession'] = Event.None
-  focusSession: ISessionsPartService['focusSession'] = () => {}
-  getSessionView: ISessionsPartService['getSessionView'] = () => undefined
-  getFocusedSessionView: ISessionsPartService['getFocusedSessionView'] = () => undefined
+  updatePanes: ISessionsPartService['updatePanes'] = () => {}
   getGridLayout: ISessionsPartService['getGridLayout'] = () => undefined
-  getNeighborSession: ISessionsPartService['getNeighborSession'] = () => undefined
+  getPaneAtPosition: ISessionsPartService['getPaneAtPosition'] = () => undefined
+  getNeighborPane: ISessionsPartService['getNeighborPane'] = () => undefined
+  getViewOfPane: ISessionsPartService['getViewOfPane'] = () => undefined
   getSessionPlacement: ISessionsPartService['getSessionPlacement'] = () => undefined
   resizeSession: ISessionsPartService['resizeSession'] = () => {}
+  resizePane: ISessionsPartService['resizePane'] = () => {}
   onDidInteractWithGrid: ISessionsPartService['onDidInteractWithGrid'] = Event.None
+  setContentVisible: ISessionsPartService['setContentVisible'] = () => {}
+  onDidFocusPane: ISessionsPartService['onDidFocusPane'] = Event.None
+  toggleMaximizePane: ISessionsPartService['toggleMaximizePane'] = () => {}
+  onDidToggleMaximizeSession: ISessionsPartService['onDidToggleMaximizeSession'] = Event.None
+  focusNewSessionSlot: ISessionsPartService['focusNewSessionSlot'] = () => {}
+  focusPane: ISessionsPartService['focusPane'] = () => {}
+  getSessionView: ISessionsPartService['getSessionView'] = () => undefined
+  getFocusedSessionView: ISessionsPartService['getFocusedSessionView'] = () => undefined
+  focusViewOfHost: ISessionsPartService['focusViewOfHost'] = () => {}
+  getActiveSessionView: ISessionsPartService['getActiveSessionView'] = () => undefined
+  getSessionViewOfHost: ISessionsPartService['getSessionViewOfHost'] = () => undefined
+  getPaneIdOfHost: ISessionsPartService['getPaneIdOfHost'] = () => undefined
   @Unsupported
   getProgressIndicator: ISessionsPartService['getProgressIndicator'] = unsupported
 }
@@ -8833,6 +8937,10 @@ class AutomationDialogService implements IAutomationDialogService {
 registerSingleton(IAutomationDialogService, AutomationDialogService, InstantiationType.Delayed)
 
 class ChangesViewService implements IChangesViewService {
+  @Unsupported
+  getSessionChanges: IChangesViewService['getSessionChanges'] = unsupported
+  activeSessionBaseBranchFullNameObs: IChangesViewService['activeSessionBaseBranchFullNameObs'] =
+    constObservable(undefined)
   _serviceBrand: undefined
   activeSessionResourceObs: IChangesViewService['activeSessionResourceObs'] =
     constObservable(undefined)
@@ -8879,6 +8987,7 @@ class ChangesViewService implements IChangesViewService {
 registerSingleton(IChangesViewService, ChangesViewService, InstantiationType.Delayed)
 
 class SessionChangesService implements ISessionChangesService {
+  getChatResource: ISessionChangesService['getChatResource'] = () => undefined
   _serviceBrand: undefined
   activeSessionUncommittedChangesCountObs: ISessionChangesService['activeSessionUncommittedChangesCountObs'] =
     constObservable(undefined)
@@ -8921,6 +9030,7 @@ class SessionsTasksService implements ISessionsTasksService {
 registerSingleton(ISessionsTasksService, SessionsTasksService, InstantiationType.Delayed)
 
 class ChatViewFactory implements IChatViewFactory {
+  inputEditorOptions: IChatViewFactory['inputEditorOptions'] = undefined
   _serviceBrand: undefined
   @Unsupported
   createNewChatView: IChatViewFactory['createNewChatView'] = unsupported
@@ -9003,6 +9113,9 @@ class NewChatVoiceTargetService implements INewChatVoiceTargetService {
 registerSingleton(INewChatVoiceTargetService, NewChatVoiceTargetService, InstantiationType.Delayed)
 
 class NewSessionComposerService implements INewSessionComposerService {
+  getComposer: INewSessionComposerService['getComposer'] = () => undefined
+  onDidSelectAgent: INewSessionComposerService['onDidSelectAgent'] = Event.None
+  notifyUserAgentSelection: INewSessionComposerService['notifyUserAgentSelection'] = () => {}
   _serviceBrand: undefined
   activeComposer: INewSessionComposerService['activeComposer'] = constObservable(undefined)
   workspaceSelection: INewSessionComposerService['workspaceSelection'] = constObservable(undefined)
@@ -9039,6 +9152,7 @@ registerSingleton(
 )
 
 class AgentHostByokLmHandler implements IAgentHostByokLmHandler {
+  onDidDelta: IAgentHostByokLmHandler['onDidDelta'] = Event.None
   _serviceBrand: undefined
   onDidChangeModels: IAgentHostByokLmHandler['onDidChangeModels'] = undefined
   @Unsupported
@@ -9087,6 +9201,8 @@ class DiffEditorOptionsService implements IDiffEditorOptionsService {
 registerSingleton(IDiffEditorOptionsService, DiffEditorOptionsService, InstantiationType.Delayed)
 
 class GitHubSessionService implements IGitHubSessionService {
+  @Unsupported
+  getSessionPullRequest: IGitHubSessionService['getSessionPullRequest'] = unsupported
   _serviceBrand: undefined
   enterpriseHost: IGitHubSessionService['enterpriseHost'] = undefined
   activeSessionPullRequestObs: IGitHubSessionService['activeSessionPullRequestObs'] =
@@ -9167,6 +9283,8 @@ class CloudSandboxTelemetryService implements ICloudSandboxTelemetryService {
     recordConnectionDiagnostic: () => {},
     setConnectionId: () => {},
     recordSessionAction: () => {},
+    observeSessionSubscriptions: () => Disposable.None,
+    recordNetworkChange: () => {},
     dispose: () => {}
   })
   reportCredentialRefreshStopped: ICloudSandboxTelemetryService['reportCredentialRefreshStopped'] =
@@ -9180,6 +9298,8 @@ registerSingleton(
 )
 
 class CloudSandboxApiService implements ICloudSandboxApiService {
+  @Unsupported
+  resolveSession: ICloudSandboxApiService['resolveSession'] = unsupported
   _serviceBrand: undefined
   onDidChangeAccount: ICloudSandboxApiService['onDidChangeAccount'] = Event.None
   getAccountKey: ICloudSandboxApiService['getAccountKey'] = async () => undefined
@@ -9250,10 +9370,12 @@ class DevContainerAgentHostService implements IDevContainerAgentHostService {
   disconnect: IDevContainerAgentHostService['disconnect'] = async () => {}
   @Unsupported
   showLog: IDevContainerAgentHostService['showLog'] = unsupported
+  environments: IDevContainerAgentHostService['environments'] = constObservable([])
+  environmentHosts: IDevContainerAgentHostService['environmentHosts'] = constObservable(new Set())
   @Unsupported
-  addWorkspace: IDevContainerAgentHostService['addWorkspace'] = unsupported
-  removeWorkspace: IDevContainerAgentHostService['removeWorkspace'] = async () => {}
-  getWorkspaces: IDevContainerAgentHostService['getWorkspaces'] = () => []
+  createEnvironment: IDevContainerAgentHostService['createEnvironment'] = unsupported
+  @Unsupported
+  deleteEnvironment: IDevContainerAgentHostService['deleteEnvironment'] = unsupported
 }
 
 registerSingleton(
@@ -9275,6 +9397,7 @@ registerSingleton(
 )
 
 class TunnelAgentHostService implements ITunnelAgentHostService {
+  getSelectedServerType: ITunnelAgentHostService['getSelectedServerType'] = () => undefined
   _serviceBrand: undefined
   onDidChangeTunnels: ITunnelAgentHostService['onDidChangeTunnels'] = Event.None
   listTunnels: ITunnelAgentHostService['listTunnels'] = async () => []
@@ -9332,14 +9455,9 @@ class CustomViewService implements ICustomViewService {
 
 registerSingleton(ICustomViewService, CustomViewService, InstantiationType.Delayed)
 
-class SessionContext implements ISessionContext {
-  _serviceBrand: undefined
-  session: ISessionContext['session'] = constObservable(undefined)
-}
-
-registerSingleton(ISessionContext, SessionContext, InstantiationType.Delayed)
-
 class SessionGroupsService implements ISessionGroupsService {
+  getPendingNewSessionGroup: ISessionGroupsService['getPendingNewSessionGroup'] = () => undefined
+  setDraftSlotGroup: ISessionGroupsService['setDraftSlotGroup'] = () => Disposable.None
   _serviceBrand: undefined
   onDidChange: ISessionGroupsService['onDidChange'] = Event.None
   getGroups: ISessionGroupsService['getGroups'] = () => []
@@ -9372,6 +9490,7 @@ class SessionGroupsService implements ISessionGroupsService {
 registerSingleton(ISessionGroupsService, SessionGroupsService, InstantiationType.Delayed)
 
 class SessionOpenTelemetryService implements ISessionOpenTelemetryService {
+  discard: ISessionOpenTelemetryService['discard'] = () => {}
   _serviceBrand: undefined
   @Unsupported
   withOpenRequest: ISessionOpenTelemetryService['withOpenRequest'] = unsupported
@@ -9414,6 +9533,8 @@ registerSingleton(
 )
 
 class SessionsListModelService implements ISessionsListModelService {
+  getInboxState: ISessionsListModelService['getInboxState'] = () => undefined
+  setInboxState: ISessionsListModelService['setInboxState'] = () => () => {}
   _serviceBrand: undefined
   onDidChange: ISessionsListModelService['onDidChange'] = Event.None
   pinSession: ISessionsListModelService['pinSession'] = () => {}
@@ -9436,6 +9557,40 @@ class SessionsListModelService implements ISessionsListModelService {
 registerSingleton(ISessionsListModelService, SessionsListModelService, InstantiationType.Delayed)
 
 class SessionsManagementService implements ISessionsManagementService {
+  @Unsupported
+  configureNewSessionDraft: ISessionsManagementService['configureNewSessionDraft'] = unsupported
+  archivedSessionItems: ISessionsManagementService['archivedSessionItems'] = constObservable({
+    available: false,
+    state: 'idle'
+  })
+  acquireArchivedSessionItems: ISessionsManagementService['acquireArchivedSessionItems'] = () =>
+    Disposable.None
+  getRemoteHostLabel: ISessionsManagementService['getRemoteHostLabel'] = () => undefined
+  onDidChangeSession: ISessionsManagementService['onDidChangeSession'] = Event.None
+  defaultNewSessionSlot: ISessionsManagementService['defaultNewSessionSlot'] = {
+    id: 'default',
+    newSession: constObservable(undefined),
+    createNewSession: unsupported,
+    createQuickChat: unsupported,
+    discardNewSession: () => {}
+  }
+
+  @Unsupported
+  createNewSessionSlot: ISessionsManagementService['createNewSessionSlot'] = unsupported
+  getNewSessionOwner: ISessionsManagementService['getNewSessionOwner'] = () => undefined
+  onDidAcceptNewSessionRequest: ISessionsManagementService['onDidAcceptNewSessionRequest'] =
+    Event.None
+  onDidDispatchNewSessionRequest: ISessionsManagementService['onDidDispatchNewSessionRequest'] =
+    Event.None
+  onDidEndNewSessionRequest: ISessionsManagementService['onDidEndNewSessionRequest'] = Event.None
+  @Unsupported
+  sendRequestInBackground: ISessionsManagementService['sendRequestInBackground'] = unsupported
+  @Unsupported
+  archiveSessions: ISessionsManagementService['archiveSessions'] = unsupported
+  prepareSessionWorktreeCleanup: ISessionsManagementService['prepareSessionWorktreeCleanup'] =
+    async () => {}
+  @Unsupported
+  createCanvasDraft: ISessionsManagementService['createCanvasDraft'] = unsupported
   _serviceBrand: undefined
   getSessions: ISessionsManagementService['getSessions'] = () => []
   getInFlightNewSessionRequests: ISessionsManagementService['getInFlightNewSessionRequests'] =
@@ -9548,6 +9703,7 @@ class SessionsManagementService implements ISessionsManagementService {
 registerSingleton(ISessionsManagementService, SessionsManagementService, InstantiationType.Delayed)
 
 class SessionsProvidersService implements ISessionsProvidersService {
+  batchProviderChanges: ISessionsProvidersService['batchProviderChanges'] = (fn) => fn()
   _serviceBrand: undefined
   onDidChangeProviders: ISessionsProvidersService['onDidChangeProviders'] = Event.None
   registerProvider: ISessionsProvidersService['registerProvider'] = () => Disposable.None
@@ -9589,9 +9745,23 @@ registerSingleton(
 
 class SessionsService implements ISessionsService {
   _serviceBrand: undefined
-  activeSession: ISessionsService['activeSession'] = constObservable(undefined)
-  visibleSessions: ISessionsService['visibleSessions'] = constObservable([])
-  visibleSessionPanes: ISessionsService['visibleSessionPanes'] = constObservable([])
+  @Unsupported
+  get gridHost(): ISessionsService['gridHost'] {
+    return unsupported()
+  }
+
+  panes: ISessionsService['panes'] = constObservable([])
+  slotPanes: ISessionsService['slotPanes'] = constObservable([])
+  activePane: ISessionsService['activePane'] = constObservable(undefined)
+  activatePane: ISessionsService['activatePane'] = () => {}
+  closePane: ISessionsService['closePane'] = () => {}
+  collapseToPane: ISessionsService['collapseToPane'] = () => {}
+  focusPaneInDirection: ISessionsService['focusPaneInDirection'] = () => {}
+  movePaneInDirection: ISessionsService['movePaneInDirection'] = () => {}
+  resizePaneInDirection: ISessionsService['resizePaneInDirection'] = () => {}
+  getPaneOfHost: ISessionsService['getPaneOfHost'] = () => undefined
+  isActivePane: ISessionsService['isActivePane'] = () => false
+  isDetachedPane: ISessionsService['isDetachedPane'] = () => false
   initialRestoreComplete: ISessionsService['initialRestoreComplete'] = constObservable(false)
   navigationRequest: ISessionsService['navigationRequest'] = constObservable(undefined)
   onDidToggleSessionStickiness: ISessionsService['onDidToggleSessionStickiness'] = Event.None
@@ -9600,12 +9770,6 @@ class SessionsService implements ISessionsService {
   showSession: ISessionsService['showSession'] = () => {}
   openSession: ISessionsService['openSession'] = async () => {}
   openSessionToSide: ISessionsService['openSessionToSide'] = async () => {}
-  openSessionsAt: ISessionsService['openSessionsAt'] = async () => {}
-  openSessionsInGrid: ISessionsService['openSessionsInGrid'] = async () => {}
-  arrangeSessions: ISessionsService['arrangeSessions'] = () => {}
-  focusSessionInDirection: ISessionsService['focusSessionInDirection'] = () => {}
-  moveSessionInDirection: ISessionsService['moveSessionInDirection'] = () => {}
-  resizeSession: ISessionsService['resizeSession'] = () => {}
   openChatToSide: ISessionsService['openChatToSide'] = async () => {}
   canOpenSession: ISessionsService['canOpenSession'] = async () => false
   openChat: ISessionsService['openChat'] = async () => {}
@@ -9623,15 +9787,23 @@ class SessionsService implements ISessionsService {
   openNewChatInSession: ISessionsService['openNewChatInSession'] = async () => {}
   unsetNewSession: ISessionsService['unsetNewSession'] = () => {}
   insertAt: ISessionsService['insertAt'] = () => {}
+  openSessionsAt: ISessionsService['openSessionsAt'] = async () => {}
+  openSessionInSlot: ISessionsService['openSessionInSlot'] = async () => {}
+  openSessionsInGrid: ISessionsService['openSessionsInGrid'] = async () => {}
+  openChatsInGrid: ISessionsService['openChatsInGrid'] = async () => {}
+  openMovedChats: ISessionsService['openMovedChats'] = async () => {}
+  arrangeSessions: ISessionsService['arrangeSessions'] = () => {}
   toggleSessionStickiness: ISessionsService['toggleSessionStickiness'] = () => {}
   closeSession: ISessionsService['closeSession'] = () => {}
-  collapseToSession: ISessionsService['collapseToSession'] = () => {}
   closeAllSessions: ISessionsService['closeAllSessions'] = () => {}
-  setActive: ISessionsService['setActive'] = () => {}
+  focusActiveSession: ISessionsService['focusActiveSession'] = () => {}
+  hideChatFromGrid: ISessionsService['hideChatFromGrid'] = () => Disposable.None
   submitNewSessionInput: ISessionsService['submitNewSessionInput'] = async () => false
   restoreVisibleSessions: ISessionsService['restoreVisibleSessions'] = async () => {}
   openPreviousSession: ISessionsService['openPreviousSession'] = async () => {}
   openNextSession: ISessionsService['openNextSession'] = async () => {}
+  registerSavedDraftOpener: ISessionsService['registerSavedDraftOpener'] = () => Disposable.None
+  setCurrentDraftId: ISessionsService['setCurrentDraftId'] = () => {}
 }
 
 registerSingleton(ISessionsService, SessionsService, InstantiationType.Delayed)
@@ -9675,6 +9847,8 @@ class McpDevModeDebugging implements IMcpDevModeDebugging {
 registerSingleton(IMcpDevModeDebugging, McpDevModeDebugging, InstantiationType.Delayed)
 
 class WSLRemoteAgentHostService implements IWSLRemoteAgentHostService {
+  @Unsupported
+  terminateDistro: IWSLRemoteAgentHostService['terminateDistro'] = unsupported
   _serviceBrand: undefined
 
   onDidChangeConnections: IWSLRemoteAgentHostService['onDidChangeConnections'] = Event.None
@@ -9695,6 +9869,9 @@ class WSLRemoteAgentHostService implements IWSLRemoteAgentHostService {
 registerSingleton(IWSLRemoteAgentHostService, WSLRemoteAgentHostService, InstantiationType.Delayed)
 
 class SessionWorktreeCleanupService implements ISessionWorktreeCleanupService {
+  cleanupOperations: ISessionWorktreeCleanupService['cleanupOperations'] = constObservable([])
+  isSchedulingCleanup: ISessionWorktreeCleanupService['isSchedulingCleanup'] =
+    constObservable(false)
   _serviceBrand: ISessionWorktreeCleanupService['_serviceBrand']
   suggestion: ISessionWorktreeCleanupService['suggestion'] = constObservable(undefined)
   activate: ISessionWorktreeCleanupService['activate'] = async () => {}
@@ -9717,6 +9894,9 @@ registerSingleton(
 )
 
 class SessionEditorWorkingSetService implements ISessionEditorWorkingSetService {
+  registerStashedEditorsProvider: ISessionEditorWorkingSetService['registerStashedEditorsProvider'] =
+    () => Disposable.None
+  takeEditorsFor: ISessionEditorWorkingSetService['takeEditorsFor'] = () => undefined
   _serviceBrand: ISessionEditorWorkingSetService['_serviceBrand']
   restoreState: ISessionEditorWorkingSetService['restoreState']
   setCurrentOwner: ISessionEditorWorkingSetService['setCurrentOwner']
@@ -9788,6 +9968,7 @@ registerSingleton(
 )
 
 class RemoteSessionService implements IRemoteSessionService {
+  getHostRejections: IRemoteSessionService['getHostRejections'] = () => []
   _serviceBrand: IRemoteSessionService['_serviceBrand']
   listHosts: IRemoteSessionService['listHosts'] = () => []
   @Unsupported
@@ -9839,6 +10020,7 @@ registerSingleton(
 )
 
 class SessionComparisonService implements ISessionComparisonService {
+  getParticipantForChat: ISessionComparisonService['getParticipantForChat'] = () => undefined
   _serviceBrand: ISessionComparisonService['_serviceBrand']
   comparisons: ISessionComparisonService['comparisons'] = constObservable([])
   @Unsupported
@@ -10099,6 +10281,10 @@ registerSingleton(
 )
 
 class MissionControlEnvironmentService implements IMissionControlEnvironmentService {
+  discoveredOnlineHostIds: IMissionControlEnvironmentService['discoveredOnlineHostIds'] =
+    constObservable(new Set())
+  ownEnvironmentId: IMissionControlEnvironmentService['ownEnvironmentId'] =
+    constObservable(undefined)
   _serviceBrand: IMissionControlEnvironmentService['_serviceBrand']
   hosts: IMissionControlEnvironmentService['hosts'] = constObservable([])
   accountKey: IMissionControlEnvironmentService['accountKey'] = undefined
@@ -10198,6 +10384,9 @@ class CodexContinuationService implements ICodexContinuationService {
 registerSingleton(ICodexContinuationService, CodexContinuationService, InstantiationType.Delayed)
 
 class ExperimentalSettingsService extends Disposable implements IExperimentalSettingsService {
+  onDidRequestKeys: IExperimentalSettingsService['onDidRequestKeys'] = Event.None
+  requestKeys: IExperimentalSettingsService['requestKeys'] = () => {}
+  getRequestedKeys: IExperimentalSettingsService['getRequestedKeys'] = () => new Set()
   _serviceBrand: IExperimentalSettingsService['_serviceBrand']
   onDidChangeAssignments: IExperimentalSettingsService['onDidChangeAssignments']
   hasAssignment: IExperimentalSettingsService['hasAssignment']
@@ -10486,44 +10675,6 @@ class GitHubCredentialBroker implements IGitHubCredentialBroker {
 
 registerSingleton(IGitHubCredentialBroker, GitHubCredentialBroker, InstantiationType.Delayed)
 
-class InboxCanvasHostService implements IInboxCanvasHostService {
-  _serviceBrand: IInboxCanvasHostService['_serviceBrand']
-  supported: IInboxCanvasHostService['supported'] = false
-  enabled: IInboxCanvasHostService['enabled'] = constObservable(false)
-  @Unsupported
-  create: IInboxCanvasHostService['create'] = unsupported
-}
-
-registerSingleton(IInboxCanvasHostService, InboxCanvasHostService, InstantiationType.Delayed)
-
-class InboxNotificationsService implements IInboxNotificationsService {
-  _serviceBrand: IInboxNotificationsService['_serviceBrand']
-  notifications: IInboxNotificationsService['notifications'] = constObservable([])
-  sessionRows: IInboxNotificationsService['sessionRows'] = constObservable([])
-  setSessionOnHold: IInboxNotificationsService['setSessionOnHold'] = () => {}
-  markSessionDone: IInboxNotificationsService['markSessionDone'] = () => {}
-  dismissedNotifications: IInboxNotificationsService['dismissedNotifications'] = constObservable([])
-  @Unsupported
-  get sortMode(): IInboxNotificationsService['sortMode'] {
-    return unsupported()
-  }
-
-  isLoading: IInboxNotificationsService['isLoading'] = constObservable(false)
-  previews: IInboxNotificationsService['previews'] = constObservable(new Map())
-  detailSummaries: IInboxNotificationsService['detailSummaries'] = constObservable(new Map())
-  publishExternalNotification: IInboxNotificationsService['publishExternalNotification'] = () => {}
-  removeExternalNotification: IInboxNotificationsService['removeExternalNotification'] = () => {}
-  dismissNotification: IInboxNotificationsService['dismissNotification'] = () => {}
-  setSortMode: IInboxNotificationsService['setSortMode'] = () => {}
-  requestPreview: IInboxNotificationsService['requestPreview'] = () => {}
-  requestDetailSummary: IInboxNotificationsService['requestDetailSummary'] = () => {}
-  @Unsupported
-  getInteractionTelemetryContext: IInboxNotificationsService['getInteractionTelemetryContext'] =
-    unsupported
-}
-
-registerSingleton(IInboxNotificationsService, InboxNotificationsService, InstantiationType.Delayed)
-
 class LocalModelService implements ILocalModelService {
   _serviceBrand: ILocalModelService['_serviceBrand']
   getStatus: ILocalModelService['getStatus'] = () => constObservable(undefined)
@@ -10596,6 +10747,10 @@ registerSingleton(
 )
 
 class WindowCanvasService implements IWindowCanvasService {
+  navigationRequest: IWindowCanvasService['navigationRequest'] = constObservable(undefined)
+  activeCanvasOpen: IWindowCanvasService['activeCanvasOpen'] = constObservable(undefined)
+  cancelPendingOpen: IWindowCanvasService['cancelPendingOpen'] = () => {}
+  deactivateCanvas: IWindowCanvasService['deactivateCanvas'] = () => {}
   _serviceBrand: IWindowCanvasService['_serviceBrand']
   canvases: IWindowCanvasService['canvases'] = constObservable([])
   activeCanvasId: IWindowCanvasService['activeCanvasId'] = constObservable(undefined)
@@ -10612,6 +10767,7 @@ class WindowCanvasService implements IWindowCanvasService {
 registerSingleton(IWindowCanvasService, WindowCanvasService, InstantiationType.Delayed)
 
 class WorktreeSuggestionService implements IWorktreeSuggestionService {
+  hasCreatedWorktreeSession: IWorktreeSuggestionService['hasCreatedWorktreeSession'] = () => false
   _serviceBrand: IWorktreeSuggestionService['_serviceBrand']
   variant: IWorktreeSuggestionService['variant'] = constObservable(WorktreeSuggestionVariant.Off)
   isPreviewing: IWorktreeSuggestionService['isPreviewing'] = constObservable(false)
@@ -10638,3 +10794,650 @@ class WorktreeSuggestionService implements IWorktreeSuggestionService {
 }
 
 registerSingleton(IWorktreeSuggestionService, WorktreeSuggestionService, InstantiationType.Delayed)
+
+class AgentHostWorktreeChatResolverService implements IAgentHostWorktreeChatResolverService {
+  _serviceBrand: undefined
+  registerResolver: IAgentHostWorktreeChatResolverService['registerResolver'] = () =>
+    Disposable.None
+  onDidChange: IAgentHostWorktreeChatResolverService['onDidChange'] = Event.None
+  resolve: IAgentHostWorktreeChatResolverService['resolve'] = () => undefined
+}
+
+registerSingleton(
+  IAgentHostWorktreeChatResolverService,
+  AgentHostWorktreeChatResolverService,
+  InstantiationType.Delayed
+)
+
+class AgentHostWorktreeLocations implements IAgentHostWorktreeLocations {
+  _serviceBrand: undefined
+  getFolderForms: IAgentHostWorktreeLocations['getFolderForms'] = () => []
+  id: IAgentHostWorktreeLocations['id'] = 'agentHostWorktree'
+
+  provideLocations: IAgentHostWorktreeLocations['provideLocations'] = async () => []
+  resolveLocation: IAgentHostWorktreeLocations['resolveLocation'] = async () => undefined
+}
+
+registerSingleton(
+  IAgentHostWorktreeLocations,
+  AgentHostWorktreeLocations,
+  InstantiationType.Delayed
+)
+
+class AgentHostWorktreeLocationsCache implements IAgentHostWorktreeLocationsCache {
+  _serviceBrand: undefined
+  onWillRefresh: IAgentHostWorktreeLocationsCache['onWillRefresh'] = Event.None
+  onDidChange: IAgentHostWorktreeLocationsCache['onDidChange'] = Event.None
+  isActive: IAgentHostWorktreeLocationsCache['isActive'] = () => false
+  getLocations: IAgentHostWorktreeLocationsCache['getLocations'] = () => []
+  refresh: IAgentHostWorktreeLocationsCache['refresh'] = () => {}
+}
+
+registerSingleton(
+  IAgentHostWorktreeLocationsCache,
+  AgentHostWorktreeLocationsCache,
+  InstantiationType.Delayed
+)
+
+class AgentHostWorktreeSendChoiceService implements IAgentHostWorktreeSendChoiceService {
+  _serviceBrand: undefined
+  pendingSendChoice: IAgentHostWorktreeSendChoiceService['pendingSendChoice'] =
+    constObservable(undefined)
+  onDidShowSendChoice: IAgentHostWorktreeSendChoiceService['onDidShowSendChoice'] = Event.None
+  @Unsupported
+  requestSendChoice: IAgentHostWorktreeSendChoiceService['requestSendChoice'] = unsupported
+  cancelSendChoice: IAgentHostWorktreeSendChoiceService['cancelSendChoice'] = () => {}
+  isRecentChatInFolder: IAgentHostWorktreeSendChoiceService['isRecentChatInFolder'] = () => false
+  preselectsNewWorktree: IAgentHostWorktreeSendChoiceService['preselectsNewWorktree'] = () => false
+  preselectNewWorktree: IAgentHostWorktreeSendChoiceService['preselectNewWorktree'] = async () => {}
+  whenPreselected: IAgentHostWorktreeSendChoiceService['whenPreselected'] = async () => {}
+  rememberSelection: IAgentHostWorktreeSendChoiceService['rememberSelection'] = () => {}
+}
+
+registerSingleton(
+  IAgentHostWorktreeSendChoiceService,
+  AgentHostWorktreeSendChoiceService,
+  InstantiationType.Delayed
+)
+
+class AgentsChatPartFrame implements IAgentsChatPartFrame {
+  _serviceBrand: undefined
+  @Unsupported
+  get part(): IAgentsChatPartFrame['part'] {
+    return unsupported()
+  }
+
+  content: IAgentsChatPartFrame['content'] = constObservable(undefined)
+  contentCreated: IAgentsChatPartFrame['contentCreated'] = constObservable(false)
+  didCreateContent: IAgentsChatPartFrame['didCreateContent'] = () => {}
+}
+
+registerSingleton(IAgentsChatPartFrame, AgentsChatPartFrame, InstantiationType.Delayed)
+
+class AgentsChatPartService implements IAgentsChatPartService {
+  _serviceBrand: undefined
+  @Unsupported
+  get mainWindowHost(): IAgentsChatPartService['mainWindowHost'] {
+    return unsupported()
+  }
+
+  activeChat: IAgentsChatPartService['activeChat'] = constObservable(undefined)
+  openChat: IAgentsChatPartService['openChat'] = async () => {}
+  openComposer: IAgentsChatPartService['openComposer'] = async () => {}
+  closeChat: IAgentsChatPartService['closeChat'] = async () => {}
+  parkComposerInput: IAgentsChatPartService['parkComposerInput'] = () => false
+  closeAllChats: IAgentsChatPartService['closeAllChats'] = async () => {}
+  isShowing: IAgentsChatPartService['isShowing'] = () => false
+  hasComposer: IAgentsChatPartService['hasComposer'] = () => false
+  closeIdleComposers: IAgentsChatPartService['closeIdleComposers'] = async () => {}
+  focus: IAgentsChatPartService['focus'] = () => {}
+  show: IAgentsChatPartService['show'] = async () => {}
+  getComposerWidget: IAgentsChatPartService['getComposerWidget'] = async () => undefined
+  restore: IAgentsChatPartService['restore'] = async () => {}
+  shownSession: IAgentsChatPartService['shownSession'] = constObservable(undefined)
+  @Unsupported
+  getComposerFolderOptions: IAgentsChatPartService['getComposerFolderOptions'] = unsupported
+  setComposerFolderOptions: IAgentsChatPartService['setComposerFolderOptions'] = () =>
+    Disposable.None
+  retargetComposerFolders: IAgentsChatPartService['retargetComposerFolders'] = () => {}
+}
+
+registerSingleton(IAgentsChatPartService, AgentsChatPartService, InstantiationType.Delayed)
+
+class AgentsViewProvidersService implements IAgentsViewProvidersService {
+  _serviceBrand: undefined
+  acquire: IAgentsViewProvidersService['acquire'] = () => Disposable.None
+  registerReleaseParticipant: IAgentsViewProvidersService['registerReleaseParticipant'] = () =>
+    Disposable.None
+}
+
+registerSingleton(
+  IAgentsViewProvidersService,
+  AgentsViewProvidersService,
+  InstantiationType.Delayed
+)
+
+class ChangesEditorScope implements IChangesEditorScope {
+  _serviceBrand: undefined
+  scope: IChangesEditorScope['scope'] = undefined
+}
+
+registerSingleton(IChangesEditorScope, ChangesEditorScope, InstantiationType.Delayed)
+
+class ChatEditPresentationService implements IChatEditPresentationService {
+  _serviceBrand: undefined
+  @Unsupported
+  renderTextEdit: IChatEditPresentationService['renderTextEdit'] = unsupported
+  openExternalEdit: IChatEditPresentationService['openExternalEdit'] = async () => {}
+}
+
+registerSingleton(
+  IChatEditPresentationService,
+  ChatEditPresentationService,
+  InstantiationType.Delayed
+)
+
+class ChatHostOpenerService implements IChatHostOpenerService {
+  _serviceBrand: undefined
+  register: IChatHostOpenerService['register'] = () => Disposable.None
+  getOpenerOf: IChatHostOpenerService['getOpenerOf'] = () => undefined
+  getOpenerFor: IChatHostOpenerService['getOpenerFor'] = () => undefined
+}
+
+registerSingleton(IChatHostOpenerService, ChatHostOpenerService, InstantiationType.Delayed)
+
+class ChatUserImageAttachmentService implements IChatUserImageAttachmentService {
+  _serviceBrand: undefined
+  onDidAttachImages: IChatUserImageAttachmentService['onDidAttachImages'] = Event.None
+  didAttachImages: IChatUserImageAttachmentService['didAttachImages'] = () => {}
+}
+
+registerSingleton(
+  IChatUserImageAttachmentService,
+  ChatUserImageAttachmentService,
+  InstantiationType.Delayed
+)
+
+class ChatViewHostService implements IChatViewHostService {
+  _serviceBrand: undefined
+  revealIfShowing: IChatViewHostService['revealIfShowing'] = async () => undefined
+  newChat: IChatViewHostService['newChat'] = async () => false
+  replaced: IChatViewHostService['replaced'] = constObservable(false)
+  requests: IChatViewHostService['requests'] = constObservable(0)
+  chatViewHosts: IChatViewHostService['chatViewHosts'] = constObservable(false)
+  shownSession: IChatViewHostService['shownSession'] = constObservable(undefined)
+  sessionsList: IChatViewHostService['sessionsList'] = constObservable(undefined)
+  sessionsListExpected: IChatViewHostService['sessionsListExpected'] = constObservable(false)
+  sessionsOnly: IChatViewHostService['sessionsOnly'] = constObservable(false)
+  chatsOpenElsewhere: IChatViewHostService['chatsOpenElsewhere'] = constObservable(false)
+  register: IChatViewHostService['register'] = () => Disposable.None
+  reveal: IChatViewHostService['reveal'] = async () => undefined
+  openSession: IChatViewHostService['openSession'] = async () => undefined
+  toggle: IChatViewHostService['toggle'] = async () => false
+  @Unsupported
+  startSession: IChatViewHostService['startSession'] = unsupported
+}
+
+registerSingleton(IChatViewHostService, ChatViewHostService, InstantiationType.Delayed)
+
+class ChatViewSessionsListService implements IChatViewSessionsListService {
+  _serviceBrand: undefined
+  enabled: IChatViewSessionsListService['enabled'] = constObservable(false)
+  surfacesAllLocalAgentHostAgents: IChatViewSessionsListService['surfacesAllLocalAgentHostAgents'] =
+    constObservable(false)
+}
+
+registerSingleton(
+  IChatViewSessionsListService,
+  ChatViewSessionsListService,
+  InstantiationType.Delayed
+)
+
+class ChatWindowService implements IChatWindowService {
+  _serviceBrand: undefined
+  windows: IChatWindowService['windows'] = constObservable([])
+  hasProvider: IChatWindowService['hasProvider'] = constObservable(false)
+  registerProvider: IChatWindowService['registerProvider'] = () => Disposable.None
+  open: IChatWindowService['open'] = async () => undefined
+  getWindow: IChatWindowService['getWindow'] = () => undefined
+  activeWindow: IChatWindowService['activeWindow'] = undefined
+  moveToMainWindow: IChatWindowService['moveToMainWindow'] = async () => {}
+  openNewChat: IChatWindowService['openNewChat'] = async () => {}
+}
+
+registerSingleton(IChatWindowService, ChatWindowService, InstantiationType.Delayed)
+
+class ChatWindowTerminalsService implements IChatWindowTerminalsService {
+  _serviceBrand: undefined
+  toggle: IChatWindowTerminalsService['toggle'] = async () => {}
+  show: IChatWindowTerminalsService['show'] = async () => false
+  hide: IChatWindowTerminalsService['hide'] = () => {}
+  addTerminal: IChatWindowTerminalsService['addTerminal'] = async () => {}
+  showTerminal: IChatWindowTerminalsService['showTerminal'] = async () => false
+  showSessionTerminal: IChatWindowTerminalsService['showSessionTerminal'] = async () => false
+  holdsSessionTerminal: IChatWindowTerminalsService['holdsSessionTerminal'] = () => false
+}
+
+registerSingleton(
+  IChatWindowTerminalsService,
+  ChatWindowTerminalsService,
+  InstantiationType.Delayed
+)
+
+class CustomizationInstallationConfigurationService implements ICustomizationInstallationConfigurationService {
+  _serviceBrand: undefined
+  registerPresenter: ICustomizationInstallationConfigurationService['registerPresenter'] = () =>
+    Disposable.None
+  collect: ICustomizationInstallationConfigurationService['collect'] = async () => undefined
+}
+
+registerSingleton(
+  ICustomizationInstallationConfigurationService,
+  CustomizationInstallationConfigurationService,
+  InstantiationType.Delayed
+)
+
+class EditorWindowChatPartService implements IEditorWindowChatPartService {
+  _serviceBrand: undefined
+  enabled: IEditorWindowChatPartService['enabled'] = constObservable(false)
+  enable: IEditorWindowChatPartService['enable'] = () => Disposable.None
+  closeChat: IEditorWindowChatPartService['closeChat'] = async () => {}
+  parkComposerInput: IEditorWindowChatPartService['parkComposerInput'] = () => false
+}
+
+registerSingleton(
+  IEditorWindowChatPartService,
+  EditorWindowChatPartService,
+  InstantiationType.Delayed
+)
+
+class EditorWindowComposerFoldersService implements IEditorWindowComposerFoldersService {
+  _serviceBrand: undefined
+  @Unsupported
+  getComposerFolderOptions: IEditorWindowComposerFoldersService['getComposerFolderOptions'] =
+    unsupported
+  toAllowedFolder: IEditorWindowComposerFoldersService['toAllowedFolder'] = () => undefined
+  setComposerFolderOptions: IEditorWindowComposerFoldersService['setComposerFolderOptions'] = () =>
+    Disposable.None
+  registerComposer: IEditorWindowComposerFoldersService['registerComposer'] = () => Disposable.None
+  retargetComposerFolders: IEditorWindowComposerFoldersService['retargetComposerFolders'] = () => {}
+}
+
+registerSingleton(
+  IEditorWindowComposerFoldersService,
+  EditorWindowComposerFoldersService,
+  InstantiationType.Delayed
+)
+
+class EditorWindowSessionsPresenterService implements IEditorWindowSessionsPresenterService {
+  _serviceBrand: undefined
+  @Unsupported
+  get presenter(): IEditorWindowSessionsPresenterService['presenter'] {
+    return unsupported()
+  }
+
+  registerPresenter: IEditorWindowSessionsPresenterService['registerPresenter'] = () =>
+    Disposable.None
+  registerComposerHolder: IEditorWindowSessionsPresenterService['registerComposerHolder'] = () =>
+    Disposable.None
+  hasComposer: IEditorWindowSessionsPresenterService['hasComposer'] = () => false
+  closeIdleComposers: IEditorWindowSessionsPresenterService['closeIdleComposers'] = async () => {}
+}
+
+registerSingleton(
+  IEditorWindowSessionsPresenterService,
+  EditorWindowSessionsPresenterService,
+  InstantiationType.Delayed
+)
+
+class EditorWindowSessionsRuntime implements IEditorWindowSessionsRuntime {
+  _serviceBrand: undefined
+  enabled: IEditorWindowSessionsRuntime['enabled'] = constObservable(false)
+  enable: IEditorWindowSessionsRuntime['enable'] = () => Disposable.None
+}
+
+registerSingleton(
+  IEditorWindowSessionsRuntime,
+  EditorWindowSessionsRuntime,
+  InstantiationType.Delayed
+)
+
+class EditorWindowShownChatService implements IEditorWindowShownChatService {
+  _serviceBrand: undefined
+  shown: IEditorWindowShownChatService['shown'] = constObservable(undefined)
+  bind: IEditorWindowShownChatService['bind'] = () => Disposable.None
+}
+
+registerSingleton(
+  IEditorWindowShownChatService,
+  EditorWindowShownChatService,
+  InstantiationType.Delayed
+)
+
+class ExtensionRemoteAgentHostsService implements IExtensionRemoteAgentHostsService {
+  _serviceBrand: undefined
+  hosts: IExtensionRemoteAgentHostsService['hosts'] = constObservable([])
+  disconnectedAddresses: IExtensionRemoteAgentHostsService['disconnectedAddresses'] =
+    constObservable(new Set())
+  connectableEntries: IExtensionRemoteAgentHostsService['connectableEntries'] = constObservable([])
+  registerHost: IExtensionRemoteAgentHostsService['registerHost'] = () => Disposable.None
+  setDisconnected: IExtensionRemoteAgentHostsService['setDisconnected'] = () => {}
+}
+
+registerSingleton(
+  IExtensionRemoteAgentHostsService,
+  ExtensionRemoteAgentHostsService,
+  InstantiationType.Delayed
+)
+
+class FocusedSessionHostService implements IFocusedSessionHostService {
+  _serviceBrand: undefined
+  @Unsupported
+  get focusedHost(): IFocusedSessionHostService['focusedHost'] {
+    return unsupported()
+  }
+
+  @Unsupported
+  getFocusedHost: IFocusedSessionHostService['getFocusedHost'] = unsupported
+}
+
+registerSingleton(IFocusedSessionHostService, FocusedSessionHostService, InstantiationType.Delayed)
+
+class LocalChatAvailabilityService implements ILocalChatAvailabilityService {
+  _serviceBrand: undefined
+  hidden: ILocalChatAvailabilityService['hidden'] = constObservable(false)
+  hide: ILocalChatAvailabilityService['hide'] = () => Disposable.None
+}
+
+registerSingleton(
+  ILocalChatAvailabilityService,
+  LocalChatAvailabilityService,
+  InstantiationType.Delayed
+)
+
+class NewSessionWorktreeSendChoiceService implements INewSessionWorktreeSendChoiceService {
+  _serviceBrand: undefined
+  provider: INewSessionWorktreeSendChoiceService['provider'] = constObservable(undefined)
+  registerProvider: INewSessionWorktreeSendChoiceService['registerProvider'] = () => Disposable.None
+}
+
+registerSingleton(
+  INewSessionWorktreeSendChoiceService,
+  NewSessionWorktreeSendChoiceService,
+  InstantiationType.Delayed
+)
+
+class RemoteGitHubEnvironmentSharingService implements IRemoteGitHubEnvironmentSharingService {
+  _serviceBrand: undefined
+  shareable: IRemoteGitHubEnvironmentSharingService['shareable'] = constObservable(new Set())
+  shares: IRemoteGitHubEnvironmentSharingService['shares'] = constObservable(new Map())
+  environmentIds: IRemoteGitHubEnvironmentSharingService['environmentIds'] = constObservable(
+    new Set()
+  )
+  setShared: IRemoteGitHubEnvironmentSharingService['setShared'] = async () => {}
+  confirmDisconnect: IRemoteGitHubEnvironmentSharingService['confirmDisconnect'] = async () => false
+  registerKeepSharingHandler: IRemoteGitHubEnvironmentSharingService['registerKeepSharingHandler'] =
+    () => Disposable.None
+}
+
+registerSingleton(
+  IRemoteGitHubEnvironmentSharingService,
+  RemoteGitHubEnvironmentSharingService,
+  InstantiationType.Delayed
+)
+
+class ScheduledChatsService implements IScheduledChatsService {
+  _serviceBrand: undefined
+  enabled: IScheduledChatsService['enabled'] = constObservable(false)
+  items: IScheduledChatsService['items'] = constObservable([])
+  claimedDraftIds: IScheduledChatsService['claimedDraftIds'] = constObservable(new Set())
+  canSchedule: IScheduledChatsService['canSchedule'] = () => false
+  availableProviders: IScheduledChatsService['availableProviders'] = constObservable([])
+  schedule: IScheduledChatsService['schedule'] = async () => false
+  hasRequest: IScheduledChatsService['hasRequest'] = () => false
+  @Unsupported
+  scheduleRequest: IScheduledChatsService['scheduleRequest'] = unsupported
+  getPendingRequests: IScheduledChatsService['getPendingRequests'] = () => []
+  @Unsupported
+  updateRequest: IScheduledChatsService['updateRequest'] = unsupported
+  hasPendingHandoff: IScheduledChatsService['hasPendingHandoff'] = () => false
+  releaseSource: IScheduledChatsService['releaseSource'] = () => {}
+  assertUnscheduled: IScheduledChatsService['assertUnscheduled'] = () => {}
+  registerChatInput: IScheduledChatsService['registerChatInput'] = () => Disposable.None
+  scheduleChatInput: IScheduledChatsService['scheduleChatInput'] = async () => {}
+  assertChatInputUnscheduled: IScheduledChatsService['assertChatInputUnscheduled'] = () => {}
+}
+
+registerSingleton(IScheduledChatsService, ScheduledChatsService, InstantiationType.Delayed)
+
+class ScreenshotToolService implements IScreenshotToolService {
+  _serviceBrand: undefined
+  onDidChangeActive: IScreenshotToolService['onDidChangeActive'] = Event.None
+  isSupported: IScreenshotToolService['isSupported'] = false
+  @Unsupported
+  capture: IScreenshotToolService['capture'] = unsupported
+  captureWindow: IScreenshotToolService['captureWindow'] = async () => undefined
+  edit: IScreenshotToolService['edit'] = async () => undefined
+  @Unsupported
+  markUp: IScreenshotToolService['markUp'] = unsupported
+  registerEditableAttachment: IScreenshotToolService['registerEditableAttachment'] = () => {}
+  getEditableAttachment: IScreenshotToolService['getEditableAttachment'] = () => undefined
+  focus: IScreenshotToolService['focus'] = () => {}
+  logCapture: IScreenshotToolService['logCapture'] = () => {}
+}
+
+registerSingleton(IScreenshotToolService, ScreenshotToolService, InstantiationType.Delayed)
+
+class SessionAttentionService implements ISessionAttentionService {
+  _serviceBrand: undefined
+  sessionAttention: ISessionAttentionService['sessionAttention'] = constObservable(new Map())
+  getSessionAttentionAfterUnarchive: ISessionAttentionService['getSessionAttentionAfterUnarchive'] =
+    () => new Map()
+  acquireSessionAttention: ISessionAttentionService['acquireSessionAttention'] = () =>
+    Disposable.None
+}
+
+registerSingleton(ISessionAttentionService, SessionAttentionService, InstantiationType.Delayed)
+
+class SessionDraftsService implements ISessionDraftsService {
+  _serviceBrand: undefined
+  enabled: ISessionDraftsService['enabled'] = constObservable(false)
+  sections: ISessionDraftsService['sections'] = constObservable([])
+  onDidOpenDraft: ISessionDraftsService['onDidOpenDraft'] = Event.None
+  @Unsupported
+  createComposer: ISessionDraftsService['createComposer'] = unsupported
+  registerComposer: ISessionDraftsService['registerComposer'] = () => Disposable.None
+  stowAndClear: ISessionDraftsService['stowAndClear'] = () => undefined
+  open: ISessionDraftsService['open'] = async () => {}
+  @Unsupported
+  save: ISessionDraftsService['save'] = unsupported
+  restoreRecovery: ISessionDraftsService['restoreRecovery'] = async () => {}
+  preview: ISessionDraftsService['preview'] = async () => {}
+  getDraftRevision: ISessionDraftsService['getDraftRevision'] = () => undefined
+  finishScheduledComposer: ISessionDraftsService['finishScheduledComposer'] = () => {}
+  stow: ISessionDraftsService['stow'] = () => undefined
+}
+
+registerSingleton(ISessionDraftsService, SessionDraftsService, InstantiationType.Delayed)
+
+class SessionHost implements ISessionHost {
+  _serviceBrand: undefined
+  @Unsupported
+  get id(): ISessionHost['id'] {
+    return unsupported()
+  }
+
+  @Unsupported
+  get kind(): ISessionHost['kind'] {
+    return unsupported()
+  }
+
+  parent: ISessionHost['parent'] = undefined
+  windowId: ISessionHost['windowId'] = constObservable(undefined)
+  @Unsupported
+  get content(): ISessionHost['content'] {
+    return unsupported()
+  }
+
+  chatResource: ISessionHost['chatResource'] = constObservable(undefined)
+  chat: ISessionHost['chat'] = constObservable(undefined)
+  session: ISessionHost['session'] = constObservable(undefined)
+  @Unsupported
+  get contextKeyService(): ISessionHost['contextKeyService'] {
+    return unsupported()
+  }
+
+  @Unsupported
+  get commandContext(): ISessionHost['commandContext'] {
+    return unsupported()
+  }
+}
+
+registerSingleton(ISessionHost, SessionHost, InstantiationType.Delayed)
+
+class SessionHostService implements ISessionHostService {
+  _serviceBrand: undefined
+  hosts: ISessionHostService['hosts'] = constObservable([])
+  getHost: ISessionHostService['getHost'] = () => undefined
+  getHostOfWindow: ISessionHostService['getHostOfWindow'] = () => undefined
+  getHostOfGroup: ISessionHostService['getHostOfGroup'] = () => undefined
+  getHostOfChat: ISessionHostService['getHostOfChat'] = () => undefined
+  getHostsOfSession: ISessionHostService['getHostsOfSession'] = () => []
+  isShown: ISessionHostService['isShown'] = () => false
+  registerHost: ISessionHostService['registerHost'] = () => Disposable.None
+}
+
+registerSingleton(ISessionHostService, SessionHostService, InstantiationType.Delayed)
+
+class SessionRepositoryPicker implements ISessionRepositoryPicker {
+  _serviceBrand: undefined
+  pickRepository: ISessionRepositoryPicker['pickRepository'] = async () => undefined
+}
+
+registerSingleton(ISessionRepositoryPicker, SessionRepositoryPicker, InstantiationType.Delayed)
+
+class SessionsHostLayoutService implements ISessionsHostLayoutService {
+  _serviceBrand: undefined
+  @Unsupported
+  get agentWorkbenchLayout(): ISessionsHostLayoutService['agentWorkbenchLayout'] {
+    return unsupported()
+  }
+
+  revealEditorPartExplicitly: ISessionsHostLayoutService['revealEditorPartExplicitly'] = () => {}
+  suppressEditorPartAutoVisibility: ISessionsHostLayoutService['suppressEditorPartAutoVisibility'] =
+    () => Disposable.None
+  isEditorPartAutoVisibilitySuppressed: ISessionsHostLayoutService['isEditorPartAutoVisibilitySuppressed'] =
+    () => false
+}
+
+registerSingleton(ISessionsHostLayoutService, SessionsHostLayoutService, InstantiationType.Delayed)
+
+class SessionsListPresentation implements ISessionsListPresentation {
+  _serviceBrand: undefined
+  sectionRowHeight: ISessionsListPresentation['sectionRowHeight'] = undefined
+  editName: ISessionsListPresentation['editName'] = () => false
+  renderHeader: ISessionsListPresentation['renderHeader'] = () => Disposable.None
+  decorateList: ISessionsListPresentation['decorateList'] = () => Disposable.None
+}
+
+registerSingleton(ISessionsListPresentation, SessionsListPresentation, InstantiationType.Delayed)
+
+class SessionsNavigationService implements ISessionsNavigationService {
+  _serviceBrand: undefined
+  @Unsupported
+  get mainWindowHost(): ISessionsNavigationService['mainWindowHost'] {
+    return unsupported()
+  }
+
+  slotPanes: ISessionsNavigationService['slotPanes'] = constObservable([])
+  openSession: ISessionsNavigationService['openSession'] = async () => {}
+  openSessionToSide: ISessionsNavigationService['openSessionToSide'] = async () => {}
+  openChat: ISessionsNavigationService['openChat'] = async () => {}
+  openChatToSide: ISessionsNavigationService['openChatToSide'] = async () => {}
+  canOpenSession: ISessionsNavigationService['canOpenSession'] = async () => false
+  focusActiveSession: ISessionsNavigationService['focusActiveSession'] = () => {}
+  closeArchivedChat: ISessionsNavigationService['closeArchivedChat'] = async () => {}
+}
+
+registerSingleton(ISessionsNavigationService, SessionsNavigationService, InstantiationType.Delayed)
+
+class SessionsViewLocator implements ISessionsViewLocator {
+  _serviceBrand: undefined
+  register: ISessionsViewLocator['register'] = () => Disposable.None
+  getEmbeddedView: ISessionsViewLocator['getEmbeddedView'] = () => undefined
+}
+
+registerSingleton(ISessionsViewLocator, SessionsViewLocator, InstantiationType.Delayed)
+
+class SideChatPlacementService implements ISideChatPlacementService {
+  _serviceBrand: undefined
+  inSidePane: ISideChatPlacementService['inSidePane'] = constObservable(false)
+}
+
+registerSingleton(ISideChatPlacementService, SideChatPlacementService, InstantiationType.Delayed)
+
+class SizeService implements ISizeService {
+  _serviceBrand: undefined
+  onDidChangeSizes: ISizeService['onDidChangeSizes'] = Event.None
+  getSize: ISizeService['getSize'] = () => undefined
+}
+
+registerSingleton(ISizeService, SizeService, InstantiationType.Delayed)
+
+class UnattendedRestartService implements IUnattendedRestartService {
+  _serviceBrand: undefined
+  registerParticipant: IUnattendedRestartService['registerParticipant'] = () => Disposable.None
+  canRestartUnattended: IUnattendedRestartService['canRestartUnattended'] = async () => ({
+    blockers: []
+  })
+}
+
+registerSingleton(IUnattendedRestartService, UnattendedRestartService, InstantiationType.Delayed)
+
+class UntitledDocumentTelemetryService implements IUntitledDocumentTelemetryService {
+  _serviceBrand: undefined
+  getUntitledDocumentId: IUntitledDocumentTelemetryService['getUntitledDocumentId'] = () =>
+    undefined
+}
+
+registerSingleton(
+  IUntitledDocumentTelemetryService,
+  UntitledDocumentTelemetryService,
+  InstantiationType.Delayed
+)
+
+class WorkspaceFolderLocationService implements IWorkspaceFolderLocationService {
+  _serviceBrand: undefined
+  getLocation: IWorkspaceFolderLocationService['getLocation'] = () => undefined
+  isAtAlternateLocation: IWorkspaceFolderLocationService['isAtAlternateLocation'] = () => false
+  canSetLocation: IWorkspaceFolderLocationService['canSetLocation'] = () => false
+  onDidChangeCanSetLocation: IWorkspaceFolderLocationService['onDidChangeCanSetLocation'] =
+    Event.None
+  onDidChangeLocation: IWorkspaceFolderLocationService['onDidChangeLocation'] = Event.None
+  onDidChangeProviders: IWorkspaceFolderLocationService['onDidChangeProviders'] = Event.None
+  onDidChangeLocations: IWorkspaceFolderLocationService['onDidChangeLocations'] = Event.None
+  setLocation: IWorkspaceFolderLocationService['setLocation'] = () => {}
+  registerProvider: IWorkspaceFolderLocationService['registerProvider'] = () => Disposable.None
+  getLocations: IWorkspaceFolderLocationService['getLocations'] = async () => []
+  getLocationGroups: IWorkspaceFolderLocationService['getLocationGroups'] = async () => []
+  getFolderLocations: IWorkspaceFolderLocationService['getFolderLocations'] = async () => []
+  resolveLocation: IWorkspaceFolderLocationService['resolveLocation'] = async () => undefined
+}
+
+registerSingleton(
+  IWorkspaceFolderLocationService,
+  WorkspaceFolderLocationService,
+  InstantiationType.Delayed
+)
+
+class WorktreeSendChoiceTargetService implements IWorktreeSendChoiceTargetService {
+  _serviceBrand: undefined
+  @Unsupported
+  registerControl: IWorktreeSendChoiceTargetService['registerControl'] = unsupported
+}
+
+registerSingleton(
+  IWorktreeSendChoiceTargetService,
+  WorktreeSendChoiceTargetService,
+  InstantiationType.Delayed
+)

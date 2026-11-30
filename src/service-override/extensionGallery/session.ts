@@ -4,6 +4,8 @@ import { SyncDescriptor } from 'vs/platform/instantiation/common/descriptors'
 
 import getCommonServiceOverride, { type ExtensionGalleryOptions } from './common.js'
 import { NullExtensionRecommendationNotificationService } from 'vs/sessions/services/extensionRecommendations/common/extensionRecommendationNotificationService.js'
+import { NullExtensionRecommendationsService } from 'vs/sessions/services/extensionRecommendations/common/extensionRecommendationsService.js'
+import { IExtensionRecommendationsService } from 'vs/workbench/services/extensionRecommendations/common/extensionRecommendations.service'
 
 export default function getServiceOverride({
   webOnly = false,
@@ -13,6 +15,11 @@ export default function getServiceOverride({
     ...getCommonServiceOverride({ webOnly, transformExtensionGalleryManifest }),
     [IExtensionRecommendationNotificationService.toString()]: new SyncDescriptor(
       NullExtensionRecommendationNotificationService,
+      [],
+      true
+    ),
+    [IExtensionRecommendationsService.toString()]: new SyncDescriptor(
+      NullExtensionRecommendationsService,
       [],
       true
     )

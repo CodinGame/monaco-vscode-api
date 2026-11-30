@@ -47,6 +47,8 @@ import { getService, withReadyServices } from '../../services'
 import getFileServiceOverride, { initFile } from '../files'
 import 'vs/workbench/api/common/configurationExtensionPoint'
 import 'vs/workbench/contrib/workspaces/browser/workspaces.contribution'
+import { IWorkspaceFolderLocationService } from 'vs/platform/workspace/common/folderLocations.service'
+import { WorkspaceFolderLocationService } from 'vs/workbench/services/workspaces/common/workspaceFolderLocationService'
 
 // This is the default value, but can be overriden by overriding the Environment or UserDataProfileService service
 const defaultUserConfigurationFile = URI.from({
@@ -126,6 +128,11 @@ export default function getServiceOverride(): IEditorOverrideServices {
     ),
     [IConfigurationResolverService.toString()]: new SyncDescriptor(
       ConfigurationResolverService,
+      [],
+      true
+    ),
+    [IWorkspaceFolderLocationService.toString()]: new SyncDescriptor(
+      WorkspaceFolderLocationService,
       [],
       true
     )

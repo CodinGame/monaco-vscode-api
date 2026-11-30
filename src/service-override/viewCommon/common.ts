@@ -1,6 +1,8 @@
 import { ICodeEditorService } from 'vs/editor/browser/services/codeEditorService.service'
 import type { IEditorOverrideServices } from 'vs/editor/standalone/browser/standaloneServices'
 import { ActionViewItemService } from 'vs/platform/actions/browser/actionViewItemService'
+import { IUntitledDocumentTelemetryService } from 'vs/workbench/services/untitled/common/untitledDocumentTelemetry.service'
+import { UntitledDocumentTelemetry } from 'vs/workbench/contrib/files/browser/untitledDocumentTelemetry'
 import { IActionViewItemService } from 'vs/platform/actions/browser/actionViewItemService.service'
 import { IContextViewService } from 'vs/platform/contextview/browser/contextView.service'
 import { ContextViewService } from 'vs/platform/contextview/browser/contextViewService'
@@ -43,7 +45,7 @@ import { registerAssets } from '../../assets.js'
 import { registerServiceInitializePostParticipant } from '../../lifecycle.js'
 import { changeUrlDomain } from '../tools/url.js'
 import '../tools/editorAssets.js'
-import 'vs/sessions/common/theme'
+import 'vs/workbench/contrib/sessions/common/theme'
 import 'vs/workbench/api/browser/viewsExtensionPoint'
 import 'vs/workbench/browser/actions/helpActions'
 import 'vs/workbench/browser/actions/layoutActions'
@@ -64,6 +66,7 @@ import 'vs/workbench/contrib/mediaPreview/browser/mediaPreview.contribution'
 import 'vs/workbench/contrib/externalUriOpener/common/externalUriOpener.contribution'
 import 'vs/workbench/contrib/files/browser/fileCommands._save.js'
 import 'vs/workbench/contrib/files/browser/files.contribution._editorPane.js'
+import 'vs/workbench/contrib/codeEditor/browser/markdownEditorPromotion'
 import 'vs/workbench/contrib/limitIndicator/browser/limitIndicator.contribution'
 import 'vs/workbench/contrib/mergeEditor/browser/mergeEditor.contribution'
 import 'vs/workbench/contrib/preferences/browser/keyboardLayoutPicker'
@@ -112,9 +115,7 @@ registerServiceInitializePostParticipant(async (accessor) => {
   accessor.get(IHistoryService)
 })
 
-function getServiceOverride(
-  options?: ViewCommonServiceOverrideOptions
-): IEditorOverrideServices {
+function getServiceOverride(options?: ViewCommonServiceOverrideOptions): IEditorOverrideServices {
   if (options?.webviewIframeAlternateDomains != null) {
     webviewIframeAlternateDomains = options.webviewIframeAlternateDomains
   }
@@ -167,7 +168,12 @@ function getServiceOverride(
       [],
       true
     ),
-    [IEditorService.toString()]: new SyncDescriptor(EditorService, [undefined], false)
+    [IEditorService.toString()]: new SyncDescriptor(EditorService, [undefined], false),
+    [IUntitledDocumentTelemetryService.toString()]: new SyncDescriptor(
+      UntitledDocumentTelemetry,
+      [],
+      true
+    )
   }
 }
 
