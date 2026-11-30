@@ -13,6 +13,17 @@ const ignoredContributions = new Set([
   'vs/workbench/services/extensionManagement/browser/extensionBisect'
 ])
 
+function isIgnoredContribution(moduleName: string): boolean {
+  return (
+    ignoredContributions.has(moduleName) ||
+    // Entry points: the workbench and sessions mains, and the worker mains, which only bootstrap a worker
+    /(?:\.main|Main)$/.test(moduleName) ||
+    // The standalone editor, which is only used by the library
+    moduleName === 'vs/editor/editor.api' ||
+    moduleName.startsWith('vs/editor/standalone/')
+  )
+}
+
 const checks = {
   workbench: {
     entryPoint: 'vs/workbench/workbench.web.main.js',
@@ -98,6 +109,14 @@ function getImportedModules(filePath: string): ImportedModule[] {
   return importedModules
 }
 
+// Top-level calls that don't register anything once bundled: `registerSingleton` calls are removed by the
+// rollup config (services are provided by the service overrides) and the others are compiler helpers
+const callsWithoutSideEffects = new Set(['registerSingleton', '__decorate', '__param'])
+
+/**
+ * Any other top-level call is considered a contribution: it registers something (action, command, menu, editor
+ * contribution, registry entry...) as soon as the module is loaded
+ */
 function containsContributionSideEffects(filePath: string): boolean {
   const sourceText = ts.sys.readFile(filePath)
   if (sourceText == null) {
@@ -124,16 +143,8 @@ function containsContributionSideEffects(filePath: string): boolean {
         ? calledExpression.name.text
         : undefined
 
-    return (
-      methodName === 'registerConfiguration' ||
-      methodName === 'registerContribution' ||
-      methodName === 'registerContribution2' ||
-      methodName === 'registerAction' ||
-      methodName === 'registerAction2' ||
-      methodName === 'registerExtensionPoint' ||
-      methodName === 'registerWorkbenchContribution' ||
-      methodName === 'registerWorkbenchContribution2'
-    )
+    // `methodName` is undefined for IIFEs, which are how enums and namespaces are compiled
+    return methodName != null && !callsWithoutSideEffects.has(methodName)
   })
 }
 
@@ -160,7 +171,16 @@ function getModuleName(filePath: string): string {
     .replace(/\.[cm]?[jt]sx?$/, '')
 }
 
-function analyzeImportGraph(entryPoints: string[], excludedFiles = new Set<string>()): ImportGraph {
+/**
+ * The service identifiers were extracted from their modules into sibling `.service` modules, so the VSCode code
+ * imports `X.service.js` where the original source imports `X.js`. When `followServiceOrigins` is set, an import
+ * of `X.service.js` also follows `X.js`, so that the graph matches the one of the original VSCode sources
+ */
+function analyzeImportGraph(
+  entryPoints: string[],
+  excludedFiles = new Set<string>(),
+  followServiceOrigins = false
+): ImportGraph {
   const contributionCandidates = new Set<string>()
   const visited = new Set<string>()
   const pending = [...entryPoints]
@@ -183,6 +203,14 @@ function analyzeImportGraph(entryPoints: string[], excludedFiles = new Set<strin
         (isInside(sourceRoot, resolvedFile) || isInside(vscodeSourceRoot, resolvedFile))
       ) {
         pending.push(resolvedFile)
+        const serviceOrigin = resolvedFile.replace(/\.service\.js$/, '.js')
+        if (
+          followServiceOrigins &&
+          serviceOrigin !== resolvedFile &&
+          ts.sys.fileExists(serviceOrigin)
+        ) {
+          pending.push(serviceOrigin)
+        }
       }
     }
   }
@@ -207,7 +235,7 @@ const excludedSourceFiles = new Set(
   await glob(check.excludedSourceFilePattern, { absolute: true, cwd: repositoryRoot })
 )
 
-const entryPointGraph = analyzeImportGraph([entryPoint])
+const entryPointGraph = analyzeImportGraph([entryPoint], new Set(), true)
 const sourceGraph = analyzeImportGraph(sourceFiles, excludedSourceFiles)
 const contributionCandidates = new Set([
   ...entryPointGraph.contributionCandidates,
@@ -217,11 +245,11 @@ const entryPointContributions = getContributions(entryPointGraph, contributionCa
 const sourceContributions = getContributions(sourceGraph, contributionCandidates)
 const onlyInEntryPoint = [...entryPointContributions]
   .filter((contribution) => !sourceContributions.has(contribution))
-  .filter((contribution) => !ignoredContributions.has(contribution))
+  .filter((contribution) => !isIgnoredContribution(contribution))
   .sort()
 const onlyInSource = [...sourceContributions]
   .filter((contribution) => !entryPointContributions.has(contribution))
-  .filter((contribution) => !ignoredContributions.has(contribution))
+  .filter((contribution) => !isIgnoredContribution(contribution))
   .sort()
 
 if (onlyInEntryPoint.length > 0) {
