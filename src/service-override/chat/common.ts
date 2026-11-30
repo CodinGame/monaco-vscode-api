@@ -307,6 +307,7 @@ import 'vs/workbench/contrib/chat/browser/attachments/transcriptContextAttachmen
 import 'vs/workbench/api/browser/extensionHost.chat.contribution'
 import 'vs/workbench/contrib/chat/browser/agentSessions/experiments/agentSessionsExperiments.contribution'
 import 'vs/workbench/contrib/screenshotTool/browser/screenshotTool.contribution'
+import 'vs/workbench/contrib/codeEditor/browser/emptyTextEditorHint/emptyTextEditorHint'
 import 'vs/workbench/contrib/sessions/browser/chatBackgroundActions'
 
 import petAssets from 'vs/workbench/contrib/chat/browser/widget/media/chatPet/**/*.png'

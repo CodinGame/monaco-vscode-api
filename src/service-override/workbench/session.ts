@@ -175,6 +175,11 @@ import { ChatWindowService } from 'vs/workbench/contrib/chatWindow/browser/chatW
 import { ISessionsHostLayoutService } from 'vs/workbench/services/sessions/browser/sessionsHostLayoutService.service'
 export * from './common'
 import 'vs/sessions/browser/parts/menubar.contribution'
+import 'vs/sessions/browser/parts/sessionsPartContent.registration'
+import { getColorRegistry } from 'vs/platform/theme/common/colorUtils'
+import { PANEL_BACKGROUND } from 'vs/workbench/common/theme'
+import { TERMINAL_BACKGROUND_COLOR } from 'vs/workbench/contrib/terminal/common/terminalColorRegistry'
+import { agentsPanelBackground } from 'vs/workbench/contrib/sessions/common/theme'
 import 'vs/sessions/browser/sessions.web.contribution'
 import 'vs/sessions/contrib/accountMenu/browser/account.contribution'
 import 'vs/sessions/contrib/aiCustomizationTreeView/browser/aiCustomizationTreeView.contribution'
@@ -228,6 +233,10 @@ import 'vs/sessions/contrib/chatWindow/browser/chatWindowActions'
 import 'vs/sessions/contrib/chatWindow/browser/chatWindowDragOut'
 import 'vs/sessions/contrib/providers/agentHost/browser/agentHostSkillButtons.contribution'
 import { LifecyclePhase } from 'vs/workbench/services/lifecycle/common/lifecycle'
+
+// Same as vs/sessions/sessions.common.main, which can't be imported
+getColorRegistry().updateDefaultColor(PANEL_BACKGROUND, agentsPanelBackground)
+getColorRegistry().updateDefaultColor(TERMINAL_BACKGROUND_COLOR, agentsPanelBackground)
 
 function createCustomWorkbench(BaseWorkbench: typeof MobileWorkbench) {
   class CustomWorkbench extends BaseWorkbench {

@@ -44,6 +44,7 @@ import { IRandomService } from 'vs/workbench/contrib/editTelemetry/browser/rando
 import { RandomService } from 'vs/workbench/contrib/editTelemetry/browser/randomService'
 import { registerServiceInitializeParticipant } from '../lifecycle'
 import { IInstantiationService } from 'vs/platform/instantiation/common/instantiation'
+import 'vs/workbench/services/userActivity/browser/userActivityBrowser'
 
 class BrowserPathServiceOverride extends AbstractPathService {
   constructor(
