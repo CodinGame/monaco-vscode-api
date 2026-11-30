@@ -35,13 +35,13 @@
   },
   "config": {
     "vscode": {
-      "version": "1.145.2",
-      "ref": "1.145.2",
-      "commit": "c4453f8ea430795f941c1b2ff6c9321135a74a02"
+      "version": "1.148.0",
+      "ref": "1.148.0",
+      "commit": "661626d0e72f97806550790a98fb87116c9db825"
     },
     "monaco": {
-      "ref": "v0.57.0",
-      "version": "0.57.0"
+      "ref": "v0.58.0",
+      "version": "0.58.0"
     }
   },
   "devDependencies": {
@@ -66,7 +66,7 @@
     "@types/vscode-semver": "npm:@types/semver@=5.5.0",
     "@types/yargs": "^17.0.35",
     "@types/yauzl": "^3.4.0",
-    "@vscode/codicons": "^0.0.46-49",
+    "@vscode/codicons": "^0.0.46-51",
     "@vscode/tree-sitter-wasm": "^0.3.1",
     "acorn": "^8.19.0",
     "chalk": "^6.0.1",
@@ -100,23 +100,23 @@
     "@microsoft/1ds-core-js": "^3.2.13",
     "@microsoft/1ds-post-js": "^3.2.13",
     "@rollup/pluginutils": "^5.5.1",
-    "@vscode/diff": "0.0.2-7",
+    "@vscode/diff": "0.0.2-154",
     "@vscode/iconv-lite-umd": "0.7.1",
-    "@vscode/proxy-agent": "^0.45.0",
+    "@vscode/proxy-agent": "^0.46.0",
     "@vscode/ripgrep": "^1.18.0",
     "@vscode/spdlog": "^0.15.8",
     "@vscode/vscode-languagedetection": "npm:@codingame/vscode-languagedetection@1.0.23",
     "@vscode/windows-process-tree": "^0.8.0",
-    "@xterm/addon-clipboard": "^0.3.0-beta.303",
-    "@xterm/addon-image": "^0.10.0-beta.301",
-    "@xterm/addon-ligatures": "^0.11.0-beta.301",
-    "@xterm/addon-progress": "^0.3.0-beta.301",
-    "@xterm/addon-search": "^0.17.0-beta.301",
-    "@xterm/addon-serialize": "^0.15.0-beta.301",
-    "@xterm/addon-unicode11": "^0.10.0-beta.301",
-    "@xterm/addon-webgl": "^0.20.0-beta.300",
-    "@xterm/headless": "^6.1.0-beta.303",
-    "@xterm/xterm": "^6.1.0-beta.304",
+    "@xterm/addon-clipboard": "^0.3.0-beta.335",
+    "@xterm/addon-image": "^0.10.0-beta.332",
+    "@xterm/addon-ligatures": "^0.11.0-beta.331",
+    "@xterm/addon-progress": "^0.3.0-beta.331",
+    "@xterm/addon-search": "^0.17.0-beta.331",
+    "@xterm/addon-serialize": "^0.15.0-beta.331",
+    "@xterm/addon-unicode11": "^0.10.0-beta.331",
+    "@xterm/addon-webgl": "^0.20.0-beta.330",
+    "@xterm/headless": "^6.1.0-beta.335",
+    "@xterm/xterm": "^6.1.0-beta.337",
     "cookie": "^0.7.2",
     "css-url-parser": "^1.1.4",
     "dompurify": "^3.4.17",
