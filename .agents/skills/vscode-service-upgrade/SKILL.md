@@ -57,7 +57,10 @@ disable-model-invocation: false
 3. Discover newly registered services upstream.
 - In `../vscode`, diff old and new refs and list newly registered singletons.
 - Preferred command pattern:
-  - `git diff <oldRef> <newRef> -G'registerSingleton\('`
+  - `git diff <oldRef> <newRef> -G'register\w*Singleton\('`
+  - The pattern also matches helpers that wrap `registerSingleton`, such as `registerEditorWindowSessionsSingleton`.
+  - Services registered through such a helper need explicit overrides like any other service: rollup (`rollup/tools/vscode.ts`) strips every `registerSingleton(...)` call from VSCode code, including the one inside the helper.
+- Cross-check by listing service identifiers newly declared between refs (`createDecorator` / `refineServiceDecorator`), and verify how each one is provided upstream. Some are provided outside the singleton registry, for example `serviceCollection.set(...)` in a workbench's `initServices`.
 - Filter findings:
   - keep services defined in `common` or `browser`, including session services,
   - ignore entries available only in `electron`, `electron-browser`, `electron-sandbox`, `node`, and similar non-web layers,
@@ -113,6 +116,7 @@ disable-model-invocation: false
 - Every new/changed member follows interface-member typing convention.
 - Every unsupported member uses both `unsupported` and `@Unsupported`.
 - New upstream services between refs are reviewed and triaged by runtime layer, not excluded for belonging to sessions.
+- Discovery covered newly declared service identifiers, not only singleton registrations.
 - Existing service integrations, including session services, are aligned with current interfaces and module paths.
 - Relevant `service-override` modules include all newly in-scope services, including session services.
 - Every real implementation used by an override is imported directly; any missing upstream export was added by a user-confirmed fixup in `../vscode` and patch re-export.
