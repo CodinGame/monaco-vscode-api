@@ -22,7 +22,7 @@ export default defineConfig({
       async resolveId(source, importer, options) {
         const resolved = (await this.resolve(source, importer, options))!
         if (resolved == null) {
-          throw new Error(`Unable to resolve: ${source} from ${importer}`)
+          return null
         }
         if (
           resolved.id.match(
