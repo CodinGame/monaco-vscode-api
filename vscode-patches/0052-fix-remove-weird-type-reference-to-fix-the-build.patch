@@ -8,7 +8,7 @@ Subject: [PATCH] fix: remove weird type reference to fix the build
  1 file changed, 2 deletions(-)
 
 diff --git a/src/vs/editor/common/services/editorWorker.ts b/src/vs/editor/common/services/editorWorker.ts
-index 6f0f5512915..4746c4ed071 100644
+index 933ea449b34..7aef76a7dd5 100644
 --- a/src/vs/editor/common/services/editorWorker.ts
 +++ b/src/vs/editor/common/services/editorWorker.ts
 @@ -11,7 +11,6 @@ import { IChange } from '../diff/legacyLinesDiffComputer.js';
@@ -19,11 +19,11 @@ index 6f0f5512915..4746c4ed071 100644
  import { SectionHeader, FindSectionHeaderOptions } from './findSectionHeaders.js';
  import { StringEdit } from '../core/edits/stringEdit.js';
  
-@@ -32,7 +31,6 @@ export interface IEditorWorkerService {
+@@ -38,7 +37,6 @@ export interface IEditorWorkerService {
  	computedUnicodeHighlights(uri: URI, options: UnicodeHighlighterOptions, range?: IRange): Promise<IUnicodeHighlightsResult>;
  
  	/**
--	 * Implementation in {@link EditorWorker.computeDiff}.
+-	 * Implementation in {@link EditorWorker.$computeDiff}.
  	 * If `verify` is set, the worker also checks that the diff reproduces the modified text, see {@link IDocumentDiff.validity}.
  	 * This is linear in the document size, so it should only be requested for a sample of diffs.
  	 */

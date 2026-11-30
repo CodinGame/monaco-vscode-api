@@ -6,7 +6,7 @@ Subject: [PATCH] feat: support loading VSCode in an iframe
 ---
  src/vs/base/browser/browser.ts                |  2 +-
  src/vs/base/browser/canIUse.ts                | 12 +--
- src/vs/base/browser/dom.ts                    | 74 +++++++++----------
+ src/vs/base/browser/dom.ts                    | 77 +++++++++----------
  src/vs/base/browser/domStylesheets.ts         |  4 +-
  src/vs/base/browser/mouseEvent.ts             |  3 +-
  src/vs/base/browser/touch.ts                  |  2 +-
@@ -28,11 +28,12 @@ Subject: [PATCH] feat: support loading VSCode in an iframe
  .../remote/browser/browserSocketFactory.ts    |  2 +-
  .../sessions/browser/parts/customViewNode.ts  |  8 +-
  .../aquarium/browser/aquariumOverlay.ts       |  6 +-
+ .../browser/parts/chat/chatHostPart.ts        |  2 +-
  .../workbench/browser/parts/dialogs/dialog.ts |  3 +-
- src/vs/workbench/browser/window.ts            | 25 +++++--
+ src/vs/workbench/browser/window.ts            | 25 ++++--
  .../chatThinkingContentPart.ts                |  3 +-
+ .../input/editor/chatInputEditorHover.ts      |  3 +-
  .../comments/browser/commentThreadBody.ts     |  3 +-
- .../issue/browser/screenshotAnnotation.ts     |  6 +-
  .../languageStatus/browser/languageStatus.ts  |  3 +-
  .../mergeEditor/browser/view/editorGutter.ts  |  9 +--
  .../performance/browser/perfviewEditor.ts     |  3 +-
@@ -47,10 +48,10 @@ Subject: [PATCH] feat: support loading VSCode in an iframe
  .../request/browser/requestService.ts         |  3 +-
  .../electron-browser/requestService.ts        |  3 +-
  .../services/timer/browser/timerService.ts    |  5 +-
- 43 files changed, 155 insertions(+), 134 deletions(-)
+ 44 files changed, 156 insertions(+), 135 deletions(-)
 
 diff --git a/src/vs/base/browser/browser.ts b/src/vs/base/browser/browser.ts
-index 5bd7c5b7295..0df205b48b5 100644
+index 4385e4f4e97..d01ede8a3b2 100644
 --- a/src/vs/base/browser/browser.ts
 +++ b/src/vs/base/browser/browser.ts
 @@ -99,7 +99,7 @@ export function isFullscreen(targetWindow: Window): boolean {
@@ -101,10 +102,10 @@ index d7c129abb27..a2895879194 100644
 +	pointerEvents: mainWindow.PointerEvent && ('ontouchstart' in mainWindow || mainWindow.navigator.maxTouchPoints > 0)
  };
 diff --git a/src/vs/base/browser/dom.ts b/src/vs/base/browser/dom.ts
-index e98a6f1a774..898f8b8d5ad 100644
+index 655d0454839..7eef7bade67 100644
 --- a/src/vs/base/browser/dom.ts
 +++ b/src/vs/base/browser/dom.ts
-@@ -1182,7 +1182,7 @@ export const sharedMutationObserver = new class {
+@@ -1286,7 +1286,7 @@ export const sharedMutationObserver = new class {
  		let mutationObserverPerOptions = mutationObserversPerTarget.get(optionsHash);
  		if (!mutationObserverPerOptions) {
  			const onDidMutate = new event.Emitter<MutationRecord[]>();
@@ -113,89 +114,95 @@ index e98a6f1a774..898f8b8d5ad 100644
  			observer.observe(target, options);
  
  			const resolvedMutationObserverPerOptions = mutationObserverPerOptions = {
-@@ -1229,68 +1229,55 @@ function createHeadElement<K extends keyof HTMLElementTagNameMap>(tagName: K, co
+@@ -1333,73 +1333,59 @@ function createHeadElement<K extends keyof HTMLElementTagNameMap>(tagName: K, co
+ }
+ 
+ export function isElement(e: unknown): e is Element {
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
+-	return e instanceof Element || e instanceof getWindow(e as Node).Element;
++	return e instanceof mainWindow.Element || e instanceof getWindow(e as Node).Element;
  }
  
  export function isHTMLElement(e: unknown): e is HTMLElement {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof HTMLElement || e instanceof getWindow(e as Node).HTMLElement;
 +	return e instanceof mainWindow.HTMLElement || e instanceof getWindow(e as Node).HTMLElement;
  }
  
  export function isHTMLAnchorElement(e: unknown): e is HTMLAnchorElement {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof HTMLAnchorElement || e instanceof getWindow(e as Node).HTMLAnchorElement;
 +	return e instanceof mainWindow.HTMLAnchorElement || e instanceof getWindow(e as Node).HTMLAnchorElement;
  }
  
  export function isHTMLSpanElement(e: unknown): e is HTMLSpanElement {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof HTMLSpanElement || e instanceof getWindow(e as Node).HTMLSpanElement;
 +	return e instanceof mainWindow.HTMLSpanElement || e instanceof getWindow(e as Node).HTMLSpanElement;
  }
  
  export function isHTMLTextAreaElement(e: unknown): e is HTMLTextAreaElement {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof HTMLTextAreaElement || e instanceof getWindow(e as Node).HTMLTextAreaElement;
 +	return e instanceof mainWindow.HTMLTextAreaElement || e instanceof getWindow(e as Node).HTMLTextAreaElement;
  }
  
  export function isHTMLInputElement(e: unknown): e is HTMLInputElement {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof HTMLInputElement || e instanceof getWindow(e as Node).HTMLInputElement;
 +	return e instanceof mainWindow.HTMLInputElement || e instanceof getWindow(e as Node).HTMLInputElement;
  }
  
  export function isHTMLButtonElement(e: unknown): e is HTMLButtonElement {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof HTMLButtonElement || e instanceof getWindow(e as Node).HTMLButtonElement;
 +	return e instanceof mainWindow.HTMLButtonElement || e instanceof getWindow(e as Node).HTMLButtonElement;
  }
  
  export function isHTMLDivElement(e: unknown): e is HTMLDivElement {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof HTMLDivElement || e instanceof getWindow(e as Node).HTMLDivElement;
 +	return e instanceof mainWindow.HTMLDivElement || e instanceof getWindow(e as Node).HTMLDivElement;
  }
  
  export function isHTMLIframeElement(e: unknown): e is HTMLDivElement {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof HTMLIFrameElement || e instanceof getWindow(e as Node).HTMLIFrameElement;
 +	return e instanceof mainWindow.HTMLIFrameElement || e instanceof getWindow(e as Node).HTMLIFrameElement;
  }
  
  export function isSVGElement(e: unknown): e is SVGElement {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof SVGElement || e instanceof getWindow(e as Node).SVGElement;
 +	return e instanceof mainWindow.SVGElement || e instanceof getWindow(e as Node).SVGElement;
  }
  
  export function isMouseEvent(e: unknown): e is MouseEvent {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof MouseEvent || e instanceof getWindow(e as UIEvent).MouseEvent;
 +	return e instanceof mainWindow.MouseEvent || e instanceof getWindow(e as UIEvent).MouseEvent;
  }
  
  export function isKeyboardEvent(e: unknown): e is KeyboardEvent {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof KeyboardEvent || e instanceof getWindow(e as UIEvent).KeyboardEvent;
 +	return e instanceof mainWindow.KeyboardEvent || e instanceof getWindow(e as UIEvent).KeyboardEvent;
  }
  
  export function isPointerEvent(e: unknown): e is PointerEvent {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof PointerEvent || e instanceof getWindow(e as UIEvent).PointerEvent;
 +	return e instanceof mainWindow.PointerEvent || e instanceof getWindow(e as UIEvent).PointerEvent;
  }
  
  export function isDragEvent(e: unknown): e is DragEvent {
--	// eslint-disable-next-line no-restricted-syntax
+-	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	return e instanceof DragEvent || e instanceof getWindow(e as UIEvent).DragEvent;
 +	return e instanceof mainWindow.DragEvent || e instanceof getWindow(e as UIEvent).DragEvent;
  }
  
  export const EventType = {
-@@ -3075,19 +3062,32 @@ type ElementAttributeKeys<T> = Partial<{
+@@ -3183,19 +3169,32 @@ type ElementAttributeKeys<T> = Partial<{
   * container.appendChild(observer);
   * ```
   */
@@ -261,7 +268,7 @@ index f82797cdd26..ac0e5a6cb12 100644
  	}
  }
 diff --git a/src/vs/base/browser/mouseEvent.ts b/src/vs/base/browser/mouseEvent.ts
-index 2873a56e1e4..7be33e11ada 100644
+index d5b24941ad9..4c67882a4a9 100644
 --- a/src/vs/base/browser/mouseEvent.ts
 +++ b/src/vs/base/browser/mouseEvent.ts
 @@ -6,6 +6,7 @@
@@ -316,7 +323,7 @@ index 0b934de88a1..8128a21bc36 100644
  				if (!mutation.target.textContent) {
  					addSuffix();
 diff --git a/src/vs/base/browser/ui/toolbar/toolbar.ts b/src/vs/base/browser/ui/toolbar/toolbar.ts
-index 94a7a488cca..6f8cfa98fb5 100644
+index a82f2ccc95b..62e2bacdd6e 100644
 --- a/src/vs/base/browser/ui/toolbar/toolbar.ts
 +++ b/src/vs/base/browser/ui/toolbar/toolbar.ts
 @@ -14,11 +14,12 @@ import { Codicon } from '../../../common/codicons.js';
@@ -554,7 +561,7 @@ index 152c3d854a8..87f28e535b0 100644
  		this._register(autorun(reader => {
  			/** @description update scroll decoration */
 diff --git a/src/vs/editor/contrib/clipboard/browser/clipboard.ts b/src/vs/editor/contrib/clipboard/browser/clipboard.ts
-index 6039f9365fd..ee246694e03 100644
+index afa3c9cd6b2..830c797b8f2 100644
 --- a/src/vs/editor/contrib/clipboard/browser/clipboard.ts
 +++ b/src/vs/editor/contrib/clipboard/browser/clipboard.ts
 @@ -5,6 +5,7 @@
@@ -575,7 +582,7 @@ index 6039f9365fd..ee246694e03 100644
  function registerCommand<T extends Command>(command: T): T {
  	command.register();
 diff --git a/src/vs/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/debugVisualization.ts b/src/vs/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/debugVisualization.ts
-index a11ab53bb4d..c12d5b3a82f 100644
+index 1b76fcefe1b..8b564125129 100644
 --- a/src/vs/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/debugVisualization.ts
 +++ b/src/vs/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/debugVisualization.ts
 @@ -3,6 +3,7 @@
@@ -670,7 +677,7 @@ index bee6e954389..696ca93ce1f 100644
  			observer.observe(firstTargetElement);
  			hoverDisposables.add(toDisposable(() => observer.disconnect()));
 diff --git a/src/vs/platform/hover/browser/hoverWidget.ts b/src/vs/platform/hover/browser/hoverWidget.ts
-index c82c96b2cc9..f50a03807e0 100644
+index 44f784b9c71..7674bd9653f 100644
 --- a/src/vs/platform/hover/browser/hoverWidget.ts
 +++ b/src/vs/platform/hover/browser/hoverWidget.ts
 @@ -200,12 +200,12 @@ export class HoverWidget extends Widget implements IHoverWidget {
@@ -702,7 +709,7 @@ index d558e4eef58..ac207215fa7 100644
  					sendErrorNow(new RemoteAuthorityResolverError('Browser is offline', RemoteAuthorityResolverErrorCode.TemporarilyNotAvailable, e));
  				} else {
 diff --git a/src/vs/sessions/browser/parts/customViewNode.ts b/src/vs/sessions/browser/parts/customViewNode.ts
-index 9be844e12b1..a6eacdd82ee 100644
+index 6ddf0fae3e4..3c5f83b98e5 100644
 --- a/src/vs/sessions/browser/parts/customViewNode.ts
 +++ b/src/vs/sessions/browser/parts/customViewNode.ts
 @@ -4,7 +4,7 @@
@@ -728,7 +735,7 @@ index 9be844e12b1..a6eacdd82ee 100644
  		this._register(autorun(reader => {
  			const title = this._view.title.read(reader);
 diff --git a/src/vs/sessions/contrib/aquarium/browser/aquariumOverlay.ts b/src/vs/sessions/contrib/aquarium/browser/aquariumOverlay.ts
-index 08d31f54bc9..0ec4cd2c93f 100644
+index b8a37954cb5..7959ca94ccb 100644
 --- a/src/vs/sessions/contrib/aquarium/browser/aquariumOverlay.ts
 +++ b/src/vs/sessions/contrib/aquarium/browser/aquariumOverlay.ts
 @@ -3,7 +3,7 @@
@@ -740,7 +747,7 @@ index 08d31f54bc9..0ec4cd2c93f 100644
  import { createInstantHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
  import { RunOnceScheduler } from '../../../../base/common/async.js';
  import { Codicon } from '../../../../base/common/codicons.js';
-@@ -540,7 +540,7 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
+@@ -495,7 +495,7 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
  	const fish: Fish[] = [];
  
  	updateBounds();
@@ -749,7 +756,7 @@ index 08d31f54bc9..0ec4cd2c93f 100644
  		updateBounds();
  		for (const f of fish) {
  			f.positionX = Math.min(f.positionX, Math.max(0, bounds.width - f.size));
-@@ -548,7 +548,7 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
+@@ -503,7 +503,7 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
  		}
  	});
  	resizeObserver.observe(water);
@@ -758,6 +765,19 @@ index 08d31f54bc9..0ec4cd2c93f 100644
  
  	for (let i = 0; i < FISH_COUNT; i++) {
  		const size = randomBetween(FISH_MIN_SIZE, FISH_MAX_SIZE);
+diff --git a/src/vs/workbench/browser/parts/chat/chatHostPart.ts b/src/vs/workbench/browser/parts/chat/chatHostPart.ts
+index 4d7c3978063..dbb6a1909cd 100644
+--- a/src/vs/workbench/browser/parts/chat/chatHostPart.ts
++++ b/src/vs/workbench/browser/parts/chat/chatHostPart.ts
+@@ -91,7 +91,7 @@ export class ChatHostPart extends Part {
+ 	protected override createContentArea(parent: HTMLElement): HTMLElement {
+ 		// The edge of what it shows follows the window's classes, such as for Modern UI, floating panels, or their density.
+ 		// The window lays out as they change, before this observer runs: lay out what it shows again, at its new edge
+-		const classObserver = new MutationObserver(() => {
++		const classObserver = new mainWindow.MutationObserver(() => {
+ 			this._contentEdge = undefined;
+ 			this.relayoutContent();
+ 		});
 diff --git a/src/vs/workbench/browser/parts/dialogs/dialog.ts b/src/vs/workbench/browser/parts/dialogs/dialog.ts
 index d45f6d770d0..28aa33e559d 100644
 --- a/src/vs/workbench/browser/parts/dialogs/dialog.ts
@@ -839,18 +859,18 @@ index a3bd460cd18..2178d9631ab 100644
  			if (timeoutDisposables) {
  				dispose(timeoutDisposables);
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatThinkingContentPart.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatThinkingContentPart.ts
-index a3922ef17f1..34a8a9adb50 100644
+index 3d95d37f3dd..f8e44220573 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatThinkingContentPart.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatThinkingContentPart.ts
-@@ -49,6 +49,7 @@ import { IUriIdentityService } from '../../../../../../platform/uriIdentity/comm
- import { getToolGroupSummary } from './chatToolGroupSummary.js';
+@@ -51,6 +51,7 @@ import { getToolGroupSummary } from './chatToolGroupSummary.js';
  import { ChatActivityLabelTransition } from './chatActivityLabelTransition.js';
+ import { ChatConversationReasoningPart } from './chatConversationReasoningPart.js';
  import { formatElapsedTime } from '../../../common/chatProgressFormatting.js';
 +import { mainWindow } from '../../../../../../base/browser/window.js';
  
  
  // Context key id mirrored from `vs/sessions/common/contextkeys` (`IsPhoneLayoutContext`).
-@@ -938,7 +939,7 @@ export class ChatThinkingContentPart extends ChatThinkingStyleContentPart implem
+@@ -1001,7 +1002,7 @@ export class ChatThinkingContentPart extends ChatThinkingStyleContentPart implem
  			this._register(this.scrollableElement.onScroll(e => this.handleScroll(e.scrollTop)));
  
  			let pendingMutationRefresh: IDisposable | undefined;
@@ -859,11 +879,32 @@ index a3922ef17f1..34a8a9adb50 100644
  				if (pendingMutationRefresh) {
  					return;
  				}
+diff --git a/src/vs/workbench/contrib/chat/browser/widget/input/editor/chatInputEditorHover.ts b/src/vs/workbench/contrib/chat/browser/widget/input/editor/chatInputEditorHover.ts
+index 665574c48ba..07cd39e1657 100644
+--- a/src/vs/workbench/contrib/chat/browser/widget/input/editor/chatInputEditorHover.ts
++++ b/src/vs/workbench/contrib/chat/browser/widget/input/editor/chatInputEditorHover.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { mainWindow } from '../../../../../../../base/browser/window.js';
+ import { DisposableStore, toDisposable } from '../../../../../../../base/common/lifecycle.js';
+ import { Event } from '../../../../../../../base/common/event.js';
+ import { ICodeEditor } from '../../../../../../../editor/browser/editorBrowser.js';
+@@ -216,7 +217,7 @@ class ChatInlineReferenceHoverParticipant implements IEditorHoverParticipant<Cha
+ 		const store = new DisposableStore();
+ 		hoverPart.element = content;
+ 		context.fragment.appendChild(content);
+-		const observer = new MutationObserver(() => context.onContentsChanged());
++		const observer = new mainWindow.MutationObserver(() => context.onContentsChanged());
+ 		observer.observe(content, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-busy'] });
+ 		store.add(toDisposable(() => observer.disconnect()));
+ 		store.add(hoverPart.onDidChange(() => context.hide()));
 diff --git a/src/vs/workbench/contrib/comments/browser/commentThreadBody.ts b/src/vs/workbench/contrib/comments/browser/commentThreadBody.ts
-index 7f3deff2eda..d6be9167b3b 100644
+index ebf4e92da8e..ee11119b141 100644
 --- a/src/vs/workbench/contrib/comments/browser/commentThreadBody.ts
 +++ b/src/vs/workbench/contrib/comments/browser/commentThreadBody.ts
-@@ -19,6 +19,7 @@ import { IMarkdownRendererExtraOptions } from '../../../../platform/markdown/bro
+@@ -21,6 +21,7 @@ import { IMarkdownRendererExtraOptions } from '../../../../platform/markdown/bro
  import { ICellRange } from '../../notebook/common/notebookRange.js';
  import { IRange } from '../../../../editor/common/core/range.js';
  import { LayoutableEditor } from './simpleCommentEditor.js';
@@ -871,7 +912,7 @@ index 7f3deff2eda..d6be9167b3b 100644
  
  export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends Disposable {
  	private _commentsElement!: HTMLElement;
-@@ -113,7 +114,7 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
+@@ -187,7 +188,7 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
  			}
  		}
  
@@ -880,42 +921,11 @@ index 7f3deff2eda..d6be9167b3b 100644
  
  		this._resizeObserver.observe(this.container, {
  			attributes: true,
-diff --git a/src/vs/workbench/contrib/issue/browser/screenshotAnnotation.ts b/src/vs/workbench/contrib/issue/browser/screenshotAnnotation.ts
-index f7c4e0ce626..4d3b89ad033 100644
---- a/src/vs/workbench/contrib/issue/browser/screenshotAnnotation.ts
-+++ b/src/vs/workbench/contrib/issue/browser/screenshotAnnotation.ts
-@@ -3,7 +3,7 @@
-  *  Licensed under the MIT License. See License.txt in the project root for license information.
-  *--------------------------------------------------------------------------------------------*/
- 
--import { $, addDisposableListener, append, EventType, getWindow } from '../../../../base/browser/dom.js';
-+import { $, addDisposableListener, append, DisposableResizeObserver, EventType, getWindow } from '../../../../base/browser/dom.js';
- import { mainWindow } from '../../../../base/browser/window.js';
- import { Button } from '../../../../base/browser/ui/button/button.js';
- import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-@@ -519,7 +519,7 @@ export class ScreenshotAnnotationEditor {
- 		}));
- 
- 		// Re-fit canvas when container resizes
--		const resizeObserver = new ResizeObserver(() => {
-+		const resizeObserver = new DisposableResizeObserver('ScreenshotAnnotation', () => {
- 			if (this.imageElement) {
- 				// On resize, ensure the user's current zoom is still at least the new fit-to-window
- 				// scale. Without this, growing the window after zooming out could leave the image
-@@ -537,7 +537,7 @@ export class ScreenshotAnnotationEditor {
- 			}
- 		});
- 		resizeObserver.observe(canvasContainer);
--		this.disposables.add({ dispose: () => resizeObserver.disconnect() });
-+		this.disposables.add(resizeObserver);
- 	}
- 
- 	private addToolButton(toolbar: HTMLElement, tool: AnnotationTool, label: string, icon: HTMLSpanElement): void {
 diff --git a/src/vs/workbench/contrib/languageStatus/browser/languageStatus.ts b/src/vs/workbench/contrib/languageStatus/browser/languageStatus.ts
-index a10887c3d76..0c0c0094538 100644
+index 12d294767dc..e778aefdbf6 100644
 --- a/src/vs/workbench/contrib/languageStatus/browser/languageStatus.ts
 +++ b/src/vs/workbench/contrib/languageStatus/browser/languageStatus.ts
-@@ -33,6 +33,7 @@ import { IEditorGroupsService, IEditorPart } from '../../../services/editor/comm
+@@ -32,6 +32,7 @@ import { IEditorGroupsService, IEditorPart } from '../../../services/editor/comm
  import { IHoverService, nativeHoverDelegate } from '../../../../platform/hover/browser/hover.js';
  import { Event } from '../../../../base/common/event.js';
  import { joinStrings } from '../../../../base/common/strings.js';
@@ -923,8 +933,8 @@ index a10887c3d76..0c0c0094538 100644
  
  class LanguageStatusViewModel {
  
-@@ -259,7 +260,7 @@ class LanguageStatus {
- 				// eslint-disable-next-line no-restricted-syntax
+@@ -258,7 +259,7 @@ class LanguageStatus {
+ 				// eslint-disable-next-line eslint-js/no-restricted-syntax
  				const hoverTarget = targetWindow.document.querySelector('.monaco-workbench .context-view');
  				if (dom.isHTMLElement(hoverTarget)) {
 -					const observer = new MutationObserver(() => {
@@ -1072,7 +1082,7 @@ index b6895fbf5d8..c59cb859b56 100644
  
  		const protocol: IMessagePassingProtocol = {
 diff --git a/src/vs/workbench/services/host/browser/browserHostService.ts b/src/vs/workbench/services/host/browser/browserHostService.ts
-index 594c61d43b0..6b77c8fc01f 100644
+index 30f648da684..5fa5ac9f65a 100644
 --- a/src/vs/workbench/services/host/browser/browserHostService.ts
 +++ b/src/vs/workbench/services/host/browser/browserHostService.ts
 @@ -685,7 +685,7 @@ export class BrowserHostService extends Disposable implements IHostService {
@@ -1085,7 +1095,7 @@ index 594c61d43b0..6b77c8fc01f 100644
  				video: true
  			});
 diff --git a/src/vs/workbench/services/keybinding/browser/keybindingService.ts b/src/vs/workbench/services/keybinding/browser/keybindingService.ts
-index 52af5015e35..69ad80c6003 100644
+index c1881b95a55..8b99982ccb5 100644
 --- a/src/vs/workbench/services/keybinding/browser/keybindingService.ts
 +++ b/src/vs/workbench/services/keybinding/browser/keybindingService.ts
 @@ -246,7 +246,7 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {

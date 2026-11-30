@@ -9,10 +9,10 @@ Subject: [PATCH] feat: mark elements created outside of the VSCode container
  2 files changed, 2 insertions(+)
 
 diff --git a/src/vs/base/browser/dom.ts b/src/vs/base/browser/dom.ts
-index 898f8b8d5ad..941fbcb8f21 100644
+index 7eef7bade67..9c9f4eb39a7 100644
 --- a/src/vs/base/browser/dom.ts
 +++ b/src/vs/base/browser/dom.ts
-@@ -1224,6 +1224,7 @@ export function createLinkElement(container: HTMLElement = mainWindow.document.h
+@@ -1328,6 +1328,7 @@ export function createLinkElement(container: HTMLElement = mainWindow.document.h
  
  function createHeadElement<K extends keyof HTMLElementTagNameMap>(tagName: K, container: HTMLElement = mainWindow.document.head): HTMLElementTagNameMap[K] {
  	const element = document.createElement(tagName);

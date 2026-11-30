@@ -8,18 +8,18 @@ Subject: [PATCH] feat: wait for authority when not yet registered
  1 file changed, 29 insertions(+), 1 deletion(-)
 
 diff --git a/src/vs/platform/agentHost/common/agentHostFileSystemProvider.ts b/src/vs/platform/agentHost/common/agentHostFileSystemProvider.ts
-index b2f71125168..034c5dcf8b0 100644
+index 2f4cbb149dd..e5f7af0a965 100644
 --- a/src/vs/platform/agentHost/common/agentHostFileSystemProvider.ts
 +++ b/src/vs/platform/agentHost/common/agentHostFileSystemProvider.ts
-@@ -214,6 +214,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
- 	 * Tests can override this via the constructor parameter.
+@@ -234,6 +234,7 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
  	 */
  	private static readonly _DEFAULT_CONNECTION_GRACE_MS = 5000;
+ 	private static readonly _READ_FILE_CONCURRENCY = 10;
 +	private static readonly _DEFAULT_CONNECTION_REGISTRATION_MS = 30000;
  
- 	constructor(
- 		private readonly _connectionGraceMs: number = AHPFileSystemProvider._DEFAULT_CONNECTION_GRACE_MS,
-@@ -591,12 +592,39 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
+ 	private readonly _readLimiter = this._register(new Limiter<Uint8Array>(AHPFileSystemProvider._READ_FILE_CONCURRENCY));
+ 
+@@ -627,12 +628,39 @@ export abstract class AHPFileSystemProvider extends Disposable implements IFileS
  
  	// ---- Internals ----------------------------------------------------------
  

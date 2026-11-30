@@ -8,18 +8,18 @@ Subject: [PATCH] fix: allow to attach agent host file
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/src/vs/sessions/contrib/editor/browser/editor.contribution.ts b/src/vs/sessions/contrib/editor/browser/editor.contribution.ts
-index 75288c2d25f..99f70e1264b 100644
+index f00a906647c..fe0c80f0a5e 100644
 --- a/src/vs/sessions/contrib/editor/browser/editor.contribution.ts
 +++ b/src/vs/sessions/contrib/editor/browser/editor.contribution.ts
-@@ -47,6 +47,7 @@ import { ISessionsService } from '../../../services/sessions/browser/sessionsSer
- import { ISessionsPartService } from '../../../services/sessions/browser/sessionsPartService.js';
- import { SessionsCategories } from '../../../common/categories.js';
- import { IChangesViewService } from '../../changes/common/changesViewService.js';
+@@ -50,6 +50,7 @@ import { TEXT_FILE_EDITOR_ID } from '../../../../workbench/contrib/files/common/
+ import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
+ import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
+ import { IChangesViewService } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
 +import { AGENT_HOST_SCHEME } from '../../../../platform/agentHost/common/agentHostUri.js';
  
  const terminalPanelHiddenForMaximizedEditor = new WeakSet<IAgentWorkbenchLayoutService>();
  
-@@ -408,7 +409,7 @@ class AddFileAsContextAction extends Action2 {
+@@ -424,7 +425,7 @@ class AddFileAsContextAction extends Action2 {
  		const resources = resolvedContext.groupedEditors
  			.flatMap(groupedEditor => groupedEditor.editors)
  			.map(editor => EditorResourceAccessor.getCanonicalUri(editor, { supportSideBySide: SideBySideEditor.PRIMARY }))

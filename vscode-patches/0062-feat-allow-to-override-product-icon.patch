@@ -12,15 +12,15 @@ Subject: [PATCH] feat: allow to override product icon
  5 files changed, 6 insertions(+), 5 deletions(-)
 
 diff --git a/build/lib/stylelint/vscode-known-variables.json b/build/lib/stylelint/vscode-known-variables.json
-index bb0fd6c46d7..1f8fa9648f0 100644
+index b295c8cec4a..2f9a1e2617a 100644
 --- a/build/lib/stylelint/vscode-known-variables.json
 +++ b/build/lib/stylelint/vscode-known-variables.json
-@@ -1376,7 +1376,8 @@
- 		"--tabbed-action-list-tab-icon-light",
- 		"--tabbed-action-list-tab-icon-dark",
- 		"--chat-model-picker-welcome-icon-light",
--		"--chat-model-picker-welcome-icon-dark"
-+		"--chat-model-picker-welcome-icon-dark",
+@@ -1466,7 +1466,8 @@
+ 		"--menu-activity-bar-hover-outline",
+ 		"--menu-activity-bar-active-foreground",
+ 		"--menu-activity-bar-active-background",
+-		"--menu-activity-bar-separator-color"
++		"--menu-activity-bar-separator-color",
 +		"--product-icon"
  	],
  	"sizes": [
@@ -39,10 +39,10 @@ index 51360f70c71..a1721cf0f25 100644
  	padding: 0;
  	margin: 0 6px 0 10px;
 diff --git a/src/vs/workbench/browser/parts/titlebar/media/titlebarpart.css b/src/vs/workbench/browser/parts/titlebar/media/titlebarpart.css
-index 68961abf8b2..ffdee8e85ea 100644
+index 12ab3a958e8..886768580f9 100644
 --- a/src/vs/workbench/browser/parts/titlebar/media/titlebarpart.css
 +++ b/src/vs/workbench/browser/parts/titlebar/media/titlebarpart.css
-@@ -294,7 +294,7 @@
+@@ -329,7 +329,7 @@
  }
  
  .monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon:not(.codicon) {
@@ -52,7 +52,7 @@ index 68961abf8b2..ffdee8e85ea 100644
  	background-position: center center;
  	background-size: 16px;
 diff --git a/src/vs/workbench/contrib/welcomeGettingStarted/browser/media/gettingStarted.css b/src/vs/workbench/contrib/welcomeGettingStarted/browser/media/gettingStarted.css
-index f31fbfae9fa..511680689c0 100644
+index 53f34ca59da..f1cbbe8d098 100644
 --- a/src/vs/workbench/contrib/welcomeGettingStarted/browser/media/gettingStarted.css
 +++ b/src/vs/workbench/contrib/welcomeGettingStarted/browser/media/gettingStarted.css
 @@ -6,7 +6,7 @@

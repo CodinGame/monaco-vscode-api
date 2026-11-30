@@ -21,10 +21,10 @@ saw them as plain 'snippet' edits.
  5 files changed, 14 insertions(+), 7 deletions(-)
 
 diff --git a/src/vs/editor/common/textModelEditSource.ts b/src/vs/editor/common/textModelEditSource.ts
-index e3ebdd30762..5c3214aa47b 100644
+index bde25a969d3..fdd9120e690 100644
 --- a/src/vs/editor/common/textModelEditSource.ts
 +++ b/src/vs/editor/common/textModelEditSource.ts
-@@ -214,6 +214,7 @@ export const EditSources = {
+@@ -215,6 +215,7 @@ export const EditSources = {
  	eolChange: () => createEditSource({ source: 'eolChange' } as const),
  	applyEdits: () => createEditSource({ source: 'applyEdits' } as const),
  	snippet: () => createEditSource({ source: 'snippet' } as const),
@@ -33,7 +33,7 @@ index e3ebdd30762..5c3214aa47b 100644
  
  	codeAction: (data: { kind: string | undefined; providerId: ProviderId | undefined }) => createEditSource({ source: 'codeAction', $kind: data.kind, ...toProperties(data.providerId) } as const)
 diff --git a/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts b/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts
-index 515445a9c28..529791f6026 100644
+index 37955ce9a53..2c550c6433c 100644
 --- a/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts
 +++ b/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts
 @@ -28,6 +28,7 @@ import { ICodeEditor, PastePayload } from '../../../browser/editorBrowser.js';
@@ -54,15 +54,15 @@ index 515445a9c28..529791f6026 100644
  		));
  	}
  
-@@ -508,7 +510,7 @@ export class CopyPasteController extends Disposable implements IEditorContributi
+@@ -509,7 +511,7 @@ export class CopyPasteController extends Disposable implements IEditorContributi
  				}
  
  				const combinedWorkspaceEdit = createCombinedWorkspaceEdit(model.uri, selections, pickedEdit);
--				await this._bulkEditService.apply(combinedWorkspaceEdit, { editor: this._editor });
-+				await this._bulkEditService.apply(combinedWorkspaceEdit, { editor: this._editor, reason: EditSources.cursor({ kind: 'paste', detailedSource: 'pasteEdit' }) });
+-				const result = await this._bulkEditService.apply(combinedWorkspaceEdit, { editor: this._editor });
++				const result = await this._bulkEditService.apply(combinedWorkspaceEdit, { editor: this._editor, reason: EditSources.cursor({ kind: 'paste', detailedSource: 'pasteEdit' }) });
+ 				return result.isApplied;
  			} finally {
  				disposables.dispose();
- 				if (this._currentPasteOperation === p) {
 diff --git a/src/vs/editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.ts b/src/vs/editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.ts
 index 2a3cd0bef7d..d8f67794179 100644
 --- a/src/vs/editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.ts
@@ -86,7 +86,7 @@ index 2a3cd0bef7d..d8f67794179 100644
  		this._register(editor.onDropIntoEditor(e => this.onDropIntoEditor(editor, e.position, e.event)));
  	}
 diff --git a/src/vs/editor/contrib/dropOrPasteInto/browser/postEditWidget.ts b/src/vs/editor/contrib/dropOrPasteInto/browser/postEditWidget.ts
-index 0e09fd57b8f..16d80cebcf3 100644
+index b7054e0aa6d..b3323f1adf3 100644
 --- a/src/vs/editor/contrib/dropOrPasteInto/browser/postEditWidget.ts
 +++ b/src/vs/editor/contrib/dropOrPasteInto/browser/postEditWidget.ts
 @@ -28,6 +28,7 @@ import { DocumentDropEdit, DocumentPasteEdit } from '../../../common/languages.j
@@ -105,7 +105,7 @@ index 0e09fd57b8f..16d80cebcf3 100644
  		@IInstantiationService private readonly _instantiationService: IInstantiationService,
  		@IBulkEditService private readonly _bulkEditService: IBulkEditService,
  		@INotificationService private readonly _notificationService: INotificationService,
-@@ -239,7 +241,7 @@ export class PostEditWidgetManager<T extends DocumentPasteEdit | DocumentDropEdi
+@@ -240,7 +242,7 @@ export class PostEditWidgetManager<T extends DocumentPasteEdit | DocumentDropEdi
  		let editResult: IBulkEditResult;
  		let editRange: Range | null;
  		try {

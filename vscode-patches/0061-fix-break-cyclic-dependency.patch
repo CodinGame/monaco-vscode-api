@@ -18,17 +18,17 @@ Subject: [PATCH] fix: break cyclic dependency
  11 files changed, 24 insertions(+), 19 deletions(-)
 
 diff --git a/src/vs/workbench/contrib/chat/browser/accessibility/chatAccessibilityProvider.ts b/src/vs/workbench/contrib/chat/browser/accessibility/chatAccessibilityProvider.ts
-index d22fbc845a1..2b66b04cc36 100644
+index fa7c24472ee..d56242fe3ba 100644
 --- a/src/vs/workbench/contrib/chat/browser/accessibility/chatAccessibilityProvider.ts
 +++ b/src/vs/workbench/contrib/chat/browser/accessibility/chatAccessibilityProvider.ts
 @@ -19,7 +19,7 @@ import { IChatToolInvocation } from '../../common/chatService/chatService.js';
- import { IChatResponseViewModel, isRequestVM, isResponseVM } from '../../common/model/chatViewModel.js';
+ import { IChatResponseViewModel, isRequestVM, isResponseVM, isScheduledRequestVM } from '../../common/model/chatViewModel.js';
  import { isToolResultInputOutputDetails, isToolResultOutputDetails, toolContentToA11yString } from '../../common/tools/languageModelToolsService.js';
  import { CancelChatActionId } from '../actions/chatExecuteActions.js';
 -import { AcceptToolConfirmationActionId } from '../actions/chatToolActions.js';
 +import { AcceptToolConfirmationActionId } from '../actions/chatConstants.js';
  import { ChatTreeItem, IChatResponseIdentity } from '../chat.js';
- import { getChatRequestText } from '../chatRequestText.js';
+ import { getChatRequestText, getChatScheduledRequestAccessibleText } from '../chatRequestText.js';
  
 diff --git a/src/vs/workbench/contrib/chat/browser/actions/chatConstants.ts b/src/vs/workbench/contrib/chat/browser/actions/chatConstants.ts
 index 6ce67486a58..17e137b5eb0 100644
@@ -44,7 +44,7 @@ index 6ce67486a58..17e137b5eb0 100644
 +export const SkipToolPostConfirmationActionId = 'workbench.action.chat.skipToolPostExecution';
  
 diff --git a/src/vs/workbench/contrib/chat/browser/actions/chatContext.ts b/src/vs/workbench/contrib/chat/browser/actions/chatContext.ts
-index 8cf41376962..da802968dd1 100644
+index 7dd8ecc839d..55aeea2851b 100644
 --- a/src/vs/workbench/contrib/chat/browser/actions/chatContext.ts
 +++ b/src/vs/workbench/contrib/chat/browser/actions/chatContext.ts
 @@ -34,7 +34,7 @@ import { isToolSet, ToolDataSource } from '../../common/tools/languageModelTools
@@ -88,7 +88,7 @@ index 909836e164f..f4d6304e6b8 100644
  export interface IToolConfirmationActionContext {
  	readonly sessionResource?: URI;
 diff --git a/src/vs/workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.ts b/src/vs/workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.ts
-index 30d41f7d030..4bb4b601621 100644
+index c322cda7845..6d47f5056bf 100644
 --- a/src/vs/workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.ts
 +++ b/src/vs/workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.ts
 @@ -27,11 +27,10 @@ import { getNotebookEditorFromEditorPane } from '../../../notebook/browser/noteb
@@ -105,10 +105,10 @@ index 30d41f7d030..4bb4b601621 100644
  export const IChatAttachmentResolveService = createDecorator<IChatAttachmentResolveService>('IChatAttachmentResolveService');
  
 diff --git a/src/vs/workbench/contrib/chat/browser/chatImageUtils.ts b/src/vs/workbench/contrib/chat/browser/chatImageUtils.ts
-index 62f7c38ec24..49b61a235f7 100644
+index d343dadd524..3d35b056531 100644
 --- a/src/vs/workbench/contrib/chat/browser/chatImageUtils.ts
 +++ b/src/vs/workbench/contrib/chat/browser/chatImageUtils.ts
-@@ -168,3 +168,10 @@ CommandsRegistry.registerCommand('_chat.resizeImage', async (_accessor, data: Ui
+@@ -165,3 +165,10 @@ CommandsRegistry.registerCommand('_chat.resizeImage', async (_accessor, data: Ui
  	}
  	return resizeImage(data, mimeType);
  });
@@ -120,7 +120,7 @@ index 62f7c38ec24..49b61a235f7 100644
 +}
 +
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatExtensionsInstallToolSubPart.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatExtensionsInstallToolSubPart.ts
-index 3a306b56c1c..90a953500b2 100644
+index a58bd31ff75..b829024d040 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatExtensionsInstallToolSubPart.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatExtensionsInstallToolSubPart.ts
 @@ -15,7 +15,7 @@ import { IKeybindingService } from '../../../../../../../platform/keybinding/com
@@ -131,12 +131,12 @@ index 3a306b56c1c..90a953500b2 100644
 +import { AcceptToolConfirmationActionId } from '../../../actions/chatConstants.js';
  import { IChatWidgetService } from '../../../chat.js';
  import { ChatConfirmationWidget, IChatConfirmationButton } from '../chatConfirmationWidget.js';
- import { IChatContentPartRenderContext } from '../chatContentParts.js';
+ import { focusChatInput, IChatContentPartRenderContext } from '../chatContentParts.js';
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolConfirmationSubPart.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolConfirmationSubPart.ts
-index 9ec66ab61ee..a22e2a73d99 100644
+index 977551e3b81..9b5fb667e3a 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolConfirmationSubPart.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolConfirmationSubPart.ts
-@@ -31,7 +31,7 @@ import { migrateLegacyTerminalToolSpecificData } from '../../../../common/chat.j
+@@ -31,7 +31,7 @@ import { getTerminalExecutionTargetDescription, getTerminalExecutionTargetMessag
  import { isResponseVM } from '../../../../common/model/chatViewModel.js';
  import { IChatToolInvocation, ToolConfirmKind, type IChatTerminalToolInvocationData, type ILegacyChatTerminalToolInvocationData } from '../../../../common/chatService/chatService.js';
  import { ILanguageModelToolsService } from '../../../../common/tools/languageModelToolsService.js';
@@ -146,7 +146,7 @@ index 9ec66ab61ee..a22e2a73d99 100644
  import { IChatToolRiskAssessmentService } from '../../../tools/chatToolRiskAssessmentService.js';
  import { ChatCustomConfirmationWidget, IChatConfirmationButton } from '../chatConfirmationWidget.js';
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationSubPart.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationSubPart.ts
-index 1fd01c6608f..febbaf94f3d 100644
+index 1a3ddca8b38..a89732423c5 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationSubPart.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationSubPart.ts
 @@ -25,7 +25,7 @@ import { isAutoApprovePolicyRestricted } from '../../../../common/agentHostConfi
@@ -172,12 +172,12 @@ index 654129d0212..872330f3454 100644
  import { IChatToolRiskAssessmentService } from '../../../tools/chatToolRiskAssessmentService.js';
  import { IChatContentPartRenderContext } from '../chatContentParts.js';
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/input/editor/chatPasteProviders.ts b/src/vs/workbench/contrib/chat/browser/widget/input/editor/chatPasteProviders.ts
-index f87420c8178..eae223dc8b4 100644
+index fca5c8b9a4f..0d6d1832571 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/input/editor/chatPasteProviders.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/input/editor/chatPasteProviders.ts
-@@ -35,7 +35,10 @@ import { IDynamicVariable } from '../../../../common/attachments/chatVariables.j
- import { fromRelativeRange } from '../../../../common/attachments/chatInlineAttachments.js';
+@@ -37,7 +37,10 @@ import { fromRelativeRange } from '../../../../common/attachments/chatInlineAtta
  import { IChatPasteTarget, IChatPasteTargetService } from '../../../chat.js';
+ import { getAddedImageIds, IChatUserImageAttachmentService } from '../../../attachments/chatUserImageAttachments.js';
  import { chatInputSchemes, isChatInputModel, ChatConfiguration } from '../../../../common/constants.js';
 -import { cleanupOldImages, createFileForMedia, resizeImage } from '../../../chatImageUtils.js';
 +import { cleanupOldImages, createFileForMedia, imageToHash, resizeImage } from '../../../chatImageUtils.js';
@@ -187,7 +187,7 @@ index f87420c8178..eae223dc8b4 100644
  
  const COPY_MIME_TYPES = 'application/vnd.code.additional-editor-data';
  export const pastedTextArtifactDefaultMinLength = 10000;
-@@ -167,12 +170,6 @@ async function getImageAttachContext(data: Uint8Array, mimeType: string, token:
+@@ -187,12 +190,6 @@ async function getImageAttachContext(data: Uint8Array, mimeType: string, token:
  	};
  }
  

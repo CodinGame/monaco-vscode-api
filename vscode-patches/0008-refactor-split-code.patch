@@ -9,7 +9,7 @@ Subject: [PATCH] refactor: split code
  2 files changed, 11 insertions(+), 3 deletions(-)
 
 diff --git a/src/vs/editor/standalone/browser/standaloneServices.ts b/src/vs/editor/standalone/browser/standaloneServices.ts
-index 5e5a3966b47..d0347e9e2f3 100644
+index e9ad3b99e6a..314484dd34c 100644
 --- a/src/vs/editor/standalone/browser/standaloneServices.ts
 +++ b/src/vs/editor/standalone/browser/standaloneServices.ts
 @@ -458,15 +458,19 @@ export class StandaloneKeybindingService extends AbstractKeybindingService {
@@ -35,10 +35,10 @@ index 5e5a3966b47..d0347e9e2f3 100644
  		}
  		return this._cachedResolver;
 diff --git a/src/vs/workbench/services/keybinding/browser/keybindingService.ts b/src/vs/workbench/services/keybinding/browser/keybindingService.ts
-index 5db49b2be12..db7a4fdcee3 100644
+index 41f0ba4dfd2..7304dee8c42 100644
 --- a/src/vs/workbench/services/keybinding/browser/keybindingService.ts
 +++ b/src/vs/workbench/services/keybinding/browser/keybindingService.ts
-@@ -439,10 +439,14 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
+@@ -439,11 +439,15 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
  		this._onDidUpdateKeybindings.fire();
  	}
  
@@ -48,9 +48,10 @@ index 5db49b2be12..db7a4fdcee3 100644
 +
  	protected _getResolver(): KeybindingResolver {
  		if (!this._cachedResolver) {
- 			const defaults = this._resolveKeybindingItems(KeybindingsRegistry.getDefaultKeybindings(), true);
--			const overrides = this._resolveUserKeybindingItems(this.userKeybindings.keybindings, false);
-+			const overrides = this.getUserKeybindingItems();
+ 			const { defaults, overrides } = KeybindingResolver.applyAliases(
+ 				this._resolveKeybindingItems(KeybindingsRegistry.getDefaultKeybindings(), true),
+-				this._resolveUserKeybindingItems(this.userKeybindings.keybindings, false),
++				this.getUserKeybindingItems(),
+ 				KeybindingsRegistry.getKeybindingAliases()
+ 			);
  			this._cachedResolver = new KeybindingResolver(defaults, overrides, (str) => this._log(str));
- 		}
- 		return this._cachedResolver;

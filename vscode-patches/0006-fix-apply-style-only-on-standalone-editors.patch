@@ -80,10 +80,10 @@ index 8196bcd7174..d466efb1777 100644
  	public static validateOptions(options: IEditorOptions): ValidatedEditorOptions {
  		const result = new ValidatedEditorOptions();
 diff --git a/src/vs/editor/browser/widget/codeEditor/codeEditorWidget.ts b/src/vs/editor/browser/widget/codeEditor/codeEditorWidget.ts
-index b77791a6c1d..74a1fcc9b21 100644
+index ae668bffd03..f397aa87858 100644
 --- a/src/vs/editor/browser/widget/codeEditor/codeEditorWidget.ts
 +++ b/src/vs/editor/browser/widget/codeEditor/codeEditorWidget.ts
-@@ -300,6 +300,7 @@ export class CodeEditorWidget extends Disposable implements editorBrowser.ICodeE
+@@ -299,6 +299,7 @@ export class CodeEditorWidget extends Disposable implements editorBrowser.ICodeE
  
  		this._configuration = this._register(this._createConfiguration(codeEditorWidgetOptions.isSimpleWidget || false,
  			codeEditorWidgetOptions.contextMenuId ?? (codeEditorWidgetOptions.isSimpleWidget ? MenuId.SimpleEditorContext : MenuId.EditorContext),
@@ -91,7 +91,7 @@ index b77791a6c1d..74a1fcc9b21 100644
  			options, accessibilityService));
  		this._domElement.style?.setProperty('--editor-font-size', this._configuration.options.get(EditorOption.fontSize) + 'px');
  		this._register(this._configuration.onDidChange((e) => {
-@@ -412,8 +413,8 @@ export class CodeEditorWidget extends Disposable implements editorBrowser.ICodeE
+@@ -411,8 +412,8 @@ export class CodeEditorWidget extends Disposable implements editorBrowser.ICodeE
  		this._modelData?.view.writeScreenReaderContent(reason);
  	}
  
@@ -102,7 +102,7 @@ index b77791a6c1d..74a1fcc9b21 100644
  	}
  
  	public getId(): string {
-@@ -2098,6 +2099,12 @@ export interface ICodeEditorWidgetOptions {
+@@ -2097,6 +2098,12 @@ export interface ICodeEditorWidgetOptions {
  	 */
  	isSimpleWidget?: boolean;
  
@@ -195,19 +195,19 @@ index 510791118f0..e6c8b8424b9 100644
  	outline-style: solid;
  	outline-offset: -1px;
 diff --git a/src/vs/editor/standalone/browser/standaloneCodeEditor.ts b/src/vs/editor/standalone/browser/standaloneCodeEditor.ts
-index db742fc9ba8..aead3db9861 100644
+index bf95295cf3f..dde02a3fd0b 100644
 --- a/src/vs/editor/standalone/browser/standaloneCodeEditor.ts
 +++ b/src/vs/editor/standalone/browser/standaloneCodeEditor.ts
-@@ -288,7 +288,7 @@ export class StandaloneCodeEditor extends CodeEditorWidget implements IStandalon
+@@ -300,7 +300,7 @@ export class StandaloneCodeEditor extends CodeEditorWidget implements IStandalon
  	) {
- 		const options = { ..._options };
+ 		const options = applyStandaloneMarkdownImagesDefault({ ..._options });
  		options.ariaLabel = options.ariaLabel || StandaloneCodeEditorNLS.editorViewAccessibleLabel;
 -		super(domElement, options, {}, instantiationService, codeEditorService, commandService, contextKeyService, themeService, notificationService, accessibilityService, languageConfigurationService, languageFeaturesService, userInteractionService);
 +		super(domElement, options, { isStandaloneEditor: true }, instantiationService, codeEditorService, commandService, contextKeyService, themeService, notificationService, accessibilityService, languageConfigurationService, languageFeaturesService, userInteractionService);
  
  		if (keybindingService instanceof StandaloneKeybindingService) {
  			this._standaloneKeybindingService = keybindingService;
-@@ -527,7 +527,7 @@ export class StandaloneDiffEditor2 extends DiffEditorWidget implements IStandalo
+@@ -543,7 +543,7 @@ export class StandaloneDiffEditor2 extends DiffEditorWidget implements IStandalo
  		super(
  			domElement,
  			options,

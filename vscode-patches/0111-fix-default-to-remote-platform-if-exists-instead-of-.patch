@@ -10,10 +10,10 @@ Subject: [PATCH] fix: default to remote platform if exists instead of local
  2 files changed, 19 insertions(+), 4 deletions(-)
 
 diff --git a/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts b/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts
-index b9609763842..f3ee9321a43 100644
+index f70b5782d03..711f386d699 100644
 --- a/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts
 +++ b/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts
-@@ -294,7 +294,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
+@@ -295,7 +295,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
  		@ILogService private readonly _logService: ILogService,
  		@IThemeService private readonly _themeService: IThemeService,
  		@ILifecycleService private readonly _lifecycleService: ILifecycleService,
@@ -22,7 +22,7 @@ index b9609763842..f3ee9321a43 100644
  		@IInstantiationService private readonly _instantiationService: IInstantiationService,
  		@IChatService private readonly _chatService: IChatService,
  		@IChatAgentService private readonly _chatAgentService: IChatAgentService,
-@@ -364,7 +364,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
+@@ -367,7 +367,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
  		this._tasksAvailableState = TasksAvailableContext.bindTo(_contextKeyService);
  		this._onDidStateChange = this._register(new Emitter());
  		this._registerCommands().then(() => TaskCommandsRegistered.bindTo(this._contextKeyService).set(true));
@@ -31,7 +31,7 @@ index b9609763842..f3ee9321a43 100644
  		this._configurationResolverService.contributeVariable('defaultBuildTask', async (): Promise<string | undefined> => {
  			// delay provider activation, we might find a single default build task in the tasks.json file
  			let tasks = await this._getTasksForGroup(TaskGroup.Build, true);
-@@ -2261,7 +2261,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
+@@ -2280,7 +2280,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
  		return new TerminalTaskSystem(
  			this._terminalService, this._terminalGroupService, this._outputService, this._paneCompositeService, this._viewsService, this._markerService,
  			this._modelService, this._configurationResolverService,
@@ -41,7 +41,7 @@ index b9609763842..f3ee9321a43 100644
  			this._pathService, this._viewDescriptorService, this._logService, this._notificationService,
  			this._contextKeyService, this._instantiationService,
 diff --git a/src/vs/workbench/contrib/tasks/browser/terminalTaskSystem.ts b/src/vs/workbench/contrib/tasks/browser/terminalTaskSystem.ts
-index 5d7a771a9e0..9aff0349675 100644
+index 07f6dece195..3426482b618 100644
 --- a/src/vs/workbench/contrib/tasks/browser/terminalTaskSystem.ts
 +++ b/src/vs/workbench/contrib/tasks/browser/terminalTaskSystem.ts
 @@ -50,6 +50,7 @@ import { IWorkbenchEnvironmentService } from '../../../services/environment/comm
@@ -52,7 +52,7 @@ index 5d7a771a9e0..9aff0349675 100644
  import { RerunForActiveTerminalCommandId, rerunTaskIcon } from '../common/constants.js';
  import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
  import { TaskProblemMonitor } from './taskProblemMonitor.js';
-@@ -213,6 +214,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
+@@ -214,6 +215,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
  		private _configurationResolverService: IConfigurationResolverService,
  		private _contextService: IWorkspaceContextService,
  		private _environmentService: IWorkbenchEnvironmentService,
@@ -60,7 +60,7 @@ index 5d7a771a9e0..9aff0349675 100644
  		private _outputChannelId: string,
  		private _fileService: IFileService,
  		private _terminalProfileResolverService: ITerminalProfileResolverService,
-@@ -1525,8 +1527,21 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
+@@ -1565,8 +1567,21 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
  		}
  	}
  

@@ -8,15 +8,15 @@ Subject: [PATCH] fix: stop disabling browser cache
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/src/vs/workbench/contrib/webview/browser/pre/index.html b/src/vs/workbench/contrib/webview/browser/pre/index.html
-index 4a951ca5e54..936681892fa 100644
+index f5501a4e84e..256b959386b 100644
 --- a/src/vs/workbench/contrib/webview/browser/pre/index.html
 +++ b/src/vs/workbench/contrib/webview/browser/pre/index.html
 @@ -5,7 +5,7 @@
  	<meta charset="UTF-8">
  
  	<meta http-equiv="Content-Security-Policy"
--		content="default-src 'none'; script-src 'sha256-lsEIaBk833/V223Vw/Yx9FNZeSCiQRMtzMmidPmCYSQ=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
-+		content="default-src 'none'; script-src 'sha256-MqcFDXQaSQulsIrNF+osVNwYvOyu/V7bi+J2nAfOR6Q=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
+-		content="default-src 'none'; script-src 'sha256-oVR4Y1vQBSFM7g4viPFv49AeHK7gIG94azZgp2unzA4=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
++		content="default-src 'none'; script-src 'sha256-ArTpugF43UDjKK5HSf67Xqo94hw6TX0cErx6Zk7AOyw=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
  
  	<!-- Disable pinch zooming -->
  	<meta name="viewport"

@@ -50,10 +50,10 @@ index 91ed937fe6f..95820bd3cd2 100644
  		const newLanguageClient: LanguageClientConstructor = (id: string, name: string, clientOptions: LanguageClientOptions) => {
  			return new LanguageClient(id, name, worker, clientOptions);
 diff --git a/extensions/markdown-language-features/src/extension.browser.ts b/extensions/markdown-language-features/src/extension.browser.ts
-index 2bfc63fc857..76dbe652206 100644
+index 72e22f693ff..e9cfd0e0a12 100644
 --- a/extensions/markdown-language-features/src/extension.browser.ts
 +++ b/extensions/markdown-language-features/src/extension.browser.ts
-@@ -30,7 +30,7 @@ function startServer(context: vscode.ExtensionContext, parser: IMdParser): Promi
+@@ -31,7 +31,7 @@ function startServer(context: vscode.ExtensionContext, parser: IMdParser): Promi
  	const serverMain = vscode.Uri.joinPath(context.extensionUri, 'dist', 'browser', 'serverWorkerMain.js');
  
  	const worker = new Worker(serverMain.toString());

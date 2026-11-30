@@ -10,7 +10,7 @@ Subject: [PATCH] refactor: use URL syntax, prevent importing amdX at all
  3 files changed, 3 insertions(+), 15 deletions(-)
 
 diff --git a/src/vs/workbench/services/assignment/common/assignmentService.ts b/src/vs/workbench/services/assignment/common/assignmentService.ts
-index 74ae28cbb20..f1636246a22 100644
+index 7e4660220d0..5938909f5db 100644
 --- a/src/vs/workbench/services/assignment/common/assignmentService.ts
 +++ b/src/vs/workbench/services/assignment/common/assignmentService.ts
 @@ -19,7 +19,6 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
@@ -19,8 +19,8 @@ index 74ae28cbb20..f1636246a22 100644
  import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 -import { resolveAmdNodeModulePath } from '../../../../amdX.js';
  import { asJson, IRequestService } from '../../../../platform/request/common/request.js';
- import { CancellationToken } from '../../../../base/common/cancellation.js';
- import { timeout } from '../../../../base/common/async.js';
+ import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+ import { DeferredPromise, disposableTimeout, RunOnceScheduler, timeout } from '../../../../base/common/async.js';
 diff --git a/src/vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts b/src/vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts
 index 3ba89e08eda..387c010c6ea 100644
 --- a/src/vs/workbench/services/textMate/browser/backgroundTokenization/threadedBackgroundTokenizerFactory.ts

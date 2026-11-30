@@ -8,7 +8,7 @@ Subject: [PATCH] fix: prevent importing class just to check intance
  1 file changed, 1 insertion(+), 2 deletions(-)
 
 diff --git a/src/vs/workbench/api/browser/mainThreadDocumentsAndEditors.ts b/src/vs/workbench/api/browser/mainThreadDocumentsAndEditors.ts
-index a16c68f6f70..826fc47f2c7 100644
+index 17e82f28793..e9af62098c3 100644
 --- a/src/vs/workbench/api/browser/mainThreadDocumentsAndEditors.ts
 +++ b/src/vs/workbench/api/browser/mainThreadDocumentsAndEditors.ts
 @@ -17,7 +17,6 @@ import { MainThreadDocuments } from './mainThreadDocuments.js';
@@ -19,7 +19,7 @@ index a16c68f6f70..826fc47f2c7 100644
  import { IEditorPane } from '../../common/editor.js';
  import { EditorGroupColumn, editorGroupToColumn } from '../../services/editor/common/editorGroupColumn.js';
  import { IEditorService } from '../../services/editor/common/editorService.js';
-@@ -254,7 +253,7 @@ class MainThreadDocumentAndEditorStateComputer {
+@@ -287,7 +286,7 @@ class MainThreadDocumentAndEditorStateComputer {
  
  	private _getActiveEditorFromPanel(): IEditor | undefined {
  		const panel = this._paneCompositeService.getActivePaneComposite(ViewContainerLocation.Panel);

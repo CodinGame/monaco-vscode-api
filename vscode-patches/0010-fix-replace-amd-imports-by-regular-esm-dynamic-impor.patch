@@ -19,28 +19,28 @@ Subject: [PATCH] fix: replace amd imports by regular esm dynamic imports
  12 files changed, 28 insertions(+), 47 deletions(-)
 
 diff --git a/src/vs/editor/common/diff/externalLinesDiffComputer.ts b/src/vs/editor/common/diff/externalLinesDiffComputer.ts
-index dca13af8f46..969b6b2704e 100644
+index 63c28fd243d..4d77b9695a4 100644
 --- a/src/vs/editor/common/diff/externalLinesDiffComputer.ts
 +++ b/src/vs/editor/common/diff/externalLinesDiffComputer.ts
-@@ -4,7 +4,6 @@
-  *--------------------------------------------------------------------------------------------*/
- 
- import type { IDiffComputer as IExternalDiffComputer, createDiffComputer as createExternalDiffComputer } from '@vscode/diff';
+@@ -7,7 +7,6 @@ import type { IDiffComputer as IExternalDiffComputer, createDiffComputer as crea
+ // #if MONACO
+ // import { createTsDiffComputer } from '@vscode/diff/core';
+ // #endif
 -import { resolveAmdNodeModulePath } from '../../../amdX.js';
  import { LineRange } from '../core/ranges/lineRange.js';
  import { OffsetRange } from '../core/ranges/offsetRange.js';
  import { StringText } from '../core/text/abstractText.js';
-@@ -18,9 +17,7 @@ let externalModulePromise: Promise<ExternalDiffModule> | undefined;
- 
- function loadExternalModule(): Promise<ExternalDiffModule> {
- 	if (!externalModulePromise) {
+@@ -26,9 +25,7 @@ function loadExternalModule(): Promise<ExternalDiffModule> {
+ 		// // The standalone editor's users bundle `@vscode/diff` like any other dependency; it has no wasm there.
+ 		// externalModulePromise = Promise.resolve({ createDiffComputer: async () => createTsDiffComputer() });
+ 		// #else
 -		const url = resolveAmdNodeModulePath('@vscode/diff', 'dist/index.js');
 -		// Use a runtime-computed URL to keep bundlers from rewriting the import.
 -		externalModulePromise = import(/* webpackIgnore: true */ /* @vite-ignore */ `${url}`) as Promise<ExternalDiffModule>;
 +		externalModulePromise = import('@vscode/diff') as Promise<ExternalDiffModule>;
+ 		// #endif
  	}
  	return externalModulePromise;
- }
 diff --git a/src/vs/platform/telemetry/common/1dsAppender.ts b/src/vs/platform/telemetry/common/1dsAppender.ts
 index 9298c26e970..416454bcb5f 100644
 --- a/src/vs/platform/telemetry/common/1dsAppender.ts
@@ -71,7 +71,7 @@ index 9298c26e970..416454bcb5f 100644
  	const collectorChannelPlugin: PostChannel = new postPlugin.PostChannel();
  	// Configure the app insights core to send to collector++ and disable logging of debug info
 diff --git a/src/vs/workbench/contrib/markdown/browser/markedKatexSupport.ts b/src/vs/workbench/contrib/markdown/browser/markedKatexSupport.ts
-index 7a11288e7e3..46b728a700a 100644
+index 476acdb6208..3845839956a 100644
 --- a/src/vs/workbench/contrib/markdown/browser/markedKatexSupport.ts
 +++ b/src/vs/workbench/contrib/markdown/browser/markedKatexSupport.ts
 @@ -3,7 +3,6 @@
@@ -82,7 +82,7 @@ index 7a11288e7e3..46b728a700a 100644
  import * as domSanitize from '../../../../base/browser/domSanitize.js';
  import { MarkdownSanitizerConfig } from '../../../../base/browser/markdownRenderer.js';
  import { CodeWindow } from '../../../../base/browser/window.js';
-@@ -131,7 +130,7 @@ export class MarkedKatexSupport {
+@@ -135,7 +134,7 @@ export class MarkedKatexSupport {
  
  	private static _katex?: typeof import('katex').default;
  	private static _katexPromise = new Lazy(async () => {
@@ -91,7 +91,7 @@ index 7a11288e7e3..46b728a700a 100644
  		return this._katex;
  	});
  
-@@ -157,7 +156,7 @@ export class MarkedKatexSupport {
+@@ -161,7 +160,7 @@ export class MarkedKatexSupport {
  			const katexStyle = document.createElement('link');
  			katexStyle.classList.add('katex');
  			katexStyle.rel = 'stylesheet';
@@ -101,7 +101,7 @@ index 7a11288e7e3..46b728a700a 100644
  		}
  	}
 diff --git a/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts b/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
-index ad94642c396..9df611919c5 100644
+index d3163f1c319..39f3ad2fe0c 100644
 --- a/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
 +++ b/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
 @@ -79,7 +79,6 @@ import { IHistoryService } from '../../../services/history/common/history.js';
@@ -109,9 +109,9 @@ index ad94642c396..9df611919c5 100644
  import { IPathService } from '../../../services/path/common/pathService.js';
  import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 -import { importAMDNodeModule } from '../../../../amdX.js';
- import type { IMarker, Terminal as XTermTerminal, IBufferLine } from '@xterm/xterm';
+ import type { IMarker, Terminal as XTermTerminal } from '@xterm/xterm';
  import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
- import { terminalStrings } from '../common/terminalStrings.js';
+ import { getTerminalAccessibleTitle, terminalStrings } from '../common/terminalStrings.js';
 @@ -809,7 +808,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
  			return xtermConstructor;
  		}
@@ -157,10 +157,10 @@ index 30e6bd1905b..d54aed4b473 100644
  			if (!addon) {
  				throw new Error(`Could not load addon ${name}`);
 diff --git a/src/vs/workbench/services/assignment/common/assignmentService.ts b/src/vs/workbench/services/assignment/common/assignmentService.ts
-index 0c61a1143ea..74ae28cbb20 100644
+index f6ddd1b878d..7e4660220d0 100644
 --- a/src/vs/workbench/services/assignment/common/assignmentService.ts
 +++ b/src/vs/workbench/services/assignment/common/assignmentService.ts
-@@ -510,10 +510,7 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
+@@ -630,10 +630,7 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
  
  		const tasConfig = this.productService.tasConfig!;
  

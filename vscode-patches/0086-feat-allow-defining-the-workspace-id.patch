@@ -11,10 +11,10 @@ Subject: [PATCH] feat: allow defining the workspace id
  4 files changed, 8 insertions(+), 7 deletions(-)
 
 diff --git a/src/vs/platform/window/common/window.ts b/src/vs/platform/window/common/window.ts
-index 7e31cd31c3a..ab81a541ad9 100644
+index 5510cbf0008..34d150bbf4f 100644
 --- a/src/vs/platform/window/common/window.ts
 +++ b/src/vs/platform/window/common/window.ts
-@@ -189,6 +189,7 @@ export function isAgentsWindowOpenSource(value: unknown): value is AgentsWindowO
+@@ -265,6 +265,7 @@ export function isAgentsWindowOpenSource(value: unknown): value is AgentsWindowO
  export type IWindowOpenable = IWorkspaceToOpen | IFolderToOpen | IFileToOpen;
  
  export interface IBaseWindowOpenable {
@@ -51,10 +51,10 @@ index 95676d86ef3..2c143838b4e 100644
  	};
  }
 diff --git a/src/vs/sessions/services/workspace/browser/workspaceContextService.ts b/src/vs/sessions/services/workspace/browser/workspaceContextService.ts
-index e2ef5e37a5d..896f65347d3 100644
+index 270e9e80bb8..817efcabaf1 100644
 --- a/src/vs/sessions/services/workspace/browser/workspaceContextService.ts
 +++ b/src/vs/sessions/services/workspace/browser/workspaceContextService.ts
-@@ -158,7 +158,7 @@ export class SessionsWorkspaceContextService extends Disposable implements IWork
+@@ -161,7 +161,7 @@ export class SessionsWorkspaceContextService extends Disposable implements IWork
  		await Promise.allSettled(joinPromises);
  
  		// Update workspace

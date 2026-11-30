@@ -8,7 +8,7 @@ Subject: [PATCH] fix: do not hide copilot ui on web mode
  1 file changed, 6 deletions(-)
 
 diff --git a/src/vs/workbench/services/chat/common/chatEntitlementService.ts b/src/vs/workbench/services/chat/common/chatEntitlementService.ts
-index 29ce4272e78..16e07ba66dc 100644
+index 6056d171ef9..cb97bbc9c21 100644
 --- a/src/vs/workbench/services/chat/common/chatEntitlementService.ts
 +++ b/src/vs/workbench/services/chat/common/chatEntitlementService.ts
 @@ -26,7 +26,6 @@ import { IOpenerService } from '../../../../platform/opener/common/opener.js';
@@ -19,7 +19,7 @@ index 29ce4272e78..16e07ba66dc 100644
  import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
  import { Mutable } from '../../../../base/common/types.js';
  import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-@@ -450,11 +449,6 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
+@@ -455,11 +454,6 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
  		);
  		this.sentimentObs = observableFromEvent(this.onDidChangeSentiment, () => this.sentiment);
  

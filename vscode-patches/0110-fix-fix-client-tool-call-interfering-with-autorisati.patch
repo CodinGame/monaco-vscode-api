@@ -9,10 +9,10 @@ Subject: [PATCH] fix: fix client tool call interfering with autorisation
  1 file changed, 28 insertions(+), 17 deletions(-)
 
 diff --git a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionHandler.ts b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionHandler.ts
-index c57918172c2..10b2e7e103b 100644
+index 24c87e76162..64e624421ef 100644
 --- a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionHandler.ts
 +++ b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionHandler.ts
-@@ -3097,9 +3097,10 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
+@@ -3309,9 +3309,10 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
  		);
  
  		const startedClientToolCalls = new Set<string>();
@@ -26,7 +26,7 @@ index c57918172c2..10b2e7e103b 100644
  				return;
  			}
  			clientToolExecutions.delete(key);
-@@ -3135,25 +3136,35 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
+@@ -3347,25 +3348,35 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
  			{
  				let execution = clientToolExecutions.get(key);
  				if (!execution) {
