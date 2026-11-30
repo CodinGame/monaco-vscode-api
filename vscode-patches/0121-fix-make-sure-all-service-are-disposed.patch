@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Lo=C3=AFc=20Mangeonjean?= <loic@coderpad.io>
+Date: Mon, 30 Nov 2026 19:24:21 +0100
+Subject: [PATCH] fix: make sure all service are disposed
+
+---
+ .../instantiation/common/instantiationService.ts   | 14 +++++---------
+ 1 file changed, 5 insertions(+), 9 deletions(-)
+
+diff --git a/src/vs/platform/instantiation/common/instantiationService.ts b/src/vs/platform/instantiation/common/instantiationService.ts
+index 2f2e59cf470..f388474c236 100644
+--- a/src/vs/platform/instantiation/common/instantiationService.ts
++++ b/src/vs/platform/instantiation/common/instantiationService.ts
+@@ -6,6 +6,7 @@
+ import { GlobalIdleValue } from '../../../base/common/async.js';
+ import { Event } from '../../../base/common/event.js';
+ import { illegalState } from '../../../base/common/errors.js';
++import { Iterable } from '../../../base/common/iterator.js';
+ import { DisposableStore, dispose, IDisposable, isDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+ import { SyncDescriptor, SyncDescriptor0 } from './descriptors.js';
+ import { Graph } from './graph.js';
+@@ -50,17 +51,12 @@ export class InstantiationService implements IInstantiationService {
+ 	dispose(): void {
+ 		if (!this._isDisposed) {
+ 			this._isDisposed = true;
+-			// dispose all child services
+-			dispose(this._children);
++			// dispose all child services and all services created by this service,
++			// making sure a throwing dispose doesn't prevent the others from running
++			const toDispose = [...this._children, ...Iterable.filter(this._servicesToMaybeDispose, isDisposable)];
+ 			this._children.clear();
+-
+-			// dispose all services created by this service
+-			for (const candidate of this._servicesToMaybeDispose) {
+-				if (isDisposable(candidate)) {
+-					candidate.dispose();
+-				}
+-			}
+ 			this._servicesToMaybeDispose.clear();
++			dispose(toDispose);
+ 		}
+ 	}
+ 
