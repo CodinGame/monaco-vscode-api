@@ -35,12 +35,8 @@ echo "Patching vscode..."
 find "$patch_directory" -type f -name '*.patch' -print0 | sort -z | xargs -t -0 -n 1 patch -p1 -i
 
 echo "Installing vscode dependencies..."
-npm ci
-
-echo "Installing build dependencies"
-cd build
-npm ci
-cd ..
+# The postinstall script also installs the separate install roots (build, remote...)
+pnpm install --frozen-lockfile
 
 # Remove useless files
 cd src
@@ -59,10 +55,10 @@ node build/lib/transformConstEnums.ts
 ## Change shake level from ClassMembers to Files to speed up build
 sed -i'' -e 's/shakeLevel: 2/shakeLevel: 0/g' build/gulpfile.editor.ts
 ## build editor editor.api.d.ts
-npx gulp editor-distro-resources
+pnpm exec gulp editor-distro-resources
 
 # build and copy default extensions
-BUILD_SOURCEVERSION=$vscodeRef NODE_OPTIONS=--max-old-space-size=8192 npx gulp compile-web-extensions-build
+BUILD_SOURCEVERSION=$vscodeRef NODE_OPTIONS=--max-old-space-size=8192 pnpm exec gulp compile-web-extensions-build
 rm -rf $extension_output_directory
 cp -R .build/web/extensions "$extension_output_directory"
 
@@ -92,14 +88,14 @@ cd ..
 mkdir -p $output_directory
 
 echo "Building vscode..."
-NODE_OPTIONS=--max-old-space-size=8192 npx tsc --declaration --importHelpers --outDir "$output_directory/src" --skipLibCheck --rootDir .
+NODE_OPTIONS=--max-old-space-size=8192 pnpm exec tsc --declaration --importHelpers --outDir "$output_directory/src" --skipLibCheck --rootDir .
 # Copy files that are already built and assets
 find ./ \( -name '*.js' -o -name '*.d.ts' -o -name '*.ttf' -o -name '*.css' -o -name '*.mp3' -o -name '*.scm' -o -name '*.svg' -o -name '*.png' -o -name '*.html' -o -name '*.sh' -o -name '*.zsh' -o -name '*.ps1' -o -name 'SKILL.md' \) -exec rsync -R \{\} "$output_directory/src" \;
 
 cd ..
 
 # bundle & copy the devTunnelsWebEntry module
-npm run bundle-dev-tunnels-web -- --out $output_directory/src/vs/sessions/contrib/providers/remoteAgentHost/browser
+pnpm run bundle-dev-tunnels-web --out $output_directory/src/vs/sessions/contrib/providers/remoteAgentHost/browser
 
 # bundle & copy the agentHostCrypto module
 node --experimental-strip-types --input-type=module -e "

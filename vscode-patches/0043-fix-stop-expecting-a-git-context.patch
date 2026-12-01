@@ -4,24 +4,15 @@ Date: Mon, 9 Mar 2026 15:25:24 +0100
 Subject: [PATCH] fix: stop expecting a git context
 
 ---
- build/npm/postinstall.ts | 5 -----
- 1 file changed, 5 deletions(-)
+ build/npm/postinstall.ts | 3 ---
+ 1 file changed, 3 deletions(-)
 
 diff --git a/build/npm/postinstall.ts b/build/npm/postinstall.ts
-index 08f74c92bf2..a30238c7d20 100644
+index a2a222702aa..06dbe02cb6b 100644
 --- a/build/npm/postinstall.ts
 +++ b/build/npm/postinstall.ts
-@@ -241,8 +241,6 @@ async function main() {
- 	if (!process.env['VSCODE_FORCE_INSTALL'] && isUpToDate()) {
- 		finishCloudSandbox();
- 		log('.', 'All dependencies up to date, skipping postinstall.');
--		child_process.execSync('git config pull.rebase merges');
--		child_process.execSync('git config blame.ignoreRevsFile .git-blame-ignore-revs');
- 		return;
- 	}
- 
-@@ -314,9 +312,6 @@ async function main() {
- 	log('.', `Running ${parallelTasks.length} npm installs with concurrency ${concurrency}...`);
+@@ -270,9 +270,6 @@ async function main() {
+ 	log('.', `Running ${parallelTasks.length} pnpm installs with concurrency ${concurrency}...`);
  	await runWithConcurrency(parallelTasks, concurrency);
  
 -	child_process.execSync('git config pull.rebase merges');
@@ -29,4 +20,4 @@ index 08f74c92bf2..a30238c7d20 100644
 -
  	finishCloudSandbox();
  
- 	fs.writeFileSync(stateFile, JSON.stringify(_state));
+ 	// Symlink .claude/ files to their canonical locations to test Claude agent harness

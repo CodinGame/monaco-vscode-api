@@ -230,7 +230,7 @@ export default (args: Record<string, string>): rollup.RollupOptions => {
         featureModules: /\/vs\/workbench\/contrib\/(chat|notebook|mcp)\/(?!.*\.service\.js$)/,
         // Service overrides that build on top of those features
         allowedEntries:
-          /\/src\/service-override\/(?:(?:chat|chat-cloud|voice|notebook|mcp|interactive|ai|speech|welcome)(?:\/(?:common|classic|session))?|(?:viewCommon|workbench)\/session)\.ts$/,
+          /\/src\/service-override\/(?:(?:chat|chat-cloud|voice|notebook|mcp|interactive|ai|speech|welcome)(?:\/(?:common|classic|session))?|(?:viewCommon|workbench|github)\/session)\.ts$/,
         // ~1109KB with VSCode 1.145: mostly dictation, go to symbol in chat, editor tabs and chat context keys
         maxSize: 1200 * 1024
       }),

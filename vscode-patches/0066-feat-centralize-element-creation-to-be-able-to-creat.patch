@@ -5,8 +5,8 @@ Subject: [PATCH] feat: centralize element creation, to be able to create them
  on the proper document
 
 ---
- src/vs/base/browser/dom.ts                    | 48 +++++++++++++++----
- src/vs/base/browser/domSanitize.ts            | 13 +++--
+ src/vs/base/browser/dom.ts                    | 42 +++++++++++++++----
+ src/vs/base/browser/domSanitize.ts            | 13 +++---
  src/vs/base/browser/domStylesheets.ts         |  4 +-
  src/vs/base/browser/formattedTextRenderer.ts  | 16 +++----
  src/vs/base/browser/markdownRenderer.ts       |  2 +-
@@ -14,13 +14,13 @@ Subject: [PATCH] feat: centralize element creation, to be able to create them
  src/vs/base/browser/pixelRatio.ts             |  4 +-
  src/vs/base/browser/touch.ts                  |  2 +-
  .../browser/ui/actionbar/actionViewItems.ts   |  6 +--
- src/vs/base/browser/ui/actionbar/actionbar.ts |  7 +--
+ src/vs/base/browser/ui/actionbar/actionbar.ts |  7 ++--
  src/vs/base/browser/ui/aria/aria.ts           |  6 +--
  .../ui/breadcrumbs/breadcrumbsWidget.ts       |  4 +-
- src/vs/base/browser/ui/button/button.ts       | 24 +++++-----
+ src/vs/base/browser/ui/button/button.ts       | 24 +++++------
  .../browser/ui/contextview/contextview.ts     |  2 +-
  src/vs/base/browser/ui/findinput/findInput.ts |  4 +-
- .../base/browser/ui/findinput/replaceInput.ts |  5 +-
+ .../base/browser/ui/findinput/replaceInput.ts |  5 ++-
  src/vs/base/browser/ui/hover/hoverWidget.ts   |  4 +-
  src/vs/base/browser/ui/list/listView.ts       |  6 +--
  src/vs/base/browser/ui/menu/menu.ts           |  4 +-
@@ -36,38 +36,38 @@ Subject: [PATCH] feat: centralize element creation, to be able to create them
  src/vs/base/browser/ui/toolbar/toolbar.ts     |  4 +-
  src/vs/base/browser/ui/tree/abstractTree.ts   |  4 +-
  src/vs/base/test/browser/ui/grid/util.ts      |  3 +-
- .../electron-browser/workbench/workbench.ts   | 34 ++++++-------
- .../editor/browser/config/charWidthReader.ts  | 13 ++---
- .../editContext/native/debugEditContext.ts    | 13 ++---
+ .../electron-browser/workbench/workbench.ts   | 34 ++++++++-------
+ .../editor/browser/config/charWidthReader.ts  | 13 +++---
+ .../editContext/native/debugEditContext.ts    | 13 +++---
  .../editContext/native/nativeEditContext.ts   |  6 +--
  .../native/screenReaderContentRich.ts         |  4 +-
- .../textArea/textAreaEditContext.ts           |  5 +-
- .../editor/browser/controller/mouseTarget.ts  |  5 +-
+ .../textArea/textAreaEditContext.ts           |  5 ++-
+ .../editor/browser/controller/mouseTarget.ts  |  5 ++-
  .../browser/controller/pointerHandler.ts      |  2 +-
  src/vs/editor/browser/gpu/viewGpuContext.ts   |  4 +-
  src/vs/editor/browser/observableCodeEditor.ts |  4 +-
  src/vs/editor/browser/view.ts                 |  6 +--
  .../browser/view/domLineBreaksComputer.ts     |  3 +-
- src/vs/editor/browser/view/viewLayer.ts       |  5 +-
- .../blockDecorations/blockDecorations.ts      |  5 +-
+ src/vs/editor/browser/view/viewLayer.ts       |  5 ++-
+ .../blockDecorations/blockDecorations.ts      |  5 ++-
  .../contentWidgets/contentWidgets.ts          |  4 +-
- .../viewParts/glyphMargin/glyphMargin.ts      |  5 +-
- .../editor/browser/viewParts/margin/margin.ts |  5 +-
- .../browser/viewParts/minimap/minimap.ts      | 14 +++---
+ .../viewParts/glyphMargin/glyphMargin.ts      |  5 ++-
+ .../editor/browser/viewParts/margin/margin.ts |  5 ++-
+ .../browser/viewParts/minimap/minimap.ts      | 14 +++----
  .../minimap/minimapCharRendererFactory.ts     |  3 +-
  .../overlayWidgets/overlayWidgets.ts          |  4 +-
  .../overviewRuler/decorationsOverviewRuler.ts |  3 +-
  .../viewParts/overviewRuler/overviewRuler.ts  |  3 +-
- .../editor/browser/viewParts/rulers/rulers.ts |  5 +-
+ .../editor/browser/viewParts/rulers/rulers.ts |  5 ++-
  .../scrollDecoration/scrollDecoration.ts      |  3 +-
  .../viewParts/viewCursors/viewCursor.ts       |  2 +-
  .../viewParts/viewCursors/viewCursors.ts      |  4 +-
  .../browser/viewParts/viewLines/viewLines.ts  |  3 +-
- .../browser/viewParts/viewZones/viewZones.ts  |  5 +-
- .../components/accessibleDiffViewer.ts        | 30 ++++++------
- .../diffEditorViewZones.ts                    | 18 +++----
+ .../browser/viewParts/viewZones/viewZones.ts  |  5 ++-
+ .../components/accessibleDiffViewer.ts        | 30 ++++++-------
+ .../diffEditorViewZones.ts                    | 18 ++++----
  .../inlineDiffDeletedCodeMargin.ts            |  4 +-
- .../features/movedBlocksLinesFeature.ts       | 12 ++---
+ .../features/movedBlocksLinesFeature.ts       | 12 +++---
  .../features/overviewRulerFeature.ts          |  4 +-
  .../editor/browser/widget/diffEditor/utils.ts |  4 +-
  .../widget/diffEditor/utils/editorGutter.ts   |  4 +-
@@ -80,85 +80,86 @@ Subject: [PATCH] feat: centralize element creation, to be able to create them
  .../colorPickerParts/colorPickerStrip.ts      |  2 +-
  .../standaloneColorPickerWidget.ts            |  4 +-
  .../contrib/find/browser/findOptionsWidget.ts |  2 +-
- .../editor/contrib/find/browser/findWidget.ts | 18 +++----
- .../gotoError/browser/gotoErrorWidget.ts      | 24 +++++-----
+ .../editor/contrib/find/browser/findWidget.ts | 18 ++++----
+ .../gotoError/browser/gotoErrorWidget.ts      | 24 +++++------
  .../gotoSymbol/browser/peek/referencesTree.ts |  2 +-
  .../hover/browser/contentHoverRendered.ts     |  2 +-
  .../contrib/hover/browser/glyphHoverWidget.ts |  2 +-
  .../browser/hintsWidget/hoverParticipant.ts   |  2 +-
  .../browser/view/ghostText/ghostTextView.ts   |  4 +-
- .../inlineEditsViews/debugVisualization.ts    | 15 +++---
+ .../inlineEditsViews/debugVisualization.ts    | 15 +++----
  .../inlineEditsViews/inlineEditsCustomView.ts |  4 +-
  .../inlineEditsLineReplacementView.ts         |  4 +-
  .../inlineEditsWordReplacementView.ts         |  6 +--
  .../message/browser/messageController.ts      |  8 ++--
  .../browser/parameterHintsWidget.ts           |  6 +--
- .../contrib/rename/browser/renameWidget.ts    | 18 +++----
- .../browser/stickyScrollWidget.ts             | 17 ++++---
+ .../contrib/rename/browser/renameWidget.ts    | 18 ++++----
+ .../browser/stickyScrollWidget.ts             | 17 ++++----
  .../contrib/zoneWidget/browser/zoneWidget.ts  |  6 +--
  .../iPadShowKeyboard/iPadShowKeyboard.ts      |  2 +-
  .../browser/inspectTokens/inspectTokens.ts    |  4 +-
  .../quickInput/standaloneQuickInputService.ts |  3 +-
- .../actionWidget/browser/actionList.ts        | 36 +++++++-------
+ .../actionWidget/browser/actionList.ts        | 36 ++++++++--------
  .../actionWidget/browser/actionWidget.ts      |  4 +-
- .../platform/domWidget/browser/domWidget.ts   |  5 +-
+ .../platform/domWidget/browser/domWidget.ts   |  5 ++-
  .../imageResize/browser/imageResizeService.ts |  3 +-
  .../markdown/browser/markdownRenderer.ts      |  3 +-
  .../mobile/contributions/mobileChangesView.ts |  2 +-
  .../mobile/contributions/mobileDiffView.ts    |  4 +-
  .../contributions/mobileMultiDiffView.ts      |  4 +-
  .../parts/mobile/mobileTitlebarPart.ts        |  4 +-
- .../browser/parts/sessionHeaderBar.ts         |  4 +-
- src/vs/sessions/browser/workbench.ts          | 12 ++---
+ src/vs/sessions/browser/workbench.ts          | 12 +++---
  .../browser/agentFeedbackEditorOverlay.ts     |  3 +-
  .../test/browser/agentsDiffEditor.fixture.ts  |  4 +-
- .../chat/browser/noAgentHostEmptyState.ts     |  2 +-
- .../browser/sessionsPolicyBlocked.ts          | 14 +++---
+ .../browser/sessionsPolicyBlocked.ts          | 14 +++----
  .../api/browser/mainThreadCodeInsets.ts       |  4 +-
  .../browser/actions/developerActions.ts       |  4 +-
- .../workbench/browser/feedbackInputWidget.ts  | 12 ++---
+ .../workbench/browser/feedbackInputWidget.ts  | 12 +++---
  src/vs/workbench/browser/layout.ts            |  4 +-
  .../parts/editor/breadcrumbsControl.ts        |  8 ++--
- .../browser/parts/editor/breadcrumbsPicker.ts |  7 +--
+ .../browser/parts/editor/breadcrumbsPicker.ts |  7 ++--
  .../notifications/notificationsViewer.ts      |  4 +-
  .../parts/titlebar/commandCenterControl.ts    |  8 ++--
+ .../parts/titlebar/commandCenterLabel.ts      | 11 ++---
  .../workbench/browser/parts/views/treeView.ts |  4 +-
  src/vs/workbench/browser/workbench.ts         |  4 +-
- .../accessibility/browser/accessibleView.ts   | 10 ++--
+ .../accessibility/browser/accessibleView.ts   | 10 ++---
  .../browser/components/feedbackDialog.ts      |  6 +--
  .../browser/components/headerComponent.ts     |  2 +-
- .../browser/components/onboardingComponent.ts | 12 ++---
+ .../browser/components/onboardingComponent.ts | 12 +++---
  .../features/browserEditorChatFeatures.ts     |  4 +-
- .../features/browserEditorErrorFeatures.ts    | 18 +++----
+ .../features/browserEditorErrorFeatures.ts    | 18 ++++----
  .../bulkEdit/browser/preview/bulkEditPane.ts  |  9 ++--
- .../bulkEdit/browser/preview/bulkEditTree.ts  |  7 +--
- .../browser/callHierarchyPeek.ts              | 10 ++--
+ .../bulkEdit/browser/preview/bulkEditTree.ts  |  7 ++--
+ .../browser/callHierarchyPeek.ts              | 10 ++---
  .../browser/callHierarchyTree.ts              |  3 +-
  .../aiCustomizationListWidget.ts              |  2 +-
  .../copilotCustomizationsWidget.ts            |  2 +-
- .../browser/aiCustomization/mcpListWidget.ts  |  4 +-
- .../aiCustomization/pluginListWidget.ts       |  4 +-
+ .../customizationOrganizationPolicy.ts        |  4 +-
+ .../browser/aiCustomization/mcpListWidget.ts  |  6 +--
+ .../aiCustomization/pluginListWidget.ts       |  6 +--
  .../aiCustomization/toolsListWidget.ts        |  2 +-
  .../attachments/chatAttachmentWidgets.ts      |  2 +-
  .../chatDebug/chatDebugCacheExplorerView.ts   |  4 +-
- .../browser/chatDebug/chatDebugFlowLayout.ts  | 13 ++---
+ .../browser/chatDebug/chatDebugFlowLayout.ts  | 13 +++---
  .../chatEditingCodeEditorIntegration.ts       |  8 ++--
- .../chatEditing/chatEditingEditorOverlay.ts   | 10 ++--
+ .../chatEditing/chatEditingEditorOverlay.ts   | 10 ++---
  .../chatEditingExplanationWidget.ts           |  4 +-
- .../notebook/overlayToolbarDecorator.ts       |  5 +-
+ .../notebook/overlayToolbarDecorator.ts       |  5 ++-
  .../contrib/chat/browser/chatImageUtils.ts    |  3 +-
  .../contrib/chat/browser/chatOutline.ts       |  3 +-
  .../planReviewFeedbackEditorOverlay.ts        |  3 +-
- .../chatAgentCommandContentPart.ts            |  5 +-
+ .../chatAgentCommandContentPart.ts            |  5 ++-
  .../chatChangesSummaryPart.ts                 |  6 +--
  .../chatConfirmationWidget.ts                 |  2 +-
  .../chatMarkdownTableScrolling.ts             |  2 +-
+ .../widget/chatContentParts/chatRichLink.ts   | 23 +++++-----
  .../chatToolInputOutputContentPart.ts         |  2 +-
  .../chatContentParts/chatTurnPillsPart.ts     |  6 +--
- .../chatTerminalToolProgressPart.ts           | 12 ++---
+ .../chatTerminalToolProgressPart.ts           | 12 +++---
  .../chatToolConfirmationSubPart.ts            |  2 +-
  .../chatToolInvocationPart.ts                 |  4 +-
- .../chatToolProgressPart.ts                   |  5 +-
+ .../chatToolProgressPart.ts                   |  5 +--
  .../chatToolStreamingSubPart.ts               |  2 +-
  .../chat/browser/widget/chatDragAndDrop.ts    |  4 +-
  .../browser/widget/chatForkActionViewItem.ts  |  4 +-
@@ -170,16 +171,16 @@ Subject: [PATCH] feat: centralize element creation, to be able to create them
  .../browser/find/simpleFindWidget.ts          |  8 ++--
  .../inspectEditorTokens.ts                    |  4 +-
  .../contrib/comments/browser/commentNode.ts   |  2 +-
+ .../browser/commentThreadConnector.ts         |  8 ++--
  .../comments/browser/commentsTreeViewer.ts    |  4 +-
  .../debug/browser/debugANSIHandling.ts        |  3 +-
- .../contrib/debug/browser/linkDetector.ts     | 20 ++++----
- .../browser/editStats/aiStatsChart.ts         | 26 +++++-----
+ .../contrib/debug/browser/linkDetector.ts     | 20 ++++-----
  .../github/browser/githubResourceHover.ts     |  6 +--
  .../browser/imageCarouselEditor.ts            |  6 +--
  .../browser/inlayHintsAccessibilty.ts         |  4 +-
- .../issue/browser/baseIssueReporterService.ts | 18 +++----
+ .../issue/browser/baseIssueReporterService.ts | 18 ++++----
  .../contrib/issue/browser/issueFormService.ts |  3 +-
- .../languageStatus/browser/languageStatus.ts  | 12 ++---
+ .../languageStatus/browser/languageStatus.ts  | 12 +++---
  .../markdown/browser/markedKatexSupport.ts    |  4 +-
  .../mergeEditor/browser/view/editorGutter.ts  |  4 +-
  .../browser/view/fixedZoneWidget.ts           |  4 +-
@@ -202,13 +203,15 @@ Subject: [PATCH] feat: centralize element creation, to be able to create them
  .../viewParts/notebookEditorToolbar.ts        |  4 +-
  .../browser/viewParts/notebookKernelView.ts   |  3 +-
  .../viewParts/notebookOverviewRuler.ts        |  4 +-
- .../browser/viewParts/notebookViewZones.ts    |  5 +-
+ .../browser/viewParts/notebookViewZones.ts    |  5 ++-
  .../preferences/browser/keybindingWidgets.ts  |  6 +--
  .../contrib/remote/browser/remote.ts          |  2 +-
- .../contrib/scm/browser/scmHistory.ts         | 10 ++--
+ .../contrib/scm/browser/scmHistory.ts         | 10 ++---
  src/vs/workbench/contrib/scm/browser/util.ts  |  4 +-
  .../search/browser/patternInputWidget.ts      |  4 +-
  .../contrib/search/browser/searchMessage.ts   |  2 +-
+ .../browser/chat/noAgentHostEmptyState.ts     |  2 +-
+ .../browser/parts/sessionHeaderBar.ts         |  4 +-
  .../browser/terminalConfigurationService.ts   |  3 +-
  .../contrib/terminal/browser/terminalGroup.ts |  6 +--
  .../terminal/browser/terminalInstance.ts      |  6 +--
@@ -223,26 +226,25 @@ Subject: [PATCH] feat: centralize element creation, to be able to create them
  .../testing/browser/testingExplorerView.ts    |  2 +-
  .../testing/test/browser/testObjectTree.ts    |  3 +-
  .../contrib/timeline/browser/timelinePane.ts  |  2 +-
- .../browser/typeHierarchyPeek.ts              | 10 ++--
+ .../browser/typeHierarchyPeek.ts              | 10 ++---
  .../browser/typeHierarchyTree.ts              |  3 +-
  .../contrib/update/browser/updateTooltip.ts   |  2 +-
  .../contrib/webview/browser/webviewElement.ts |  4 +-
  .../webviewPanel/browser/webviewEditor.ts     |  2 +-
- .../browser/agentSessionsWelcome.ts           |  4 +-
- .../browser/walkThroughPart.ts                | 10 ++--
+ .../browser/walkThroughPart.ts                | 10 ++---
  .../workspace/browser/workspaceTrustEditor.ts |  6 +--
- .../agentEditorCommentsOverlayWidget.ts       |  5 +-
+ .../agentEditorCommentsOverlayWidget.ts       |  5 ++-
  .../browser/webWorkerExtensionHost.ts         |  2 +-
  .../host/browser/browserHostService.ts        |  6 +--
  .../componentFixtures/chat/renderChatInput.ts |  3 +-
  .../test/browser/workbenchTestServices.ts     |  4 +-
- 231 files changed, 739 insertions(+), 656 deletions(-)
+ 233 files changed, 745 insertions(+), 664 deletions(-)
 
 diff --git a/src/vs/base/browser/dom.ts b/src/vs/base/browser/dom.ts
-index 941fbcb8f21..76c6caf1d6a 100644
+index 9c9f4eb39a7..b1c8f4a6aa7 100644
 --- a/src/vs/base/browser/dom.ts
 +++ b/src/vs/base/browser/dom.ts
-@@ -1222,13 +1222,43 @@ export function createLinkElement(container: HTMLElement = mainWindow.document.h
+@@ -1326,13 +1326,39 @@ export function createLinkElement(container: HTMLElement = mainWindow.document.h
  	return createHeadElement('link', container);
  }
  
@@ -280,14 +282,10 @@ index 941fbcb8f21..76c6caf1d6a 100644
 +	return mainWindow.document.createElementNS(namespace, qualifiedName, options);
 +}
 +
-+export function isElement(e: unknown): e is Element {
-+	return e instanceof mainWindow.Element || e instanceof getWindow(e as Node).Element;
-+}
-+
- export function isHTMLElement(e: unknown): e is HTMLElement {
- 	return e instanceof mainWindow.HTMLElement || e instanceof getWindow(e as Node).HTMLElement;
+ export function isElement(e: unknown): e is Element {
+ 	return e instanceof mainWindow.Element || e instanceof getWindow(e as Node).Element;
  }
-@@ -1515,9 +1545,9 @@ function _$<T extends Element>(namespace: Namespace, description: string, attrs?
+@@ -1623,9 +1649,9 @@ function _$<T extends Element>(namespace: Namespace, description: string, attrs?
  	let result: T;
  
  	if (namespace !== Namespace.HTML) {
@@ -299,7 +297,7 @@ index 941fbcb8f21..76c6caf1d6a 100644
  	}
  
  	if (match[3]) {
-@@ -1568,7 +1598,7 @@ export function join(nodes: Node[], separator: Node | string): Node[] {
+@@ -1676,7 +1702,7 @@ export function join(nodes: Node[], separator: Node | string): Node[] {
  			if (separator instanceof Node) {
  				result.push(separator.cloneNode());
  			} else {
@@ -308,7 +306,7 @@ index 941fbcb8f21..76c6caf1d6a 100644
  			}
  		}
  
-@@ -1850,7 +1880,7 @@ export function triggerDownload(dataOrUri: Uint8Array | URI, name: string): void
+@@ -1958,7 +1984,7 @@ export function triggerDownload(dataOrUri: Uint8Array | URI, name: string): void
  	// points to the file to download.
  	// See also https://developers.google.com/web/updates/2011/08/Downloading-resources-in-HTML5-a-download
  	const activeWindow = getActiveWindow();
@@ -317,16 +315,7 @@ index 941fbcb8f21..76c6caf1d6a 100644
  	activeWindow.document.body.appendChild(anchor);
  	anchor.download = name;
  	anchor.href = url;
-@@ -1867,7 +1897,7 @@ export function triggerUpload(): Promise<FileList | undefined> {
- 		// input element of type `file` and click it
- 		// to gather the selected files
- 		const activeWindow = getActiveWindow();
--		const input = document.createElement('input');
-+		const input = createElement('input');
- 		activeWindow.document.body.appendChild(input);
- 		input.type = 'file';
- 		input.multiple = true;
-@@ -2440,7 +2470,7 @@ export function h(tag: string, ...args: [] | [attributes: { $: string } & Partia
+@@ -2547,7 +2573,7 @@ export function h(tag: string, ...args: [] | [attributes: { $: string } & Partia
  	}
  
  	const tagName = match.groups['tag'] || 'div';
@@ -335,7 +324,7 @@ index 941fbcb8f21..76c6caf1d6a 100644
  
  	if (match.groups['id']) {
  		el.id = match.groups['id'];
-@@ -2544,7 +2574,7 @@ export function svgElem(tag: string, ...args: [] | [attributes: { $: string } &
+@@ -2651,7 +2677,7 @@ export function svgElem(tag: string, ...args: [] | [attributes: { $: string } &
  
  	const tagName = match.groups['tag'] || 'div';
  	// eslint-disable-next-line local/code-no-any-casts
@@ -344,7 +333,7 @@ index 941fbcb8f21..76c6caf1d6a 100644
  
  	if (match.groups['id']) {
  		el.id = match.groups['id'];
-@@ -2810,7 +2840,7 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
+@@ -2917,7 +2943,7 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
  		attributes: ElementAttributeKeys<T>,
  		children: ChildNode
  	) {
@@ -480,7 +469,7 @@ index 14f7493fd46..696b920a6d3 100644
  		child = element;
  	}
 diff --git a/src/vs/base/browser/markdownRenderer.ts b/src/vs/base/browser/markdownRenderer.ts
-index b5d40415610..fab1cdb486e 100644
+index 290531210a5..84468b7d356 100644
 --- a/src/vs/base/browser/markdownRenderer.ts
 +++ b/src/vs/base/browser/markdownRenderer.ts
 @@ -254,7 +254,7 @@ export function renderMarkdown(markdown: IMarkdownString, options: MarkdownRende
@@ -493,7 +482,7 @@ index b5d40415610..fab1cdb486e 100644
  	domSanitize.safeSetInnerHtml(renderedContent, renderedMarkdown, sanitizerConfig);
  
 diff --git a/src/vs/base/browser/overlayLayoutElement.ts b/src/vs/base/browser/overlayLayoutElement.ts
-index 6299d39120e..3ab323240f8 100644
+index 60190e96508..ce984bfe301 100644
 --- a/src/vs/base/browser/overlayLayoutElement.ts
 +++ b/src/vs/base/browser/overlayLayoutElement.ts
 @@ -3,7 +3,7 @@
@@ -501,11 +490,11 @@ index 6299d39120e..3ab323240f8 100644
   *--------------------------------------------------------------------------------------------*/
  
 -import { getComputedStyle, setParentFlowTo } from './dom.js';
-+import { getComputedStyle, createElement, setParentFlowTo } from './dom.js';
- import { IDisposable } from '../common/lifecycle.js';
++import { getComputedStyle, setParentFlowTo, createElement } from './dom.js';
+ import { IDisposable, toDisposable } from '../common/lifecycle.js';
  import { generateUuid } from '../common/uuid.js';
  
-@@ -43,11 +43,11 @@ export class OverlayLayoutElement implements IDisposable {
+@@ -181,11 +181,11 @@ export class OverlayLayoutElement implements IDisposable {
  	private readonly _root: HTMLElement;
  
  	constructor() {
@@ -555,7 +544,7 @@ index 721cd5fd2d7..4040374a713 100644
  		event.initialTarget = initialTarget;
  		event.tapCount = 0;
 diff --git a/src/vs/base/browser/ui/actionbar/actionViewItems.ts b/src/vs/base/browser/ui/actionbar/actionViewItems.ts
-index 22eb18eaf7a..091ae2355de 100644
+index 166a32dffbe..cb3aaec1135 100644
 --- a/src/vs/base/browser/ui/actionbar/actionViewItems.ts
 +++ b/src/vs/base/browser/ui/actionbar/actionViewItems.ts
 @@ -5,7 +5,7 @@
@@ -567,7 +556,7 @@ index 22eb18eaf7a..091ae2355de 100644
  import { EventType as TouchEventType, Gesture } from '../../touch.js';
  import { IActionViewItem } from './actionbar.js';
  import { IContextViewProvider } from '../contextview/contextview.js';
-@@ -308,7 +308,7 @@ export class ActionViewItem extends BaseActionViewItem {
+@@ -315,7 +315,7 @@ export class ActionViewItem extends BaseActionViewItem {
  		super.render(container);
  		types.assertType(this.element);
  
@@ -576,7 +565,7 @@ index 22eb18eaf7a..091ae2355de 100644
  		label.classList.add('action-label');
  		label.setAttribute('role', this.getDefaultAriaRole());
  
-@@ -316,7 +316,7 @@ export class ActionViewItem extends BaseActionViewItem {
+@@ -323,7 +323,7 @@ export class ActionViewItem extends BaseActionViewItem {
  		this.element.appendChild(label);
  
  		if (this.options.label && this.options.keybinding && !this.options.keybindingNotRenderedWithLabel) {
@@ -674,7 +663,7 @@ index 4b4eff2378d..1c292d1648f 100644
  				this._renderItem(item, node);
  				this._domNode.appendChild(node);
 diff --git a/src/vs/base/browser/ui/button/button.ts b/src/vs/base/browser/ui/button/button.ts
-index 047ca3c367a..886af6afac2 100644
+index 2b7b91b41e0..913595b05a9 100644
 --- a/src/vs/base/browser/ui/button/button.ts
 +++ b/src/vs/base/browser/ui/button/button.ts
 @@ -4,7 +4,7 @@
@@ -771,12 +760,12 @@ index 047ca3c367a..886af6afac2 100644
 +			const rendered = renderMarkdown(value, buttonMarkdownRenderOptions, createElement('span'));
  			rendered.dispose();
  
- 			// eslint-disable-next-line no-restricted-syntax
+ 			// eslint-disable-next-line eslint-js/no-restricted-syntax
 diff --git a/src/vs/base/browser/ui/contextview/contextview.ts b/src/vs/base/browser/ui/contextview/contextview.ts
-index 27d0b145ac7..0fa54d18d6f 100644
+index e6b22d2ec3d..15ec7ed81a5 100644
 --- a/src/vs/base/browser/ui/contextview/contextview.ts
 +++ b/src/vs/base/browser/ui/contextview/contextview.ts
-@@ -372,7 +372,7 @@ export class ContextView extends Disposable {
+@@ -434,7 +434,7 @@ export class ContextView extends Disposable {
  					this.container.appendChild(this.shadowRootHostElement);
  				}
  				this.shadowRoot = this.shadowRootHostElement.attachShadow({ mode: 'open' });
@@ -858,7 +847,7 @@ index cafeb69f17a..67dd648738c 100644
  
  		this.scrollbar = this._register(new DomScrollableElement(this.contentsDomNode, {
 diff --git a/src/vs/base/browser/ui/list/listView.ts b/src/vs/base/browser/ui/list/listView.ts
-index 157ccd245b0..5afdedc18bf 100644
+index 4675c44e7d5..c576b279a98 100644
 --- a/src/vs/base/browser/ui/list/listView.ts
 +++ b/src/vs/base/browser/ui/list/listView.ts
 @@ -4,7 +4,7 @@
@@ -889,19 +878,19 @@ index 157ccd245b0..5afdedc18bf 100644
  
  		const transformOptimization = options.transformOptimization ?? DefaultOptions.transformOptimization;
 diff --git a/src/vs/base/browser/ui/menu/menu.ts b/src/vs/base/browser/ui/menu/menu.ts
-index be8db1deef9..6c562424897 100644
+index 7fb4da7c64d..d11cc0069f0 100644
 --- a/src/vs/base/browser/ui/menu/menu.ts
 +++ b/src/vs/base/browser/ui/menu/menu.ts
 @@ -5,7 +5,7 @@
  
- import { isFirefox } from '../../browser.js';
+ import { getVisibleWCOTitlebarAreaRect, isFirefox } from '../../browser.js';
  import { EventType as TouchEventType, Gesture } from '../../touch.js';
--import { $, addDisposableListener, append, clearNode, Dimension, EventHelper, EventLike, EventType, getActiveElement, getWindow, IDomNodePagePosition, isAncestor, isInShadowDOM, ModifierKeyEmitter } from '../../dom.js';
-+import { $, addDisposableListener, append, clearNode, createElement, Dimension, EventHelper, EventLike, EventType, getActiveElement, getWindow, IDomNodePagePosition, isAncestor, isInShadowDOM, ModifierKeyEmitter } from '../../dom.js';
+-import { $, addDisposableListener, append, clearNode, Dimension, EventHelper, EventLike, EventType, getActiveElement, getDomNodeZoomLevel, getWindow, IDomNodePagePosition, isAncestor, isInShadowDOM, ModifierKeyEmitter } from '../../dom.js';
++import { $, addDisposableListener, append, clearNode, Dimension, EventHelper, EventLike, EventType, getActiveElement, getDomNodeZoomLevel, getWindow, IDomNodePagePosition, isAncestor, isInShadowDOM, ModifierKeyEmitter, createElement } from '../../dom.js';
  import { createStyleSheet } from '../../domStylesheets.js';
  import { StandardKeyboardEvent } from '../../keyboardEvent.js';
  import { StandardMouseEvent } from '../../mouseEvent.js';
-@@ -107,7 +107,7 @@ export class Menu extends ActionBar {
+@@ -113,7 +113,7 @@ export class Menu extends ActionBar {
  	constructor(container: HTMLElement, actions: ReadonlyArray<IAction>, options: IMenuOptions, private readonly menuStyles: IMenuStyles) {
  		container.classList.add('monaco-menu-container');
  		container.setAttribute('role', 'presentation');
@@ -941,7 +930,7 @@ index 254bb04f46c..b55758ac44a 100644
  		this.bit.style.backgroundColor = options?.progressBarBackground || '#0E70C0';
  		this.element.appendChild(this.bit);
 diff --git a/src/vs/base/browser/ui/resizable/resizable.ts b/src/vs/base/browser/ui/resizable/resizable.ts
-index b40f7be9bdc..87de0c90396 100644
+index 016f9835b0b..d46bb86a336 100644
 --- a/src/vs/base/browser/ui/resizable/resizable.ts
 +++ b/src/vs/base/browser/ui/resizable/resizable.ts
 @@ -3,7 +3,7 @@
@@ -953,7 +942,7 @@ index b40f7be9bdc..87de0c90396 100644
  import { Orientation, OrthogonalEdge, Sash, SashState } from '../sash/sash.js';
  import { Emitter, Event } from '../../../common/event.js';
  import { DisposableStore } from '../../../common/lifecycle.js';
-@@ -40,7 +40,7 @@ export class ResizableHTMLElement {
+@@ -41,7 +41,7 @@ export class ResizableHTMLElement {
  	private _preferredSize?: Dimension;
  
  	constructor() {
@@ -1057,7 +1046,7 @@ index f5b7f333ba5..e592da82707 100644
  		}
  		const scheduleRepeater = () => {
 diff --git a/src/vs/base/browser/ui/selectBox/selectBoxCustom.ts b/src/vs/base/browser/ui/selectBox/selectBoxCustom.ts
-index 337c2a7cd23..29ae8163c7e 100644
+index 7f140a50b7e..39a352646e7 100644
 --- a/src/vs/base/browser/ui/selectBox/selectBoxCustom.ts
 +++ b/src/vs/base/browser/ui/selectBox/selectBoxCustom.ts
 @@ -150,7 +150,7 @@ export class SelectBoxList extends Disposable implements ISelectBoxDelegate, ILi
@@ -1069,7 +1058,7 @@ index 337c2a7cd23..29ae8163c7e 100644
  		this.selectElement.className = 'monaco-select-box';
  
  		if (typeof this.selectBoxOptions.ariaLabel === 'string') {
-@@ -207,7 +207,7 @@ export class SelectBoxList extends Disposable implements ISelectBoxDelegate, ILi
+@@ -210,7 +210,7 @@ export class SelectBoxList extends Disposable implements ISelectBoxDelegate, ILi
  		// Create span flex box item/div we can measure and control
  		const widthControlOuterDiv = dom.append(this.selectDropDownContainer, $('.select-box-dropdown-container-width-control'));
  		const widthControlInnerDiv = dom.append(widthControlOuterDiv, $('.width-control-div'));
@@ -1078,7 +1067,7 @@ index 337c2a7cd23..29ae8163c7e 100644
  		this.widthControlElement.className = 'option-text-width-control';
  		dom.append(widthControlInnerDiv, this.widthControlElement);
  
-@@ -481,7 +481,7 @@ export class SelectBoxList extends Disposable implements ISelectBoxDelegate, ILi
+@@ -484,7 +484,7 @@ export class SelectBoxList extends Disposable implements ISelectBoxDelegate, ILi
  	}
  
  	private createOption(value: string, index: number, disabled?: boolean): HTMLOptionElement {
@@ -1088,7 +1077,7 @@ index 337c2a7cd23..29ae8163c7e 100644
  		option.text = value;
  		option.disabled = !!disabled;
 diff --git a/src/vs/base/browser/ui/selectBox/selectBoxNative.ts b/src/vs/base/browser/ui/selectBox/selectBoxNative.ts
-index 0c7ac5bcb35..3eb20bd3623 100644
+index 7480df1cef9..aedbea24de2 100644
 --- a/src/vs/base/browser/ui/selectBox/selectBoxNative.ts
 +++ b/src/vs/base/browser/ui/selectBox/selectBoxNative.ts
 @@ -27,7 +27,7 @@ export class SelectBoxNative extends Disposable implements ISelectBoxDelegate {
@@ -1100,7 +1089,7 @@ index 0c7ac5bcb35..3eb20bd3623 100644
  
  		this.selectElement.className = 'monaco-select-box';
  
-@@ -180,7 +180,7 @@ export class SelectBoxNative extends Disposable implements ISelectBoxDelegate {
+@@ -182,7 +182,7 @@ export class SelectBoxNative extends Disposable implements ISelectBoxDelegate {
  	}
  
  	private createOption(value: string, index: number, disabled?: boolean, isSeparator?: boolean): HTMLOptionElement {
@@ -1110,7 +1099,7 @@ index 0c7ac5bcb35..3eb20bd3623 100644
  		option.text = value;
  		option.disabled = !!disabled || !!isSeparator;
 diff --git a/src/vs/base/browser/ui/splitview/splitview.ts b/src/vs/base/browser/ui/splitview/splitview.ts
-index 1edf76d285d..a0183f607dd 100644
+index 183af4889ff..6b9e383a7cb 100644
 --- a/src/vs/base/browser/ui/splitview/splitview.ts
 +++ b/src/vs/base/browser/ui/splitview/splitview.ts
 @@ -3,7 +3,7 @@
@@ -1154,7 +1143,7 @@ index 34e9afbe22c..12d04a5acea 100644
  			content: !isMarkdownString(this._title) && !isHTMLElement(this._title) ? stripIcons(this._title) : this._title,
  			style: HoverStyle.Pointer,
 diff --git a/src/vs/base/browser/ui/toolbar/toolbar.ts b/src/vs/base/browser/ui/toolbar/toolbar.ts
-index 6f8cfa98fb5..492bfaa842f 100644
+index 62e2bacdd6e..0d6d6736284 100644
 --- a/src/vs/base/browser/ui/toolbar/toolbar.ts
 +++ b/src/vs/base/browser/ui/toolbar/toolbar.ts
 @@ -19,7 +19,7 @@ import './toolbar.css';
@@ -1176,7 +1165,7 @@ index 6f8cfa98fb5..492bfaa842f 100644
  		container.appendChild(this.element);
  
 diff --git a/src/vs/base/browser/ui/tree/abstractTree.ts b/src/vs/base/browser/ui/tree/abstractTree.ts
-index 58e06590a44..05ff5979026 100644
+index c752bbff94b..c0289924d52 100644
 --- a/src/vs/base/browser/ui/tree/abstractTree.ts
 +++ b/src/vs/base/browser/ui/tree/abstractTree.ts
 @@ -4,7 +4,7 @@
@@ -1188,7 +1177,7 @@ index 58e06590a44..05ff5979026 100644
  import { createStyleSheet } from '../../domStylesheets.js';
  import { asCssValueWithDefault } from '../../cssValue.js';
  import { DomEmitter } from '../../event.js';
-@@ -1945,7 +1945,7 @@ class StickyScrollWidget<T, TFilterData, TRef> implements IDisposable {
+@@ -1984,7 +1984,7 @@ class StickyScrollWidget<T, TFilterData, TRef> implements IDisposable {
  		const nodeIndex = stickyNode.startIndex;
  
  		// Sticky element container
@@ -1219,7 +1208,7 @@ index eeb080db29a..ae9ffb849d9 100644
  
  	private readonly _onDidGetElement = new Emitter<void>();
 diff --git a/src/vs/code/electron-browser/workbench/workbench.ts b/src/vs/code/electron-browser/workbench/workbench.ts
-index 5b8c2499f3b..9005fcf73c1 100644
+index 9b982df8932..3a19f64eee6 100644
 --- a/src/vs/code/electron-browser/workbench/workbench.ts
 +++ b/src/vs/code/electron-browser/workbench/workbench.ts
 @@ -3,6 +3,8 @@
@@ -1230,8 +1219,8 @@ index 5b8c2499f3b..9005fcf73c1 100644
 +
  /* eslint-disable no-restricted-globals */
  
- import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash.js';
-@@ -81,7 +83,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRadius } from './partsSplash.js';
+@@ -81,7 +83,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  			}
  		}
  
@@ -1240,7 +1229,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  		style.className = 'initialShellColors';
  		window.document.head.appendChild(style);
  		style.textContent = `body {	background-color: ${shellBackground}; color: ${shellForeground}; margin: 0; padding: 0; }`;
-@@ -99,12 +101,12 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -99,12 +101,12 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  			const contentTop = layoutInfo.titleBarHeight;
  			const contentBottom = layoutInfo.statusBarHeight;
  
@@ -1255,7 +1244,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  				borderElement.style.position = 'absolute';
  				borderElement.style.width = 'calc(100vw - 2px)';
  				borderElement.style.height = 'calc(100vh - 2px)';
-@@ -251,7 +253,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -252,7 +254,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  
  			// part: title
  			if (layoutInfo.titleBarHeight > 0) {
@@ -1264,7 +1253,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  				titleDiv.style.position = 'absolute';
  				titleDiv.style.width = '100%';
  				titleDiv.style.height = `${layoutInfo.titleBarHeight}px`;
-@@ -262,7 +264,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -263,7 +265,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  				splash.appendChild(titleDiv);
  
  				if (!modernUI && colorInfo.titleBarBorder) {
@@ -1273,7 +1262,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  					titleBorder.style.position = 'absolute';
  					titleBorder.style.width = '100%';
  					titleBorder.style.height = '1px';
-@@ -275,7 +277,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -276,7 +278,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  
  			// part: activity bar
  			if (layoutInfo.activityBarWidth > 0) {
@@ -1282,7 +1271,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  				const activityBarBounds = layoutInfo.partBounds?.activityBar;
  				if (modernUI && activityBarBounds) {
  					setPartBounds(activityDiv, activityBarBounds);
-@@ -315,7 +317,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -316,7 +318,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  				splash.appendChild(activityDiv);
  
  				if (!modernUI && colorInfo.activityBarBorder) {
@@ -1291,7 +1280,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  					activityBorderDiv.style.position = 'absolute';
  					activityBorderDiv.style.width = '1px';
  					activityBorderDiv.style.height = '100%';
-@@ -337,7 +339,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -338,7 +340,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  				// card on that edge and takes the cluster's outer gutter instead.
  				const sideBarFallbackOuterEdges = fallbackOuterEdgesFor('sideBar');
  				const sideBarClusterInset = modernUI && sideBarFallbackOuterEdges[layoutInfo.sideBarSide === 'left' ? 'left' : 'right'] ? floatingOuterMargin : 0;
@@ -1300,7 +1289,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  				if (modernUI && layoutInfo.partBounds?.sideBar) {
  					setPartBounds(sideDiv, layoutInfo.partBounds.sideBar);
  				} else if (layoutInfo.sideBarSide === 'left') {
-@@ -363,7 +365,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -364,7 +366,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  				splash.appendChild(sideDiv);
  
  				if (!modernUI && colorInfo.sideBarBorder) {
@@ -1309,7 +1298,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  					sideBorderDiv.style.position = 'absolute';
  					sideBorderDiv.style.width = '1px';
  					sideBorderDiv.style.height = '100%';
-@@ -382,7 +384,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -383,7 +385,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  			// part: auxiliary sidebar
  			if (layoutInfo.auxiliaryBarWidth > 0) {
  				const auxiliaryBarFallbackOuterEdges = fallbackOuterEdgesFor('auxiliaryBar');
@@ -1318,7 +1307,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  				if (modernUI && layoutInfo.partBounds?.auxiliaryBar) {
  					setPartBounds(auxSideDiv, layoutInfo.partBounds.auxiliaryBar);
  				} else if (layoutInfo.sideBarSide === 'left') {
-@@ -408,7 +410,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -409,7 +411,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  				splash.appendChild(auxSideDiv);
  
  				if (!modernUI && colorInfo.sideBarBorder) {
@@ -1327,7 +1316,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  					auxSideBorderDiv.style.position = 'absolute';
  					auxSideBorderDiv.style.width = '1px';
  					auxSideBorderDiv.style.height = '100%';
-@@ -453,7 +455,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -454,7 +456,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  
  			// part: statusbar
  			if (layoutInfo.statusBarHeight > 0) {
@@ -1336,7 +1325,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  				statusDiv.style.position = 'absolute';
  				statusDiv.style.width = '100%';
  				statusDiv.style.height = `${layoutInfo.statusBarHeight}px`;
-@@ -463,7 +465,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -464,7 +466,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  				splash.appendChild(statusDiv);
  
  				if (!modernUI && colorInfo.statusBarBorder) {
@@ -1345,7 +1334,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  					statusBorderDiv.style.position = 'absolute';
  					statusBorderDiv.style.width = '100%';
  					statusBorderDiv.style.height = '1px';
-@@ -674,7 +676,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -675,7 +677,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  			performance.mark('code/willAddCssLoader');
  
  			globalThis._VSCODE_CSS_LOAD = function (url) {
@@ -1354,7 +1343,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  				link.setAttribute('rel', 'stylesheet');
  				link.setAttribute('type', 'text/css');
  				link.setAttribute('href', url);
-@@ -692,7 +694,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -693,7 +695,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  
  			const ttp = window.trustedTypes?.createPolicy('vscode-bootstrapImportMap', { createScript(value) { return value; }, });
  			const importMapSrc = JSON.stringify(importMap, undefined, 2);
@@ -1363,7 +1352,7 @@ index 5b8c2499f3b..9005fcf73c1 100644
  			importMapScript.type = 'importmap';
  			importMapScript.setAttribute('nonce', '0c6a828f1297');
  			// @ts-expect-error
-@@ -734,7 +736,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics } from './partsSplash
+@@ -735,7 +737,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
  				// initialize canvas when it is idle, right
  				// before we wait for the scripts to be loaded.
  				window.requestIdleCallback(() => {
@@ -1423,7 +1412,7 @@ index 98846a73d0b..09936353b97 100644
  			parent!.appendChild(testElement);
  
 diff --git a/src/vs/editor/browser/controller/editContext/native/debugEditContext.ts b/src/vs/editor/browser/controller/editContext/native/debugEditContext.ts
-index a04ad8ed1ca..b5e14b76c54 100644
+index de39df21a13..473786b90c4 100644
 --- a/src/vs/editor/browser/controller/editContext/native/debugEditContext.ts
 +++ b/src/vs/editor/browser/controller/editContext/native/debugEditContext.ts
 @@ -3,6 +3,7 @@
@@ -1465,7 +1454,7 @@ index a04ad8ed1ca..b5e14b76c54 100644
 +	const afterNode = createTextNode(after);
  	ret.appendChild(afterNode);
  
- 	// eslint-disable-next-line no-restricted-syntax
+ 	// eslint-disable-next-line eslint-js/no-restricted-syntax
 @@ -198,7 +199,7 @@ function createDiv(text: string, selectionStart: number, selectionEnd: number) {
  }
  
@@ -1476,15 +1465,15 @@ index a04ad8ed1ca..b5e14b76c54 100644
  	ret.style.position = 'absolute';
  	ret.style.zIndex = '999999999';
 diff --git a/src/vs/editor/browser/controller/editContext/native/nativeEditContext.ts b/src/vs/editor/browser/controller/editContext/native/nativeEditContext.ts
-index bedf3f2c5d1..b2aea8f0a0f 100644
+index fa94dfd1138..1fd650ca49d 100644
 --- a/src/vs/editor/browser/controller/editContext/native/nativeEditContext.ts
 +++ b/src/vs/editor/browser/controller/editContext/native/nativeEditContext.ts
 @@ -5,7 +5,7 @@
  
  import './nativeEditContext.css';
  import { isFirefox } from '../../../../../base/browser/browser.js';
--import { addDisposableListener, getActiveElement, getWindow, getWindowId } from '../../../../../base/browser/dom.js';
-+import { addDisposableListener, createElement, getActiveElement, getWindow, getWindowId } from '../../../../../base/browser/dom.js';
+-import { addDisposableListener, getActiveElement, getShadowRoot, getWindow, getWindowId } from '../../../../../base/browser/dom.js';
++import { addDisposableListener, getActiveElement, getShadowRoot, getWindow, getWindowId, createElement } from '../../../../../base/browser/dom.js';
  import { FastDomNode } from '../../../../../base/browser/fastDomNode.js';
  import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
  import { KeyCode } from '../../../../../base/common/keyCodes.js';
@@ -1553,7 +1542,7 @@ index 9b79bfb6edd..03006b4aae5 100644
  
  		overflowGuardContainer.appendChild(this.textArea);
 diff --git a/src/vs/editor/browser/controller/mouseTarget.ts b/src/vs/editor/browser/controller/mouseTarget.ts
-index e640b0be97e..e2354bb56ea 100644
+index 801b4c5d777..254132b7b05 100644
 --- a/src/vs/editor/browser/controller/mouseTarget.ts
 +++ b/src/vs/editor/browser/controller/mouseTarget.ts
 @@ -23,6 +23,7 @@ import { InjectedText } from '../../common/modelLineProjectionData.js';
@@ -1564,7 +1553,7 @@ index e640b0be97e..e2354bb56ea 100644
  
  const enum HitTestResultType {
  	Unknown,
-@@ -1114,7 +1115,7 @@ export class MouseTargetFactory {
+@@ -1123,7 +1124,7 @@ export class MouseTargetFactory {
  }
  
  function shadowCaretRangeFromPoint(shadowRoot: ShadowRoot, x: number, y: number): Range {
@@ -1573,7 +1562,7 @@ index e640b0be97e..e2354bb56ea 100644
  
  	// Get the element under the point
  	// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
-@@ -1195,7 +1196,7 @@ class CharWidthReader {
+@@ -1204,7 +1205,7 @@ class CharWidthReader {
  
  	private constructor() {
  		this._cache = {};
@@ -1640,7 +1629,7 @@ index e13fd98d07a..8377c210601 100644
  			getDomNode: () => domNode,
  			getPosition: () => {
 diff --git a/src/vs/editor/browser/view.ts b/src/vs/editor/browser/view.ts
-index 881e78b57eb..d7cb11e7bfc 100644
+index b20a252809e..24fa7b1fa82 100644
 --- a/src/vs/editor/browser/view.ts
 +++ b/src/vs/editor/browser/view.ts
 @@ -157,7 +157,7 @@ export class View extends ViewEventHandler {
@@ -1826,10 +1815,10 @@ index 2edbe484f70..927685fc6b5 100644
  
  		this._domNode.appendChild(this._glyphMarginBackgroundDomNode);
 diff --git a/src/vs/editor/browser/viewParts/minimap/minimap.ts b/src/vs/editor/browser/viewParts/minimap/minimap.ts
-index ad53e1e16c1..344d46bd406 100644
+index 2e5b3d54786..364325e309e 100644
 --- a/src/vs/editor/browser/viewParts/minimap/minimap.ts
 +++ b/src/vs/editor/browser/viewParts/minimap/minimap.ts
-@@ -1189,36 +1189,36 @@ class InnerMinimap extends Disposable {
+@@ -1316,36 +1316,36 @@ class InnerMinimap extends Disposable {
  		this._buffers = null;
  		this._selectionColor = this._theme.getColor(minimapSelection);
  
@@ -1872,7 +1861,7 @@ index ad53e1e16c1..344d46bd406 100644
  		this._sliderHorizontal.setPosition('absolute');
  		this._sliderHorizontal.setClassName('minimap-slider-horizontal');
  		this._slider.appendChild(this._sliderHorizontal);
-@@ -1320,7 +1320,7 @@ class InnerMinimap extends Disposable {
+@@ -1448,7 +1448,7 @@ class InnerMinimap extends Disposable {
  	}
  
  	private _startSliderDragging(e: PointerEvent, initialPosY: number, initialSliderState: MinimapLayout): void {
@@ -1921,7 +1910,7 @@ index 4e919762ce4..4f9d9ff861b 100644
  		this.overflowingOverlayWidgetsDomNode.setClassName('overflowingOverlayWidgets');
  	}
 diff --git a/src/vs/editor/browser/viewParts/overviewRuler/decorationsOverviewRuler.ts b/src/vs/editor/browser/viewParts/overviewRuler/decorationsOverviewRuler.ts
-index c494f6e2dfb..e2282cab812 100644
+index f23b7a070ea..41dd4c89096 100644
 --- a/src/vs/editor/browser/viewParts/overviewRuler/decorationsOverviewRuler.ts
 +++ b/src/vs/editor/browser/viewParts/overviewRuler/decorationsOverviewRuler.ts
 @@ -18,6 +18,7 @@ import * as viewEvents from '../../../common/viewEvents.js';
@@ -2435,7 +2424,7 @@ index 87f28e535b0..3b44a89d27a 100644
  							const gutterItemObs = observableValue('item', gutterItem);
  							const itemView = this.itemProvider.createView(
 diff --git a/src/vs/editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.ts b/src/vs/editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.ts
-index 67511016a3a..7427df9cf72 100644
+index a4bfa4d49ec..508fd701e3b 100644
 --- a/src/vs/editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.ts
 +++ b/src/vs/editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.ts
 @@ -3,7 +3,7 @@
@@ -2454,7 +2443,7 @@ index 67511016a3a..7427df9cf72 100644
 -		const root = document.createElement('span');
 +		const root = createElement('span');
  		root.innerHTML = content as string;
- 		// eslint-disable-next-line no-restricted-syntax
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		const codeElement = root.querySelector('.monaco-tokenized-source');
  		if (!isHTMLElement(codeElement)) {
 -			return document.createElement('span');
@@ -2529,7 +2518,7 @@ index 83c7ec84f1b..f301a36cf31 100644
  		this._button.textContent = 'Insert';
  		this._register(dom.addDisposableListener(this._button, dom.EventType.CLICK, () => {
 diff --git a/src/vs/editor/contrib/colorPicker/browser/colorPickerParts/colorPickerSaturationBox.ts b/src/vs/editor/contrib/colorPicker/browser/colorPickerParts/colorPickerSaturationBox.ts
-index 9f58f0531d5..42d5b5ffc00 100644
+index a2cc6c7719f..1ee7b4a066e 100644
 --- a/src/vs/editor/contrib/colorPicker/browser/colorPickerParts/colorPickerSaturationBox.ts
 +++ b/src/vs/editor/contrib/colorPicker/browser/colorPickerParts/colorPickerSaturationBox.ts
 @@ -34,7 +34,7 @@ export class SaturationBox extends Disposable {
@@ -2541,7 +2530,7 @@ index 9f58f0531d5..42d5b5ffc00 100644
  		this._canvas.className = 'saturation-box';
  		dom.append(this._domNode, this._canvas);
  
-@@ -54,7 +54,7 @@ export class SaturationBox extends Disposable {
+@@ -53,7 +53,7 @@ export class SaturationBox extends Disposable {
  	}
  
  	private onPointerDown(e: PointerEvent): void {
@@ -2549,12 +2538,12 @@ index 9f58f0531d5..42d5b5ffc00 100644
 +		if (!e.target || !dom.isElement(e.target)) {
  			return;
  		}
- 		this.monitor = this._register(new GlobalPointerMoveMonitor());
+ 		const origin = dom.getDomNodePagePosition(this._domNode);
 diff --git a/src/vs/editor/contrib/colorPicker/browser/colorPickerParts/colorPickerStrip.ts b/src/vs/editor/contrib/colorPicker/browser/colorPickerParts/colorPickerStrip.ts
-index 19bb2acc203..6e372e0e3d7 100644
+index 27526b3be25..08afaffb3bc 100644
 --- a/src/vs/editor/contrib/colorPicker/browser/colorPickerParts/colorPickerStrip.ts
 +++ b/src/vs/editor/contrib/colorPicker/browser/colorPickerParts/colorPickerStrip.ts
-@@ -56,7 +56,7 @@ export abstract class Strip extends Disposable {
+@@ -57,7 +57,7 @@ export abstract class Strip extends Disposable {
  	}
  
  	private onPointerDown(e: PointerEvent): void {
@@ -2562,7 +2551,7 @@ index 19bb2acc203..6e372e0e3d7 100644
 +		if (!e.target || !dom.isElement(e.target)) {
  			return;
  		}
- 		const monitor = this._register(new GlobalPointerMoveMonitor());
+ 		const origin = dom.getDomNodePagePosition(this.domNode);
 diff --git a/src/vs/editor/contrib/colorPicker/browser/standaloneColorPicker/standaloneColorPickerWidget.ts b/src/vs/editor/contrib/colorPicker/browser/standaloneColorPicker/standaloneColorPickerWidget.ts
 index 6d2104a88df..f39a978c7ee 100644
 --- a/src/vs/editor/contrib/colorPicker/browser/standaloneColorPicker/standaloneColorPickerWidget.ts
@@ -2599,7 +2588,7 @@ index dab491acd42..553087d6bd6 100644
  		this._domNode.style.display = 'none';
  		this._domNode.style.top = '10px';
 diff --git a/src/vs/editor/contrib/find/browser/findWidget.ts b/src/vs/editor/contrib/find/browser/findWidget.ts
-index 03e1e16511b..10c6ac96beb 100644
+index 674625c2515..5db8ac07dd8 100644
 --- a/src/vs/editor/contrib/find/browser/findWidget.ts
 +++ b/src/vs/editor/contrib/find/browser/findWidget.ts
 @@ -98,7 +98,7 @@ export class FindWidgetViewZone implements IViewZone {
@@ -2778,7 +2767,7 @@ index c6cda849675..2f6e4f1051b 100644
  		this.file = this._register(new IconLabel(parent, { supportHighlights: true }));
  
 diff --git a/src/vs/editor/contrib/hover/browser/contentHoverRendered.ts b/src/vs/editor/contrib/hover/browser/contentHoverRendered.ts
-index 85f4edb6ad3..4a6bfc74527 100644
+index 84757d0800c..5dc80e0f873 100644
 --- a/src/vs/editor/contrib/hover/browser/contentHoverRendered.ts
 +++ b/src/vs/editor/contrib/hover/browser/contentHoverRendered.ts
 @@ -245,7 +245,7 @@ class RenderedContentHoverParts extends Disposable {
@@ -2791,10 +2780,10 @@ index 85f4edb6ad3..4a6bfc74527 100644
  		this._register(this._registerListenersOnRenderedParts());
  		this._register(this._createEditorDecorations(editor, hoverParts));
 diff --git a/src/vs/editor/contrib/hover/browser/glyphHoverWidget.ts b/src/vs/editor/contrib/hover/browser/glyphHoverWidget.ts
-index 1c741fc3b8b..0126576a44d 100644
+index 5972883b42d..5da59ecd394 100644
 --- a/src/vs/editor/contrib/hover/browser/glyphHoverWidget.ts
 +++ b/src/vs/editor/contrib/hover/browser/glyphHoverWidget.ts
-@@ -142,7 +142,7 @@ export class GlyphHoverWidget extends Disposable implements IOverlayWidget, IHov
+@@ -143,7 +143,7 @@ export class GlyphHoverWidget extends Disposable implements IOverlayWidget, IHov
  	private _renderMessages(lineNumber: number, laneOrLine: LaneOrLineNumber, messages: IHoverMessage[]): void {
  		this._renderDisposeables.clear();
  
@@ -2839,7 +2828,7 @@ index 6cdac5cc69f..086227dd57e 100644
  
  					if (this._isClickable) {
 diff --git a/src/vs/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/debugVisualization.ts b/src/vs/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/debugVisualization.ts
-index c12d5b3a82f..7936b110f19 100644
+index 8b564125129..88dc72346f6 100644
 --- a/src/vs/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/debugVisualization.ts
 +++ b/src/vs/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/debugVisualization.ts
 @@ -4,6 +4,7 @@
@@ -2986,10 +2975,10 @@ index e81fff3c096..6f0c47d3425 100644
  								keybindingLabel.set(altAction.keybinding);
  
 diff --git a/src/vs/editor/contrib/message/browser/messageController.ts b/src/vs/editor/contrib/message/browser/messageController.ts
-index b806c051bd1..4d9569ee3ec 100644
+index c697583dc42..46529704874 100644
 --- a/src/vs/editor/contrib/message/browser/messageController.ts
 +++ b/src/vs/editor/contrib/message/browser/messageController.ts
-@@ -168,15 +168,15 @@ class MessageWidget implements IContentWidget {
+@@ -170,15 +170,15 @@ class MessageWidget implements IContentWidget {
  		this._editor.revealLinesInCenterIfOutsideViewport(lineNumber, lineNumber, ScrollType.Smooth);
  		this._position = { lineNumber, column };
  
@@ -3008,7 +2997,7 @@ index b806c051bd1..4d9569ee3ec 100644
  		if (typeof text === 'string') {
  			message.classList.add('message');
  			message.textContent = text;
-@@ -186,7 +186,7 @@ class MessageWidget implements IContentWidget {
+@@ -188,7 +188,7 @@ class MessageWidget implements IContentWidget {
  		}
  		this._domNode.appendChild(message);
  
@@ -3018,10 +3007,10 @@ index b806c051bd1..4d9569ee3ec 100644
  		this._domNode.appendChild(anchorBottom);
  
 diff --git a/src/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.ts b/src/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.ts
-index 15af4b01e4d..a6b3eefda52 100644
+index 76e7752474f..b4d7b0ac4d5 100644
 --- a/src/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.ts
 +++ b/src/vs/editor/contrib/parameterHints/browser/parameterHintsWidget.ts
-@@ -297,14 +297,14 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
+@@ -299,14 +299,14 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
  	private renderParameters(parent: HTMLElement, signature: languages.SignatureInformation, activeParameterIndex: number): void {
  		const [start, end] = this.getParameterLabelOffsets(signature, activeParameterIndex);
  
@@ -3273,10 +3262,10 @@ index 7f94bbcfa27..d0b648d0b6d 100644
  		this.codeEditor.addOverlayWidget(this);
  	}
 diff --git a/src/vs/platform/actionWidget/browser/actionList.ts b/src/vs/platform/actionWidget/browser/actionList.ts
-index 5f62a4081c1..434dc6fe78c 100644
+index d77c58af260..d9f56cfb4eb 100644
 --- a/src/vs/platform/actionWidget/browser/actionList.ts
 +++ b/src/vs/platform/actionWidget/browser/actionList.ts
-@@ -290,7 +290,7 @@ class HeaderRenderer<T> implements IListRenderer<IActionListItem<T>, IHeaderTemp
+@@ -292,7 +292,7 @@ class HeaderRenderer<T> implements IListRenderer<IActionListItem<T>, IHeaderTemp
  	renderTemplate(container: HTMLElement): IHeaderTemplateData {
  		container.classList.add('group-header');
  
@@ -3285,7 +3274,7 @@ index 5f62a4081c1..434dc6fe78c 100644
  		container.append(text);
  
  		return { container, text };
-@@ -322,7 +322,7 @@ class SeparatorRenderer<T> implements IListRenderer<IActionListItem<T>, ISeparat
+@@ -324,7 +324,7 @@ class SeparatorRenderer<T> implements IListRenderer<IActionListItem<T>, ISeparat
  	renderTemplate(container: HTMLElement): ISeparatorTemplateData {
  		container.classList.add('separator');
  
@@ -3294,13 +3283,14 @@ index 5f62a4081c1..434dc6fe78c 100644
  		container.append(text);
  		const badges = dom.append(container, dom.$('span.action-item-additional-badges', { 'aria-hidden': 'true' }));
  		const detail = dom.append(container, dom.$('span.detail'));
-@@ -406,45 +406,45 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
+@@ -408,47 +408,47 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
  	renderTemplate(container: HTMLElement): IActionMenuTemplateData {
  		container.classList.add(this.templateId);
  
 -		const icon = document.createElement('div');
 +		const icon = dom.createElement('div');
  		icon.className = 'icon';
+ 		icon.ariaHidden = 'true';
  		container.append(icon);
  
  		const labelIcon = dom.append(container, dom.$('span.action-list-label-icon', { 'aria-hidden': 'true' }));
@@ -3342,6 +3332,7 @@ index 5f62a4081c1..434dc6fe78c 100644
 -		const submenuIndicator = document.createElement('div');
 +		const submenuIndicator = dom.createElement('div');
  		submenuIndicator.className = 'action-list-submenu-indicator';
+ 		submenuIndicator.ariaHidden = 'true';
  		container.append(submenuIndicator);
  
 -		const inlineToggleContainer = document.createElement('div');
@@ -3349,7 +3340,7 @@ index 5f62a4081c1..434dc6fe78c 100644
  		inlineToggleContainer.className = 'action-list-item-inline-toggle';
  		container.append(inlineToggleContainer);
  
-@@ -576,7 +576,7 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
+@@ -580,7 +580,7 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
  		dom.clearNode(data.inlineToggleContainer);
  		const toggleConfig = element.standaloneToggle ?? element.inlineToggle;
  		if (toggleConfig) {
@@ -3358,7 +3349,7 @@ index 5f62a4081c1..434dc6fe78c 100644
  			toggleLabel.className = 'action-list-item-inline-toggle-label';
  			toggleLabel.textContent = stripNewlines(toggleConfig.label);
  			if (toggleConfig.showInfoIcon) {
-@@ -1031,7 +1031,7 @@ export class ActionListWidget<T> extends Disposable {
+@@ -1038,7 +1038,7 @@ export class ActionListWidget<T> extends Disposable {
  		this._visibleMenuItems = items;
  		this._initialFocusItemId = this._options?.initialFocusItemId;
  		this._filterText = this._options?.showFilter ? this._options.initialFilterValue ?? '' : '';
@@ -3367,7 +3358,7 @@ index 5f62a4081c1..434dc6fe78c 100644
  		this.domNode.classList.add('actionList');
  		if (this._options?.inlineDescription) {
  			this.domNode.classList.add('inline-description');
-@@ -1046,7 +1046,7 @@ export class ActionListWidget<T> extends Disposable {
+@@ -1053,7 +1053,7 @@ export class ActionListWidget<T> extends Disposable {
  		this._actionLineHeight = 24;
  
  		// Create submenu container appended to domNode
@@ -3376,7 +3367,7 @@ index 5f62a4081c1..434dc6fe78c 100644
  		this._submenuContainer.className = 'action-list-submenu-panel action-widget';
  		this._submenuContainer.style.display = 'none';
  		if (this._options?.persistentHover) {
-@@ -1309,12 +1309,12 @@ export class ActionListWidget<T> extends Disposable {
+@@ -1319,12 +1319,12 @@ export class ActionListWidget<T> extends Disposable {
  
  		// Create filter input and/or secondary heading
  		if (this._options?.showFilter || this._options?.secondaryHeading) {
@@ -3391,16 +3382,16 @@ index 5f62a4081c1..434dc6fe78c 100644
  				this._filterInput.type = 'text';
  				this._filterInput.className = 'action-list-filter-input';
  				this._filterInput.placeholder = this._options?.filterPlaceholder ?? localize('actionList.filter.placeholder', "Search...");
-@@ -1422,7 +1422,7 @@ export class ActionListWidget<T> extends Disposable {
- 
+@@ -1432,7 +1432,7 @@ export class ActionListWidget<T> extends Disposable {
  		// Create footer text
+ 		const describedBy: string[] = [];
  		if (this._options?.footerText) {
 -			this._footerContainer = document.createElement('div');
 +			this._footerContainer = dom.createElement('div');
  			this._footerContainer.className = 'action-list-footer';
- 			this._footerContainer.textContent = this._options.footerText;
  			this._footerContainer.id = `action-list-footer-${generateUuid()}`;
-@@ -1464,7 +1464,7 @@ export class ActionListWidget<T> extends Disposable {
+ 			describedBy.push(this._footerContainer.id);
+@@ -1441,7 +1441,7 @@ export class ActionListWidget<T> extends Disposable {
  
  		// Create header banner
  		if (this._options?.headerText) {
@@ -3462,7 +3453,7 @@ index f9178a08941..84e514c9a35 100644
  		this.instantiateAppend(instantiationService, div, store, ...params);
  		return div;
 diff --git a/src/vs/platform/imageResize/browser/imageResizeService.ts b/src/vs/platform/imageResize/browser/imageResizeService.ts
-index 444e5517020..ec7f7f15989 100644
+index 3f198c2199c..916bc920b5d 100644
 --- a/src/vs/platform/imageResize/browser/imageResizeService.ts
 +++ b/src/vs/platform/imageResize/browser/imageResizeService.ts
 @@ -3,6 +3,7 @@
@@ -3504,7 +3495,7 @@ index 1217633b485..030307e508f 100644
  		}
  
 diff --git a/src/vs/sessions/browser/parts/mobile/contributions/mobileChangesView.ts b/src/vs/sessions/browser/parts/mobile/contributions/mobileChangesView.ts
-index 3d6bf3ccf8f..4063995de11 100644
+index c5f9d6047d4..98a5a5bb740 100644
 --- a/src/vs/sessions/browser/parts/mobile/contributions/mobileChangesView.ts
 +++ b/src/vs/sessions/browser/parts/mobile/contributions/mobileChangesView.ts
 @@ -216,7 +216,7 @@ export class MobileChangesView extends Disposable {
@@ -3517,10 +3508,10 @@ index 3d6bf3ccf8f..4063995de11 100644
  
  		// Build the sibling list once so each row passes the same
 diff --git a/src/vs/sessions/browser/parts/mobile/contributions/mobileDiffView.ts b/src/vs/sessions/browser/parts/mobile/contributions/mobileDiffView.ts
-index d47658c7c90..9279ace3a41 100644
+index 50e9f3713c3..dc2521a6ea9 100644
 --- a/src/vs/sessions/browser/parts/mobile/contributions/mobileDiffView.ts
 +++ b/src/vs/sessions/browser/parts/mobile/contributions/mobileDiffView.ts
-@@ -304,7 +304,7 @@ export class MobileDiffView extends Disposable {
+@@ -305,7 +305,7 @@ export class MobileDiffView extends Disposable {
  				DOM.append(this.subtitleEl, $('span.mobile-changes-row-added')).textContent = `+${diff.added}`;
  			}
  			if (diff.added && diff.removed) {
@@ -3529,7 +3520,7 @@ index d47658c7c90..9279ace3a41 100644
  			}
  			if (diff.removed) {
  				DOM.append(this.subtitleEl, $('span.mobile-changes-row-removed')).textContent = `-${diff.removed}`;
-@@ -404,7 +404,7 @@ export class MobileDiffView extends Disposable {
+@@ -419,7 +419,7 @@ export class MobileDiffView extends Disposable {
  		// kept so both paths share the same container node.
  		const colorMap = TokenizationRegistry.getColorMap();
  		if (colorMap && hasRealTokens) {
@@ -3561,7 +3552,7 @@ index 4810077c0ab..9c0d335734f 100644
  		const insertedElements = Array.from(template.content.children) as HTMLElement[];
  		for (const element of insertedElements) {
 diff --git a/src/vs/sessions/browser/parts/mobile/mobileTitlebarPart.ts b/src/vs/sessions/browser/parts/mobile/mobileTitlebarPart.ts
-index 296955e3a62..373b2455998 100644
+index 85de8c6b929..d259884cedb 100644
 --- a/src/vs/sessions/browser/parts/mobile/mobileTitlebarPart.ts
 +++ b/src/vs/sessions/browser/parts/mobile/mobileTitlebarPart.ts
 @@ -5,7 +5,7 @@
@@ -3573,60 +3564,38 @@ index 296955e3a62..373b2455998 100644
  import { Emitter, Event } from '../../../../base/common/event.js';
  import { ThemeIcon } from '../../../../base/common/themables.js';
  import { Codicon } from '../../../../base/common/codicons.js';
-@@ -120,7 +120,7 @@ export class MobileTitlebarPart extends Disposable {
- 	) {
+@@ -124,7 +124,7 @@ export class MobileTitlebarPart extends Disposable {
  		super();
+ 		this.mainWindowHost = getMainWindowHost(sessionHostService);
  
 -		this.element = document.createElement('div');
 +		this.element = createElement('div');
  		this.element.className = 'mobile-top-bar';
  
  		// Register DOM removal before appending so that any exception
-diff --git a/src/vs/sessions/browser/parts/sessionHeaderBar.ts b/src/vs/sessions/browser/parts/sessionHeaderBar.ts
-index 47413e42dcc..42431f9dcc7 100644
---- a/src/vs/sessions/browser/parts/sessionHeaderBar.ts
-+++ b/src/vs/sessions/browser/parts/sessionHeaderBar.ts
-@@ -7,7 +7,7 @@ import './media/chatCompositeBar.css';
- import { IAction } from '../../../base/common/actions.js';
- import { Emitter, Event } from '../../../base/common/event.js';
- import { Disposable, DisposableStore, MutableDisposable } from '../../../base/common/lifecycle.js';
--import { $, addDisposableGenericMouseDownListener, addDisposableListener, addStandardDisposableListener, DisposableResizeObserver, EventHelper, EventType, getWindow, isMouseEvent } from '../../../base/browser/dom.js';
-+import { $, addDisposableGenericMouseDownListener, addDisposableListener, addStandardDisposableListener, createElement, DisposableResizeObserver, EventHelper, EventType, getWindow, isMouseEvent } from '../../../base/browser/dom.js';
- import { IconLabel } from '../../../base/browser/ui/iconLabel/iconLabel.js';
- import { isEqual } from '../../../base/common/resources.js';
- import { StandardMouseEvent } from '../../../base/browser/mouseEvent.js';
-@@ -458,7 +458,7 @@ export class SessionHeaderBar extends Disposable {
- 		// the user neither sees a blank field nor accidentally commits the fallback.
- 		const fallbackTitle = this._getUntitledTitle();
- 
--		const input = document.createElement('input');
-+		const input = createElement('input');
- 		input.type = 'text';
- 		input.className = 'chat-composite-bar-session-title-input';
- 		input.value = initialTitle;
 diff --git a/src/vs/sessions/browser/workbench.ts b/src/vs/sessions/browser/workbench.ts
-index b085376754e..3ed98eb3d2c 100644
+index 53ae59ab7af..63c7422bccb 100644
 --- a/src/vs/sessions/browser/workbench.ts
 +++ b/src/vs/sessions/browser/workbench.ts
 @@ -9,7 +9,7 @@ import './media/workbench.css';
  import './media/phoneLayout.css';
- import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../base/common/lifecycle.js';
+ import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
  import { Emitter, Event, setGlobalLeakWarningThreshold } from '../../base/common/event.js';
--import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, getActiveDocument, getActiveElement, getClientArea, getWindow, getWindowId, getWindows, IDimension, isAncestorUsingFlowTo, isHTMLElement, size, Dimension, runWhenWindowIdle, getFullscreenElement } from '../../base/browser/dom.js';
-+import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, getActiveDocument, getActiveElement, getClientArea, getWindow, getWindowId, getWindows, IDimension, isAncestorUsingFlowTo, isHTMLElement, size, Dimension, runWhenWindowIdle, createElement, getFullscreenElement } from '../../base/browser/dom.js';
+-import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, getActiveDocument, getActiveElement, getClientArea, getWindow, getWindowId, getWindows, IDimension, isAncestorUsingFlowTo, isHTMLElement, size, Dimension, runWhenWindowIdle, scheduleAtNextAnimationFrame, getFullscreenElement } from '../../base/browser/dom.js';
++import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, getActiveDocument, getActiveElement, getClientArea, getWindow, getWindowId, getWindows, IDimension, isAncestorUsingFlowTo, isHTMLElement, size, Dimension, runWhenWindowIdle, scheduleAtNextAnimationFrame, getFullscreenElement, createElement } from '../../base/browser/dom.js';
  import { DeferredPromise, RunOnceScheduler } from '../../base/common/async.js';
  import { isFullscreen, onDidChangeFullscreen, isChrome, isFirefox, isSafari } from '../../base/browser/browser.js';
  import { mark } from '../../base/common/performance.js';
-@@ -347,7 +347,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -384,7 +384,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  
  	//#region Properties
  
 -	readonly mainContainer = document.createElement('div');
 +	readonly mainContainer = createElement('div');
+ 	private panelSpacing = AGENTS_FLOATING_PANEL_GAP;
  
  	get activeContainer(): HTMLElement {
- 		return this.getContainerFromDocument(getActiveDocument());
-@@ -1098,7 +1098,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -1180,7 +1180,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  	}
  
  	private createPartContainer(id: string, role: string, classes: string[]): HTMLElement {
@@ -3635,7 +3604,7 @@ index b085376754e..3ed98eb3d2c 100644
  		part.classList.add('part', ...classes);
  		part.id = id;
  		part.setAttribute('role', role);
-@@ -1106,7 +1106,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -1188,7 +1188,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  	}
  
  	private createEditorPart(): void {
@@ -3644,37 +3613,37 @@ index b085376754e..3ed98eb3d2c 100644
  		editorPartContainer.classList.add('part', 'editor');
  		editorPartContainer.id = Parts.EDITOR_PART;
  		editorPartContainer.setAttribute('role', 'main');
-@@ -1122,7 +1122,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -1204,7 +1204,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  	}
  
  	private createSessionsPart(): void {
 -		const sessionsPartContainer = document.createElement('div');
 +		const sessionsPartContainer = createElement('div');
- 		sessionsPartContainer.classList.add('part', 'sessionspart', 'basepanel', 'right', AGENTS_PART_CARD_CLASS);
+ 		sessionsPartContainer.classList.add('part', 'sessionspart', 'basepanel', 'right', AGENTS_PART_CARD_CLASS, AGENTS_CARD_SURFACE_CLASS);
  		sessionsPartContainer.id = Parts.SESSIONS_PART;
  		sessionsPartContainer.setAttribute('role', 'main');
-@@ -1170,7 +1170,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -1252,7 +1252,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  	}
  
  	private createCustomViewGridPart(): void {
 -		const customViewGridPartContainer = document.createElement('div');
 +		const customViewGridPartContainer = createElement('div');
- 		customViewGridPartContainer.classList.add('part', 'customviewgridpart', 'basepanel', 'right', AGENTS_PART_CARD_CLASS);
+ 		customViewGridPartContainer.classList.add('part', 'customviewgridpart', 'basepanel', 'right', AGENTS_PART_CARD_CLASS, AGENTS_CARD_SURFACE_CLASS);
  		customViewGridPartContainer.id = Parts.CUSTOM_VIEW_GRID_PART;
  		customViewGridPartContainer.setAttribute('role', 'main');
 diff --git a/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorOverlay.ts b/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorOverlay.ts
-index 9fb8900f85d..557ddf504f7 100644
+index adcfe667cbe..08246bc469b 100644
 --- a/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorOverlay.ts
 +++ b/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorOverlay.ts
-@@ -20,6 +20,7 @@ import { Menus } from '../../../browser/menus.js';
- import { ICodeReviewService } from '../../codeReview/browser/codeReviewService.js';
- import { EmptyFileEditorInput } from '../../editor/browser/emptyFileEditorInput.js';
- import { getAcceptedAgentFeedbackCommentCount, getSessionEditorComments } from './sessionEditorComments.js';
-+import { createElement } from '../../../../base/browser/dom.js';
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
  
- export interface IAgentFeedbackOverlayEditorGroup extends IEditorGroup {
- 	readonly editorPaneContainer: HTMLElement;
-@@ -32,7 +33,7 @@ export function getAgentFeedbackOverlayResourceCandidates(input: Parameters<type
++import { createElement } from '../../../../base/browser/dom.js';
+ import { DisposableMap, DisposableStore, MutableDisposable, combinedDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+ import { autorun, derived, IObservable, observableFromEvent, observableSignalFromEvent } from '../../../../base/common/observable.js';
+ import { Event } from '../../../../base/common/event.js';
+@@ -65,7 +66,7 @@ export function getDiffEditorResource(model: { readonly original: { readonly uri
  export class AgentFeedbackOverlayController {
  
  	private readonly _store = new DisposableStore();
@@ -3684,10 +3653,10 @@ index 9fb8900f85d..557ddf504f7 100644
  	constructor(
  		group: IAgentFeedbackOverlayEditorGroup,
 diff --git a/src/vs/sessions/contrib/changes/test/browser/agentsDiffEditor.fixture.ts b/src/vs/sessions/contrib/changes/test/browser/agentsDiffEditor.fixture.ts
-index 202133eab65..375efc950a7 100644
+index 621fbefe494..f1698e773ee 100644
 --- a/src/vs/sessions/contrib/changes/test/browser/agentsDiffEditor.fixture.ts
 +++ b/src/vs/sessions/contrib/changes/test/browser/agentsDiffEditor.fixture.ts
-@@ -7,7 +7,7 @@ import '../../browser/media/sessionChangesEditor.css';
+@@ -7,7 +7,7 @@ import '../../../../../workbench/contrib/sessionChanges/browser/media/sessionCha
  import '../../../agentFeedback/browser/media/agentFeedbackEditorInput.css';
  import '../../../../../workbench/browser/media/feedbackInputWidget.css';
  import '../../../../../base/browser/ui/codicons/codiconStyles.js';
@@ -3696,7 +3665,7 @@ index 202133eab65..375efc950a7 100644
  import { Codicon } from '../../../../../base/common/codicons.js';
  import { Event, ValueWithChangeEvent } from '../../../../../base/common/event.js';
  import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-@@ -345,7 +345,7 @@ function renderDockedDetailPanel(editorPart: HTMLElement): void {
+@@ -349,7 +349,7 @@ function renderDockedDetailPanel(editorPart: HTMLElement): void {
  		row.style.display = 'flex';
  		row.style.justifyContent = 'space-between';
  		row.style.padding = '6px 0';
@@ -3705,21 +3674,8 @@ index 202133eab65..375efc950a7 100644
  		const count = row.appendChild($('span'));
  		count.textContent = stats;
  		count.style.color = 'var(--vscode-descriptionForeground)';
-diff --git a/src/vs/sessions/contrib/chat/browser/noAgentHostEmptyState.ts b/src/vs/sessions/contrib/chat/browser/noAgentHostEmptyState.ts
-index 74efba6ce27..619fa75d80d 100644
---- a/src/vs/sessions/contrib/chat/browser/noAgentHostEmptyState.ts
-+++ b/src/vs/sessions/contrib/chat/browser/noAgentHostEmptyState.ts
-@@ -75,7 +75,7 @@ export class NoAgentHostEmptyState extends Disposable {
- 			{ renderCodeSegments: true },
- 			description
- 		);
--		description.appendChild(document.createTextNode(' '));
-+		description.appendChild(dom.createTextNode(' '));
- 		const learnMore = dom.append(description, $('a.no-agent-host-link')) as HTMLAnchorElement;
- 		learnMore.textContent = localize('noAgentHost.learnMore', "Learn more");
- 		learnMore.href = LEARN_MORE_URL;
 diff --git a/src/vs/sessions/contrib/policyBlocked/browser/sessionsPolicyBlocked.ts b/src/vs/sessions/contrib/policyBlocked/browser/sessionsPolicyBlocked.ts
-index e41633c585c..cce0f5d053e 100644
+index 80edac2e9bd..3f3d4c771ca 100644
 --- a/src/vs/sessions/contrib/policyBlocked/browser/sessionsPolicyBlocked.ts
 +++ b/src/vs/sessions/contrib/policyBlocked/browser/sessionsPolicyBlocked.ts
 @@ -5,7 +5,7 @@
@@ -3731,7 +3687,7 @@ index e41633c585c..cce0f5d053e 100644
  import { localize } from '../../../../nls.js';
  import { Button } from '../../../../base/browser/ui/button/button.js';
  import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
-@@ -220,8 +220,8 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
+@@ -276,8 +276,8 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
  		append(card, $('h2', undefined, localize('policyBlocked.title', "Agents Disabled")));
  
  		const description = append(card, $('p'));
@@ -3742,7 +3698,7 @@ index e41633c585c..cce0f5d053e 100644
  		const learnMore = append(description, $('a.sessions-policy-blocked-link')) as HTMLAnchorElement;
  		learnMore.textContent = localize('policyBlocked.learnMore', "Learn more");
  		learnMore.href = 'https://aka.ms/VSCode/Agents/docs';
-@@ -249,11 +249,11 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
+@@ -318,11 +318,11 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
  
  		const description = append(card, $('p'));
  		if (options.accountName) {
@@ -3756,7 +3712,7 @@ index e41633c585c..cce0f5d053e 100644
  				localize('accountGate.descriptionNoAccount', "Your administrator restricts Agents to members of the organizations below.")
  			));
  		}
-@@ -272,8 +272,8 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
+@@ -341,8 +341,8 @@ export class SessionsPolicyBlockedOverlay extends Disposable {
  		}
  
  		const footer = append(card, $('p.sessions-policy-blocked-footer'));
@@ -3790,7 +3746,7 @@ index ee7e9d98df6..5e622722dc5 100644
  		this.afterLineNumber = line;
  		this.afterColumn = 1;
 diff --git a/src/vs/workbench/browser/actions/developerActions.ts b/src/vs/workbench/browser/actions/developerActions.ts
-index e9e3e345dad..037f427e246 100644
+index 9a4e540fc61..5924568fddb 100644
 --- a/src/vs/workbench/browser/actions/developerActions.ts
 +++ b/src/vs/workbench/browser/actions/developerActions.ts
 @@ -15,7 +15,7 @@ import { IDisposable, toDisposable, dispose, DisposableStore, setDisposableTrack
@@ -3860,19 +3816,19 @@ index b292074ecb2..3268b293d22 100644
  		this._busyIndicator.setAttribute('aria-hidden', 'true');
  		this._busyIndicator.style.display = 'none';
 diff --git a/src/vs/workbench/browser/layout.ts b/src/vs/workbench/browser/layout.ts
-index 99c2d537ec9..f4b184d7e18 100644
+index 2096f5466b6..e8075735a83 100644
 --- a/src/vs/workbench/browser/layout.ts
 +++ b/src/vs/workbench/browser/layout.ts
-@@ -4,7 +4,7 @@
-  *--------------------------------------------------------------------------------------------*/
- 
- import { isFullscreen, isWCOEnabled, onDidChangeFullscreen } from '../../base/browser/browser.js';
--import { addDisposableListener, computeScreenAwareSize, Dimension, EventType, getActiveDocument, getActiveElement, getActiveWindow, getClientArea, getFullscreenElement, getWindow, getWindowId, getWindows, IDimension, isActiveDocument, isAncestorUsingFlowTo, size } from '../../base/browser/dom.js';
-+import { addDisposableListener, computeScreenAwareSize, createElement, Dimension, EventType, getActiveDocument, getActiveElement, getActiveWindow, getClientArea, getFullscreenElement, getWindow, getWindowId, getWindows, IDimension, isActiveDocument, isAncestorUsingFlowTo, size } from '../../base/browser/dom.js';
+@@ -7,7 +7,7 @@ import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposa
+ import { Event, Emitter } from '../../base/common/event.js';
+ import { onUnexpectedError } from '../../base/common/errors.js';
+ import { alert } from '../../base/browser/ui/aria/aria.js';
+-import { EventType, addDisposableListener, getClientArea, size, IDimension, isAncestorUsingFlowTo, computeScreenAwareSize, getActiveDocument, getWindows, getActiveWindow, isActiveDocument, getWindow, getWindowId, getActiveElement, Dimension, isHTMLElement, getFullscreenElement } from '../../base/browser/dom.js';
++import { EventType, addDisposableListener, getClientArea, size, IDimension, isAncestorUsingFlowTo, computeScreenAwareSize, getActiveDocument, getWindows, getActiveWindow, isActiveDocument, getWindow, getWindowId, getActiveElement, Dimension, isHTMLElement, getFullscreenElement, createElement } from '../../base/browser/dom.js';
+ import { onDidChangeFullscreen, isFullscreen, isWCOEnabled } from '../../base/browser/browser.js';
  import { setContainerElement } from '../../base/browser/domStylesheets.js';
- import { Direction, ISerializableView, ISerializedGrid, ISerializedLeafNode, ISerializedNode, IViewSize, Orientation, SerializableGrid, Sizing } from '../../base/browser/ui/grid/grid.js';
  import { CodeWindow, mainWindow } from '../../base/browser/window.js';
-@@ -203,7 +203,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
+@@ -241,7 +241,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
  
  	//#region Properties
  
@@ -3882,19 +3838,19 @@ index 99c2d537ec9..f4b184d7e18 100644
  	get containers(): Iterable<HTMLElement> {
  		const containers: HTMLElement[] = [];
 diff --git a/src/vs/workbench/browser/parts/editor/breadcrumbsControl.ts b/src/vs/workbench/browser/parts/editor/breadcrumbsControl.ts
-index d27bcb0ac2b..dbecbdc74c4 100644
+index 34eee4fd139..edff7fc15ef 100644
 --- a/src/vs/workbench/browser/parts/editor/breadcrumbsControl.ts
 +++ b/src/vs/workbench/browser/parts/editor/breadcrumbsControl.ts
-@@ -310,7 +310,7 @@ export class BreadcrumbsControl {
+@@ -312,7 +312,7 @@ export class BreadcrumbsControl {
  		@IModelService private readonly _modelService: IModelService,
- 		@IBreadcrumbsService breadcrumbsService: IBreadcrumbsService
+ 		@IBreadcrumbsService private readonly _breadcrumbsService: IBreadcrumbsService
  	) {
 -		this.domNode = document.createElement('div');
 +		this.domNode = dom.createElement('div');
  		this.domNode.classList.add('breadcrumbs-control');
  		this.domNode.classList.toggle('with-editor-type', !!_options.showEditorTypePicker);
  		dom.append(container, this.domNode);
-@@ -586,13 +586,13 @@ export class BreadcrumbsControl {
+@@ -588,13 +588,13 @@ export class BreadcrumbsControl {
  			return { label: this._editorTypeLabel, hover: this._editorTypeHover };
  		}
  
@@ -3970,7 +3926,7 @@ index f9ed94757cb..76b01a6e4e6 100644
  				let title = node.title;
  
 diff --git a/src/vs/workbench/browser/parts/titlebar/commandCenterControl.ts b/src/vs/workbench/browser/parts/titlebar/commandCenterControl.ts
-index 8aacc2e70d0..45e43728a67 100644
+index d55c0a0cf3d..1baac24e0c3 100644
 --- a/src/vs/workbench/browser/parts/titlebar/commandCenterControl.ts
 +++ b/src/vs/workbench/browser/parts/titlebar/commandCenterControl.ts
 @@ -3,7 +3,7 @@
@@ -3982,7 +3938,7 @@ index 8aacc2e70d0..45e43728a67 100644
  import { BaseActionViewItem, IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
  import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
  import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
-@@ -35,7 +35,7 @@ export class CommandCenterControl {
+@@ -36,7 +36,7 @@ export class CommandCenterControl {
  	private readonly _onDidChangeVisibility = this._disposables.add(new Emitter<void>());
  	readonly onDidChangeVisibility: Event<void> = this._onDidChangeVisibility.event;
  
@@ -3991,7 +3947,7 @@ index 8aacc2e70d0..45e43728a67 100644
  
  	constructor(
  		windowTitle: WindowTitle,
-@@ -176,14 +176,14 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
+@@ -177,13 +177,13 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
  							const action = this.action;
  
  							// icon (search) - hidden in compact mode
@@ -4002,17 +3958,63 @@ index 8aacc2e70d0..45e43728a67 100644
  							searchIcon.classList.add('search-icon');
  
  							// label: just workspace name and optional decorations
- 							const label = this._getLabel();
 -							const labelElement = document.createElement('span');
 +							const labelElement = createElement('span');
  							labelElement.classList.add('search-label');
- 							labelElement.textContent = label;
+ 							this._renderLabel(labelElement);
  							if (isCompactMode) {
+diff --git a/src/vs/workbench/browser/parts/titlebar/commandCenterLabel.ts b/src/vs/workbench/browser/parts/titlebar/commandCenterLabel.ts
+index f225cf94995..96ba7613fed 100644
+--- a/src/vs/workbench/browser/parts/titlebar/commandCenterLabel.ts
++++ b/src/vs/workbench/browser/parts/titlebar/commandCenterLabel.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { createElement } from '../../../../base/browser/dom.js';
+ import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
+ import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
+ import { Codicon } from '../../../../base/common/codicons.js';
+@@ -38,29 +39,29 @@ export class CommandCenterLabel extends Disposable {
+ 		}
+ 
+ 		const description = location.description;
+-		const nameGroup = document.createElement('span');
++		const nameGroup = createElement('span');
+ 		nameGroup.classList.add('folder-location-name-group');
+ 		const icon = renderIcon(location.icon ?? Codicon.gitBranchCheckout);
+ 		icon.classList.add('folder-location-icon');
+ 		icon.ariaHidden = 'true';
+-		const name = document.createElement('span');
++		const name = createElement('span');
+ 		name.classList.add('folder-location-name');
+ 		name.textContent = text;
+ 		nameGroup.append(icon, name);
+ 		const children: HTMLElement[] = [nameGroup];
+ 
+ 		if (description) {
+-			const separator = document.createElement('span');
++			const separator = createElement('span');
+ 			separator.classList.add('folder-location-separator');
+ 			separator.ariaHidden = 'true';
+ 			separator.textContent = '·';
+-			const branchGroup = document.createElement('span');
++			const branchGroup = createElement('span');
+ 			branchGroup.classList.add('folder-location-branch-group');
+ 			this.hovers.value = this.hoverService.setupManagedHover(this.hoverDelegate, branchGroup, description);
+ 			const branchIcon = renderIcon(Codicon.gitBranchCompact);
+ 			branchIcon.classList.add('folder-location-branch-icon');
+ 			branchIcon.ariaHidden = 'true';
+-			const branch = document.createElement('span');
++			const branch = createElement('span');
+ 			branch.classList.add('folder-location-branch');
+ 			branch.textContent = description;
+ 			branchGroup.append(branchIcon, branch);
 diff --git a/src/vs/workbench/browser/parts/views/treeView.ts b/src/vs/workbench/browser/parts/views/treeView.ts
-index ffe46acce2e..da06b909358 100644
+index 647cfb246e4..3758c15d275 100644
 --- a/src/vs/workbench/browser/parts/views/treeView.ts
 +++ b/src/vs/workbench/browser/parts/views/treeView.ts
-@@ -907,7 +907,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
+@@ -910,7 +910,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
  
  			if (linkedText.nodes.length === 1 && typeof linkedText.nodes[0] !== 'string') {
  				const node = linkedText.nodes[0];
@@ -4021,7 +4023,7 @@ index ffe46acce2e..da06b909358 100644
  				buttonContainer.classList.add('button-container');
  				const button = new Button(buttonContainer, { title: node.title, secondary: hasFoundButton, supportIcons: true, ...defaultButtonStyles });
  				button.label = node.label;
-@@ -939,7 +939,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
+@@ -942,7 +942,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
  			}
  		}
  
@@ -4031,7 +4033,7 @@ index ffe46acce2e..da06b909358 100644
  		for (const child of result) {
  			if (DOM.isHTMLElement(child)) {
 diff --git a/src/vs/workbench/browser/workbench.ts b/src/vs/workbench/browser/workbench.ts
-index 97291659332..044fde0ae9e 100644
+index 09117a8a746..66ca7c15690 100644
 --- a/src/vs/workbench/browser/workbench.ts
 +++ b/src/vs/workbench/browser/workbench.ts
 @@ -4,7 +4,7 @@
@@ -4043,7 +4045,7 @@ index 97291659332..044fde0ae9e 100644
  import { Event, Emitter, setGlobalLeakWarningThreshold } from '../../base/common/event.js';
  import { RunOnceScheduler, timeout } from '../../base/common/async.js';
  import { isFirefox, isSafari, isChrome } from '../../base/browser/browser.js';
-@@ -349,7 +349,7 @@ export class Workbench extends Layout {
+@@ -351,7 +351,7 @@ export class Workbench extends Layout {
  	}
  
  	private createPart(id: string, role: string, classes: string[]): HTMLElement {
@@ -4173,7 +4175,7 @@ index 6a03c6b6703..ebc31cceec6 100644
  	button.addEventListener('mouseenter', () => { if (!button.disabled) { button.style.background = 'var(--vscode-button-hoverBackground)'; } });
  	button.addEventListener('mouseleave', () => { button.style.background = 'var(--vscode-button-background)'; });
 diff --git a/src/vs/workbench/contrib/browserView/electron-browser/features/browserEditorChatFeatures.ts b/src/vs/workbench/contrib/browserView/electron-browser/features/browserEditorChatFeatures.ts
-index 4ee68b7943c..b81ace4aa15 100644
+index 2f135320f21..b1243bfd022 100644
 --- a/src/vs/workbench/contrib/browserView/electron-browser/features/browserEditorChatFeatures.ts
 +++ b/src/vs/workbench/contrib/browserView/electron-browser/features/browserEditorChatFeatures.ts
 @@ -4,7 +4,7 @@
@@ -4185,7 +4187,7 @@ index 4ee68b7943c..b81ace4aa15 100644
  import { Event } from '../../../../../base/common/event.js';
  import { getErrorMessage } from '../../../../../base/common/errors.js';
  import { IContextKey, IContextKeyService, ContextKeyExpr, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
-@@ -450,7 +450,7 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
+@@ -454,7 +454,7 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
  		const bounds = elementData.bounds;
  		const toAttach: IChatRequestVariableEntry[] = [];
  
@@ -4418,10 +4420,10 @@ index 6f588651cfd..cdd610d640c 100644
  		const label = new IconLabel(container, { supportHighlights: true });
  		return new CallRenderingTemplate(icon, label);
 diff --git a/src/vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationListWidget.ts b/src/vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationListWidget.ts
-index 288515951ae..676961c2601 100644
+index 2b320d85230..817fefd2649 100644
 --- a/src/vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationListWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationListWidget.ts
-@@ -815,7 +815,7 @@ export class AICustomizationListWidget extends Disposable {
+@@ -969,7 +969,7 @@ export class AICustomizationListWidget extends Disposable {
  		this.sectionTitleDescriptionText = DOM.append(this.sectionTitleDescription, $('span.section-title-description-text'));
  		// Real whitespace text node between description and link so the gap collapses
  		// when the link wraps to a new line (a CSS margin-left would push it inward).
@@ -4431,10 +4433,10 @@ index 288515951ae..676961c2601 100644
  		this._register(DOM.addDisposableListener(this.sectionLink, 'click', (e) => {
  			e.preventDefault();
 diff --git a/src/vs/workbench/contrib/chat/browser/aiCustomization/copilotCustomizationsWidget.ts b/src/vs/workbench/contrib/chat/browser/aiCustomization/copilotCustomizationsWidget.ts
-index 978e161d816..bf7667e697c 100644
+index a44ebc25998..93ea686d54b 100644
 --- a/src/vs/workbench/contrib/chat/browser/aiCustomization/copilotCustomizationsWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/aiCustomization/copilotCustomizationsWidget.ts
-@@ -537,7 +537,7 @@ export class CopilotCanvasesWidget extends Disposable implements IAICustomizatio
+@@ -552,7 +552,7 @@ export class CopilotCanvasesWidget extends Disposable implements IAICustomizatio
  		this.updateHeaderActions();
  		const description = DOM.append(header, $('p.section-title-description'));
  		DOM.append(description, $('span.section-title-description-text')).textContent = localize('copilotCanvases.description', "Canvases are interactive visual surfaces shared by you and the agent.");
@@ -4443,11 +4445,28 @@ index 978e161d816..bf7667e697c 100644
  		const learnMore = DOM.append(description, $<HTMLAnchorElement>('a.section-title-link'));
  		learnMore.textContent = localize('copilotCanvases.learnMore', "Learn more about canvases");
  		learnMore.href = 'https://code.visualstudio.com/docs/agents/run/agent-harnesses#_use-canvases-with-the-copilot-harness';
+diff --git a/src/vs/workbench/contrib/chat/browser/aiCustomization/customizationOrganizationPolicy.ts b/src/vs/workbench/contrib/chat/browser/aiCustomization/customizationOrganizationPolicy.ts
+index 2cbfbe699da..463fc560e69 100644
+--- a/src/vs/workbench/contrib/chat/browser/aiCustomization/customizationOrganizationPolicy.ts
++++ b/src/vs/workbench/contrib/chat/browser/aiCustomization/customizationOrganizationPolicy.ts
+@@ -176,10 +176,10 @@ export class CustomizationOrganizationPolicyNotice extends Disposable {
+ 			return;
+ 		}
+ 		this.element.style.display = '';
+-		this.message.appendChild(document.createTextNode(text));
++		this.message.appendChild(DOM.createTextNode(text));
+ 		const supportUrl = getManagedSupportUrl(this.managedSettingsService);
+ 		if (supportUrl) {
+-			this.message.appendChild(document.createTextNode(' '));
++			this.message.appendChild(DOM.createTextNode(' '));
+ 			this.supportLink.value = appendContactAdministratorLink(this.message, 'section-title-link', supportUrl, this.openerService, this.hoverService);
+ 		}
+ 	}
 diff --git a/src/vs/workbench/contrib/chat/browser/aiCustomization/mcpListWidget.ts b/src/vs/workbench/contrib/chat/browser/aiCustomization/mcpListWidget.ts
-index 2cff858f01d..724d29d1398 100644
+index 6eb1faa45b8..e4bc1585a3e 100644
 --- a/src/vs/workbench/contrib/chat/browser/aiCustomization/mcpListWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/aiCustomization/mcpListWidget.ts
-@@ -2137,7 +2137,7 @@ export class McpListWidget extends Disposable {
+@@ -2357,7 +2357,7 @@ export class McpListWidget extends Disposable {
  		sectionTitleDescriptionText.textContent = localize('mcpServersDescription', "An open standard that lets AI use external tools and services. MCP servers provide tools for file operations, databases, APIs, and more.");
  		// Real whitespace text node between description and link so the gap collapses
  		// when the link wraps to a new line (a CSS margin-left would push it inward).
@@ -4456,20 +4475,28 @@ index 2cff858f01d..724d29d1398 100644
  		this.sectionLink = DOM.append(sectionTitleDescription, $('a.section-title-link')) as HTMLAnchorElement;
  		this.sectionLink.textContent = localize('learnMoreMcp', "Learn more about MCP servers");
  		this.sectionLink.href = 'https://code.visualstudio.com/docs/agent-customization/mcp-servers?referrer=in-product';
-@@ -2504,7 +2504,7 @@ export class McpListWidget extends Disposable {
- 			if (policyLocked) {
- 				this.disabledMessage.textContent = localize('mcpAccessDisabledByPolicy', "Access to MCP servers is disabled by your organization. Contact your administrator for more information.");
- 			} else {
--				this.disabledMessage.appendChild(document.createTextNode(localize('mcpAccessDisabledBySettingPrefix', "MCP servers are disabled in settings. ")));
-+				this.disabledMessage.appendChild(DOM.createTextNode(localize('mcpAccessDisabledBySettingPrefix', "MCP servers are disabled in settings. ")));
- 				const link = DOM.append(this.disabledMessage, $('a.mcp-disabled-settings-link')) as HTMLAnchorElement;
- 				link.textContent = localize('mcpAccessDisabledSettingLink', "Configure in settings.");
- 				link.href = '#';
+@@ -2750,14 +2750,14 @@ export class McpListWidget extends Disposable {
+ 				this.disabledLinkListener.clear();
+ 				let link: HTMLElement | undefined;
+ 				if (supportUrl) {
+-					this.disabledMessage.appendChild(document.createTextNode(localize('mcpAccessDisabledByPolicyPrefix', "Access to MCP servers is disabled by your organization. ")));
++					this.disabledMessage.appendChild(DOM.createTextNode(localize('mcpAccessDisabledByPolicyPrefix', "Access to MCP servers is disabled by your organization. ")));
+ 					const supportLink = appendContactAdministratorLink(this.disabledMessage, 'mcp-disabled-settings-link', supportUrl, this.openerService, this.hoverService);
+ 					this.disabledLinkListener.value = supportLink;
+ 					link = supportLink.element;
+ 				} else if (policyLocked) {
+ 					this.disabledMessage.textContent = localize('mcpAccessDisabledByPolicy', "Access to MCP servers is disabled by your organization. Contact your administrator for more information.");
+ 				} else {
+-					this.disabledMessage.appendChild(document.createTextNode(localize('mcpAccessDisabledBySettingPrefix', "MCP servers are disabled in settings. ")));
++					this.disabledMessage.appendChild(DOM.createTextNode(localize('mcpAccessDisabledBySettingPrefix', "MCP servers are disabled in settings. ")));
+ 					const settingsLink = DOM.append(this.disabledMessage, $('a.mcp-disabled-settings-link')) as HTMLAnchorElement;
+ 					settingsLink.textContent = localize('mcpAccessDisabledSettingLink', "Configure in settings.");
+ 					settingsLink.href = '#';
 diff --git a/src/vs/workbench/contrib/chat/browser/aiCustomization/pluginListWidget.ts b/src/vs/workbench/contrib/chat/browser/aiCustomization/pluginListWidget.ts
-index 583a35fa0d7..45b15315a7c 100644
+index ddabf8ec755..e889d85a0d4 100644
 --- a/src/vs/workbench/contrib/chat/browser/aiCustomization/pluginListWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/aiCustomization/pluginListWidget.ts
-@@ -929,7 +929,7 @@ export class PluginListWidget extends Disposable {
+@@ -987,7 +987,7 @@ export class PluginListWidget extends Disposable {
  		sectionTitleDescriptionText.textContent = localize('pluginsDescription', "Extend your AI agent with plugins that add commands, skills, agents, hooks, and MCP servers from reusable packages.");
  		// Real whitespace text node between description and link so the gap collapses
  		// when the link wraps to a new line (a CSS margin-left would push it inward).
@@ -4478,20 +4505,28 @@ index 583a35fa0d7..45b15315a7c 100644
  		this.sectionLink = DOM.append(sectionTitleDescription, $('a.section-title-link')) as HTMLAnchorElement;
  		this.sectionLink.textContent = localize('learnMorePlugins', "Learn more about agent plugins");
  		this.sectionLink.href = 'https://code.visualstudio.com/docs/agent-customization/agent-plugins?referrer=in-product';
-@@ -1197,7 +1197,7 @@ export class PluginListWidget extends Disposable {
- 			if (policyLocked) {
- 				this.disabledMessage.textContent = localize('pluginsDisabledByPolicy', "Plugin integration in chat is disabled by your organization. Contact your administrator for more information.");
- 			} else {
--				this.disabledMessage.appendChild(document.createTextNode(localize('pluginsDisabledBySettingPrefix', "Plugins are disabled in settings. ")));
-+				this.disabledMessage.appendChild(DOM.createTextNode(localize('pluginsDisabledBySettingPrefix', "Plugins are disabled in settings. ")));
- 				const link = DOM.append(this.disabledMessage, $('a.mcp-disabled-settings-link')) as HTMLAnchorElement;
- 				link.textContent = localize('pluginsDisabledSettingLink', "Configure in settings.");
- 				link.href = '#';
+@@ -1269,14 +1269,14 @@ export class PluginListWidget extends Disposable {
+ 				this.disabledLinkListener.clear();
+ 				let link: HTMLElement | undefined;
+ 				if (supportUrl) {
+-					this.disabledMessage.appendChild(document.createTextNode(localize('pluginsDisabledByPolicyPrefix', "Plugin integration in chat is disabled by your organization. ")));
++					this.disabledMessage.appendChild(DOM.createTextNode(localize('pluginsDisabledByPolicyPrefix', "Plugin integration in chat is disabled by your organization. ")));
+ 					const supportLink = appendContactAdministratorLink(this.disabledMessage, 'mcp-disabled-settings-link', supportUrl, this.openerService, this.hoverService);
+ 					this.disabledLinkListener.value = supportLink;
+ 					link = supportLink.element;
+ 				} else if (policyLocked) {
+ 					this.disabledMessage.textContent = localize('pluginsDisabledByPolicy', "Plugin integration in chat is disabled by your organization. Contact your administrator for more information.");
+ 				} else {
+-					this.disabledMessage.appendChild(document.createTextNode(localize('pluginsDisabledBySettingPrefix', "Plugins are disabled in settings. ")));
++					this.disabledMessage.appendChild(DOM.createTextNode(localize('pluginsDisabledBySettingPrefix', "Plugins are disabled in settings. ")));
+ 					const settingsLink = DOM.append(this.disabledMessage, $('a.mcp-disabled-settings-link')) as HTMLAnchorElement;
+ 					settingsLink.textContent = localize('pluginsDisabledSettingLink', "Configure in settings.");
+ 					settingsLink.href = '#';
 diff --git a/src/vs/workbench/contrib/chat/browser/aiCustomization/toolsListWidget.ts b/src/vs/workbench/contrib/chat/browser/aiCustomization/toolsListWidget.ts
-index 0db48f44386..de4da98e9ce 100644
+index 1b3aaeefe60..3c7ebfb9f14 100644
 --- a/src/vs/workbench/contrib/chat/browser/aiCustomization/toolsListWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/aiCustomization/toolsListWidget.ts
-@@ -684,7 +684,7 @@ export class ToolsListWidget extends Disposable {
+@@ -704,7 +704,7 @@ export class ToolsListWidget extends Disposable {
  		const description = DOM.append(this._header, $('p.section-title-description'));
  		DOM.append(description, $('span.section-title-description-text')).textContent = localize('toolsListSubtitle', "Enable or disable the tools available to chat. Disabled tools are not advertised to the agent. Tools other than Copilot's built-in tools run on the client and require it to be connected.");
  		// Whitespace node so the gap collapses when the link wraps.
@@ -4501,10 +4536,10 @@ index 0db48f44386..de4da98e9ce 100644
  		const learnMore = DOM.append(description, $('a.section-title-link')) as HTMLAnchorElement;
  		learnMore.textContent = localize('learnMoreTools', "Learn more about tools");
 diff --git a/src/vs/workbench/contrib/chat/browser/attachments/chatAttachmentWidgets.ts b/src/vs/workbench/contrib/chat/browser/attachments/chatAttachmentWidgets.ts
-index f5b7420f553..ee9eb566804 100644
+index c8e73673923..021a023f646 100644
 --- a/src/vs/workbench/contrib/chat/browser/attachments/chatAttachmentWidgets.ts
 +++ b/src/vs/workbench/contrib/chat/browser/attachments/chatAttachmentWidgets.ts
-@@ -1534,7 +1534,7 @@ export class ElementChatAttachmentWidget extends AbstractChatAttachmentWidget {
+@@ -1664,7 +1664,7 @@ export class ElementChatAttachmentWidget extends AbstractChatAttachmentWidget {
  					swatch.style.backgroundColor = value;
  					valueContainer.appendChild(swatch);
  				}
@@ -4601,7 +4636,7 @@ index bdb65f2068e..f9db0b1a6d1 100644
  	toggleGroup.setAttribute('data-merged-id', node.id);
  
 diff --git a/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingCodeEditorIntegration.ts b/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingCodeEditorIntegration.ts
-index d35f2a71cf3..00234373afb 100644
+index c9a61be5464..1b4852bf006 100644
 --- a/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingCodeEditorIntegration.ts
 +++ b/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingCodeEditorIntegration.ts
 @@ -5,7 +5,7 @@
@@ -4613,7 +4648,7 @@ index d35f2a71cf3..00234373afb 100644
  import { RunOnceScheduler } from '../../../../../base/common/async.js';
  import { Event } from '../../../../../base/common/event.js';
  import { DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-@@ -425,7 +425,7 @@ export class ChatEditingCodeEditorIntegration implements IModifiedFileEntryEdito
+@@ -422,7 +422,7 @@ export class ChatEditingCodeEditorIntegration implements IModifiedFileEntryEdito
  
  				let extraLines = 0;
  				if (reviewMode && !diffMode) {
@@ -4622,7 +4657,7 @@ index d35f2a71cf3..00234373afb 100644
  					domNode.className = 'chat-editing-original-zone view-lines line-delete monaco-mouse-cursor-text';
  					const result = renderLines(source, renderOptions, decorations, domNode);
  					extraLines = result.heightInLines;
-@@ -764,7 +764,7 @@ class DiffHunkWidget implements IOverlayWidget, IModifiedFileEntryChangeHunk {
+@@ -761,7 +761,7 @@ class DiffHunkWidget implements IOverlayWidget, IModifiedFileEntryChangeHunk {
  		private _lineDelta: number,
  		@IInstantiationService private readonly _instantiationService: IInstantiationService,
  	) {
@@ -4631,7 +4666,7 @@ index d35f2a71cf3..00234373afb 100644
  		this._domNode.className = 'chat-diff-change-content-widget';
  		this._editor.addOverlayWidget(this);
  	}
-@@ -928,7 +928,7 @@ class AccessibleDiffViewContainer implements IOverlayWidget {
+@@ -925,7 +925,7 @@ class AccessibleDiffViewContainer implements IOverlayWidget {
  	private readonly _domNode: HTMLElement;
  
  	constructor() {
@@ -4641,7 +4676,7 @@ index d35f2a71cf3..00234373afb 100644
  		this._domNode.style.width = '100%';
  		this._domNode.style.position = 'absolute';
 diff --git a/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorOverlay.ts b/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorOverlay.ts
-index 92d515561a7..adde181130c 100644
+index 101fbfc12bc..78b5caf4ef3 100644
 --- a/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorOverlay.ts
 +++ b/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingEditorOverlay.ts
 @@ -12,7 +12,7 @@ import { findChatEditingSessionEntry, IChatEditReviewSession, IChatEditingServic
@@ -4661,7 +4696,7 @@ index 92d515561a7..adde181130c 100644
 +		this._domNode = createElement('div');
  		this._domNode.classList.add('chat-editor-overlay-widget');
  
- 		this._isBusy = derived(r => {
+ 		this.isBusy = derived(r => {
 @@ -129,7 +129,7 @@ class ChatEditorOverlayWidget extends Disposable {
  		});
  
@@ -4690,7 +4725,7 @@ index 92d515561a7..adde181130c 100644
  	constructor(
  		container: HTMLElement,
 diff --git a/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingExplanationWidget.ts b/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingExplanationWidget.ts
-index 2edef286585..3772c9fe9d3 100644
+index 82ca84c9a6e..ecab637b5ca 100644
 --- a/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingExplanationWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingExplanationWidget.ts
 @@ -12,7 +12,7 @@ import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition } from '../../../..
@@ -4702,7 +4737,7 @@ index 2edef286585..3772c9fe9d3 100644
  import { ThemeIcon } from '../../../../../base/common/themables.js';
  import { URI } from '../../../../../base/common/uri.js';
  import { Range } from '../../../../../editor/common/core/range.js';
-@@ -329,7 +329,7 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
+@@ -327,7 +327,7 @@ export class ChatEditingExplanationWidget extends Disposable implements IOverlay
  				const loadingIcon = renderIcon(ThemeIcon.modify(Codicon.loading, 'spin'));
  				loadingIcon.classList.add('chat-explanation-loading');
  				text.appendChild(loadingIcon);
@@ -4742,7 +4777,7 @@ index a684d819a88..64824c23610 100644
  			toolbar.className = 'chat-diff-change-content-widget';
  			toolbar.classList.add('hover'); // Show by default
 diff --git a/src/vs/workbench/contrib/chat/browser/chatImageUtils.ts b/src/vs/workbench/contrib/chat/browser/chatImageUtils.ts
-index 49b61a235f7..ae697161139 100644
+index 3d35b056531..3f811c7e950 100644
 --- a/src/vs/workbench/contrib/chat/browser/chatImageUtils.ts
 +++ b/src/vs/workbench/contrib/chat/browser/chatImageUtils.ts
 @@ -4,6 +4,7 @@
@@ -4763,10 +4798,10 @@ index 49b61a235f7..ae697161139 100644
  			canvas.height = height;
  			const ctx = canvas.getContext('2d');
 diff --git a/src/vs/workbench/contrib/chat/browser/chatOutline.ts b/src/vs/workbench/contrib/chat/browser/chatOutline.ts
-index f7c59777339..b7cb6002c9a 100644
+index cc0328e95bc..9897ef23b83 100644
 --- a/src/vs/workbench/contrib/chat/browser/chatOutline.ts
 +++ b/src/vs/workbench/contrib/chat/browser/chatOutline.ts
-@@ -22,6 +22,7 @@ import { ChatTreeItem, IChatWidget } from './chat.js';
+@@ -23,6 +23,7 @@ import { ChatTreeItem, IChatWidget } from './chat.js';
  import { IChatRequestViewModel, isRequestVM } from '../common/model/chatViewModel.js';
  import { isChatFollowup } from '../common/chatService/chatService.js';
  import { getExplicitFileOrImageAttachmentSummary } from '../common/attachments/chatVariableEntries.js';
@@ -4774,14 +4809,14 @@ index f7c59777339..b7cb6002c9a 100644
  
  /**
   * Derives the display label for a chat request. Reads the prompt text the same
-@@ -95,7 +96,7 @@ class ChatOutlineRenderer implements ITreeRenderer<ChatOutlineEntry, FuzzyScore,
+@@ -96,7 +97,7 @@ class ChatOutlineRenderer implements ITreeRenderer<ChatOutlineEntry, FuzzyScore,
  
  	renderTemplate(container: HTMLElement): IChatOutlineTemplate {
  		container.classList.add('chat-outline-element');
 -		const iconClass = document.createElement('div');
 +		const iconClass = createElement('div');
  		container.append(iconClass);
- 		const iconLabel = new IconLabel(container, { supportHighlights: true });
+ 		const iconLabel = new IconLabel(container, { supportHighlights: true, hoverTargetOverride: container });
  		return { container, iconClass, iconLabel };
 diff --git a/src/vs/workbench/contrib/chat/browser/planReviewFeedback/planReviewFeedbackEditorOverlay.ts b/src/vs/workbench/contrib/chat/browser/planReviewFeedback/planReviewFeedbackEditorOverlay.ts
 index 74bdad364c5..eb1d72e9f72 100644
@@ -4858,10 +4893,10 @@ index 4a2eec85edb..15b2bc91c52 100644
  		button.type = 'button';
  		const hoverDisposable = this.hoverService.setupDelayedHover(button, () => ({
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatConfirmationWidget.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatConfirmationWidget.ts
-index 759f2fd2a86..fdb54885196 100644
+index dfe589bd2c9..a41323db07a 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatConfirmationWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatConfirmationWidget.ts
-@@ -105,7 +105,7 @@ export class ChatQueryTitlePart extends Disposable {
+@@ -107,7 +107,7 @@ export class ChatQueryTitlePart extends Disposable {
  		if (subtitle) {
  			const str = this.toMdString(subtitle);
  			const renderedTitle = this._register(_renderer.render(str, this.getRenderOptions()));
@@ -4871,10 +4906,10 @@ index 759f2fd2a86..fdb54885196 100644
  			element.append(wrapper);
  		}
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatMarkdownTableScrolling.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatMarkdownTableScrolling.ts
-index 8deecd4e1fc..2074e3dca28 100644
+index 531ee603cb4..d4cb0c20d31 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatMarkdownTableScrolling.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatMarkdownTableScrolling.ts
-@@ -106,7 +106,7 @@ export function wrapTablesWithScrollable(domNode: HTMLElement, layoutParticipant
+@@ -108,7 +108,7 @@ export function wrapTablesWithScrollable(domNode: HTMLElement, layoutParticipant
  		// to its content width, so clientWidth == scrollWidth and no scrollbar appears.
  		const parent = table.parentElement;
  		const nextSibling = table.nextSibling;
@@ -4883,13 +4918,83 @@ index 8deecd4e1fc..2074e3dca28 100644
  		tableContainer.appendChild(table); // moves table out of DOM
  		const scrollable = store.add(new DomScrollableElement(tableContainer, { // moves tableContainer into scrollNode
  			vertical: ScrollbarVisibility.Hidden,
+diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatRichLink.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatRichLink.ts
+index c7d0584c8ed..136b3528054 100644
+--- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatRichLink.ts
++++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatRichLink.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { createElement } from '../../../../../../base/browser/dom.js';
+ import { getDefaultHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
+ import { createPixelSpinner, IPixelSpinner } from '../../../../../../base/browser/ui/pixelSpinner/pixelSpinner.js';
+ import { CancellationToken } from '../../../../../../base/common/cancellation.js';
+@@ -44,14 +45,14 @@ export class ChatRichLink implements IDisposable {
+ 		readonly authoredLabel: HTMLSpanElement,
+ 	) {
+ 		const document = element.ownerDocument;
+-		this._icon = document.createElement('span');
++		this._icon = createElement('span');
+ 		this._icon.className = 'chat-rich-link-icon codicon';
+ 		this._icon.setAttribute('aria-hidden', 'true');
+-		this._title = document.createElement('span');
++		this._title = createElement('span');
+ 		this._title.className = 'chat-rich-link-title';
+-		this._detail = document.createElement('span');
++		this._detail = createElement('span');
+ 		this._detail.className = 'chat-rich-link-detail';
+-		this._reference = document.createElement('span');
++		this._reference = createElement('span');
+ 		this._reference.className = 'chat-rich-link-reference';
+ 		this._changes = createRichLinkChangesDom(document);
+ 		this._status = createRichLinkStatusDom(document, 'chat-rich-link-primary-status');
+@@ -183,7 +184,7 @@ export class ChatRichLinkDecorator extends Disposable {
+  * to fall back to a string).
+  */
+ function plainTooltipElement(document: Document, tooltip: string): HTMLElement {
+-	const element = document.createElement('div');
++	const element = createElement('div');
+ 	element.className = 'chat-rich-link-plain-hover';
+ 	element.textContent = tooltip;
+ 	return element;
+@@ -217,23 +218,23 @@ const richLinkIcons: Readonly<Record<ChatLinkPresentationKind, string>> = {
+ };
+ 
+ function createRichLinkStatusDom(document: Document, className: string): IChatRichLinkStatusDom {
+-	const root = document.createElement('span');
++	const root = createElement('span');
+ 	root.className = `chat-rich-link-status ${className}`;
+-	const icon = document.createElement('span');
++	const icon = createElement('span');
+ 	icon.className = 'chat-rich-link-status-icon codicon';
+ 	icon.setAttribute('aria-hidden', 'true');
+-	const label = document.createElement('span');
++	const label = createElement('span');
+ 	label.className = 'chat-rich-link-status-label';
+ 	root.append(icon, label);
+ 	return { root, icon, label };
+ }
+ 
+ function createRichLinkChangesDom(document: Document): IChatRichLinkChangesDom {
+-	const root = document.createElement('span');
++	const root = createElement('span');
+ 	root.className = 'chat-rich-link-changes';
+-	const insertions = document.createElement('span');
++	const insertions = createElement('span');
+ 	insertions.className = 'chat-rich-link-insertions';
+-	const deletions = document.createElement('span');
++	const deletions = createElement('span');
+ 	deletions.className = 'chat-rich-link-deletions';
+ 	root.append(insertions, deletions);
+ 	return { root, insertions, deletions };
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatToolInputOutputContentPart.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatToolInputOutputContentPart.ts
-index 28ce4fa195b..73c0c4c28f0 100644
+index 2e907f03cdc..0b4d6ee26f3 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatToolInputOutputContentPart.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatToolInputOutputContentPart.ts
 @@ -126,7 +126,7 @@ export class ChatCollapsibleInputOutputContentPart extends Disposable {
  			subtitle,
- 			{ markdownRenderOptions: getChatMarkdownRenderOptions(), renderFileWidgets: true },
+ 			{ markdownRenderOptions: getChatMarkdownRenderOptions(), renderFileWidgets: true, parentSessionResource: context.element.sessionResource.toString() },
  		));
 -		const spacer = document.createElement('span');
 +		const spacer = dom.createElement('span');
@@ -4924,10 +5029,10 @@ index 47f02a8cefd..53c205a940b 100644
  		counts.type = 'button';
  		const addedLabel = counts.appendChild($('span.insertions'));
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolProgressPart.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolProgressPart.ts
-index cbcd30ec4d5..fb9ad261917 100644
+index 2925ac9b3a7..86bb581a435 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolProgressPart.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolProgressPart.ts
-@@ -2164,7 +2164,7 @@ export class ChatTerminalThinkingCollapsibleWrapper extends ChatCollapsibleConte
+@@ -2213,7 +2213,7 @@ export class ChatTerminalThinkingCollapsibleWrapper extends ChatCollapsibleConte
  			const intentionElement = dom.$('span.chat-terminal-intention');
  			intentionElement.textContent = this._intention;
  			const commandElement = dom.$('span.chat-terminal-command');
@@ -4936,7 +5041,7 @@ index cbcd30ec4d5..fb9ad261917 100644
  			codeElement.textContent = this._commandText;
  			commandElement.appendChild(codeElement);
  			row.appendChild(intentionElement);
-@@ -2189,12 +2189,12 @@ export class ChatTerminalThinkingCollapsibleWrapper extends ChatCollapsibleConte
+@@ -2238,12 +2238,12 @@ export class ChatTerminalThinkingCollapsibleWrapper extends ChatCollapsibleConte
  				: this._isComplete
  					? localize('chat.terminal.ran.prefix', "Ran ")
  					: localize('chat.terminal.running.prefix', "Running ");
@@ -4953,7 +5058,7 @@ index cbcd30ec4d5..fb9ad261917 100644
  		}
  	}
  
-@@ -2209,7 +2209,7 @@ export class ChatTerminalThinkingCollapsibleWrapper extends ChatCollapsibleConte
+@@ -2258,7 +2258,7 @@ export class ChatTerminalThinkingCollapsibleWrapper extends ChatCollapsibleConte
  		const store = new DisposableStore();
  		this._showLinkDisposables.value = store;
  		const container = dom.$('span.chat-terminal-show-link-container');
@@ -4963,10 +5068,10 @@ index cbcd30ec4d5..fb9ad261917 100644
  		showLink.textContent = localize('chat.terminal.showTerminal', "Show");
  		showLink.role = 'button';
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationSubPart.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationSubPart.ts
-index febbaf94f3d..a2256b27e70 100644
+index a89732423c5..ee902682cc4 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationSubPart.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationSubPart.ts
-@@ -187,7 +187,7 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
+@@ -188,7 +188,7 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
  
  			if (inputData) {
  
@@ -5033,22 +5138,22 @@ index 0face045f0b..5c95a8b2403 100644
  		if (this.toolInvocation.kind !== 'toolInvocation') {
  			return container;
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatDragAndDrop.ts b/src/vs/workbench/contrib/chat/browser/widget/chatDragAndDrop.ts
-index 42c111b113c..1538232cbaf 100644
+index 053f7b80b16..eb9fe2a1964 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatDragAndDrop.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatDragAndDrop.ts
 @@ -4,7 +4,7 @@
   *--------------------------------------------------------------------------------------------*/
  
  import { DataTransfers } from '../../../../../base/browser/dnd.js';
--import { $, DragAndDropObserver } from '../../../../../base/browser/dom.js';
-+import { $, createElement, DragAndDropObserver } from '../../../../../base/browser/dom.js';
+-import { $, DragAndDropObserver, getWindow, isHTMLElement } from '../../../../../base/browser/dom.js';
++import { $, DragAndDropObserver, getWindow, isHTMLElement, createElement } from '../../../../../base/browser/dom.js';
+ import { renderFormattedText } from '../../../../../base/browser/formattedTextRenderer.js';
  import { renderLabelWithIcons } from '../../../../../base/browser/ui/iconLabel/iconLabels.js';
  import { coalesce } from '../../../../../base/common/arrays.js';
- import { CancellationToken } from '../../../../../base/common/cancellation.js';
-@@ -113,7 +113,7 @@ export class ChatDragAndDrop extends Themable {
+@@ -122,7 +122,7 @@ export class ChatDragAndDrop extends Themable {
  
  	private currentActiveTarget: HTMLElement | undefined = undefined;
- 	private createOverlay(target: HTMLElement, overlayContainer: HTMLElement, inputTarget: HTMLElement): { overlay: HTMLElement; disposable: IDisposable } {
+ 	private createOverlay(target: HTMLElement, overlayContainer: HTMLElement, inputTarget: HTMLElement): { overlay: HTMLElement; disposable: IDisposable; observer: DragAndDropObserver } {
 -		const overlay = document.createElement('div');
 +		const overlay = createElement('div');
  		overlay.classList.add('chat-dnd-overlay');
@@ -5077,19 +5182,19 @@ index b6e7af5cb78..bb471ef795f 100644
  			this.icon.setAttribute('aria-hidden', 'true');
  			this.label.appendChild(this.icon);
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatListRenderer.ts b/src/vs/workbench/contrib/chat/browser/widget/chatListRenderer.ts
-index 9b5018ee059..18639bfcde2 100644
+index cffa8db2419..52160594ff3 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatListRenderer.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatListRenderer.ts
-@@ -1760,7 +1760,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
+@@ -1871,7 +1871,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
  				this.hoverService.hideHover();
  			}
  		}));
 -		const connectionObserver = document.createElement('connection-observer') as dom.ConnectionObserverElement;
 +		const connectionObserver = dom.createElement('connection-observer') as dom.ConnectionObserverElement;
  		dom.append(container, connectionObserver);
- 		const template: IChatListItemTemplate = { header, avatarContainer, requestHover, username, detail, value, requestTimestampContainer, rowContainer, elementDisposables, templateDisposables, contextKeyService, instantiationService: scopedInstantiationService, agentHover, titleToolbar, footerToolbar, footerToolbarContainer, footerDetailsContainer, disabledOverlay, checkpointToolbar, checkpointRestoreToolbar, checkpointContainer, checkpointRestoreContainer, completedResponseDisclosureDisposables, responseTokenStatsHover, feedbackSurveyWidget };
+ 		const template: IChatListItemTemplate = { header, avatarContainer, requestHover, username, detail, value, requestTimestampContainer, rowContainer, elementDisposables, templateDisposables, contextKeyService, instantiationService: scopedInstantiationService, agentHover, titleToolbar, footerToolbar, footerToolbarContainer, footerDetailsContainer, disabledOverlay, checkpointToolbar, checkpointRestoreToolbar, checkpointContainer, checkpointRestoreContainer, completedResponseDisclosureDisposables, scheduledRequestDisposables, responseTokenStatsHover, feedbackSurveyWidget };
  		this.templateDataByRow.set(rowContainer, template);
-@@ -3656,7 +3656,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
+@@ -3963,7 +3963,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
  			return;
  		}
  		// Keep streaming updates off-DOM until the preceding preview has settled.
@@ -5098,23 +5203,26 @@ index 9b5018ee059..18639bfcde2 100644
  		const pending: IPendingProgressContent = Object.assign(toDisposable(() => fragment.replaceChildren()), { fragment });
  		this.pendingProgressContent.set(templateData, pending);
  		void this.finishProgressCollapse(templateData, pending, animation);
-@@ -4182,9 +4182,9 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
+@@ -4504,12 +4504,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
  			return;
  		}
  
 -		const details = document.createElement('details');
 +		const details = dom.createElement('details');
  		details.classList.add('completed-response-disclosure');
+ 		// Conversation progress discloses the steps like one of its sections, with the chevron leading the label.
+ 		const leadingChevron = templateData.renderedProgressVerbosity === ChatProgressVerbosity.Conversation;
+ 		details.classList.toggle('completed-response-conversation', leadingChevron);
 -		const summary = details.appendChild(document.createElement('summary'));
 +		const summary = details.appendChild(dom.createElement('summary'));
  		summary.classList.add('completed-response-summary', 'chat-used-context-label');
  		const button = summary.appendChild($('span.monaco-button.monaco-text-button.monaco-icon-button'));
- 		const label = button.appendChild($('span.monaco-button-mdlabel'));
+ 		const label = $('span.monaco-button-mdlabel');
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatListWidget.ts b/src/vs/workbench/contrib/chat/browser/widget/chatListWidget.ts
-index 54134c95b48..2b50a724338 100644
+index 1a88eef6a35..d3c1170cbbe 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatListWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatListWidget.ts
-@@ -545,7 +545,7 @@ export class ChatListWidget extends Disposable {
+@@ -566,7 +566,7 @@ export class ChatListWidget extends Disposable {
  		));
  
  		// Create overflow widgets container
@@ -5124,10 +5232,10 @@ index 54134c95b48..2b50a724338 100644
  			overflowWidgetsContainer.classList.add('chat-overflow-widget-container', 'monaco-editor');
  			this._container.append(overflowWidgetsContainer);
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatWidget.ts b/src/vs/workbench/contrib/chat/browser/widget/chatWidget.ts
-index 6aba3932dec..115244f01db 100644
+index 8ed74054c56..211de45e996 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatWidget.ts
-@@ -2388,7 +2388,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
+@@ -2562,7 +2562,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
  
  	private createList(listContainer: HTMLElement, options: IChatListItemRendererOptions): void {
  		// Create a dom element to hold UI from editor widgets embedded in chat messages
@@ -5137,7 +5245,7 @@ index 6aba3932dec..115244f01db 100644
  		listContainer.append(overflowWidgetsContainer);
  
 diff --git a/src/vs/workbench/contrib/chat/browser/widgetHosts/viewPane/chatContextUsageWidget.ts b/src/vs/workbench/contrib/chat/browser/widgetHosts/viewPane/chatContextUsageWidget.ts
-index 915f17f7f36..035af650736 100644
+index 51e1b5759bb..c4b7423d3fe 100644
 --- a/src/vs/workbench/contrib/chat/browser/widgetHosts/viewPane/chatContextUsageWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widgetHosts/viewPane/chatContextUsageWidget.ts
 @@ -86,12 +86,12 @@ export class CircularProgressIndicator {
@@ -5187,10 +5295,10 @@ index 30b24111422..140607e5055 100644
  	constructor(private readonly editor: ICodeEditor, keybindingService: IKeybindingService) {
  		super();
 diff --git a/src/vs/workbench/contrib/codeEditor/browser/find/simpleFindWidget.ts b/src/vs/workbench/contrib/codeEditor/browser/find/simpleFindWidget.ts
-index e5c48220407..d41e51f0264 100644
+index d03faa4df9b..344beb36279 100644
 --- a/src/vs/workbench/contrib/codeEditor/browser/find/simpleFindWidget.ts
 +++ b/src/vs/workbench/contrib/codeEditor/browser/find/simpleFindWidget.ts
-@@ -185,7 +185,7 @@ export abstract class SimpleFindWidget extends Widget implements IVerticalSashLa
+@@ -199,7 +199,7 @@ export abstract class SimpleFindWidget extends Widget implements IVerticalSashLa
  			}
  		}, hoverService));
  
@@ -5199,7 +5307,7 @@ index e5c48220407..d41e51f0264 100644
  		this._innerDomNode.classList.add('simple-find-part');
  		this._innerDomNode.appendChild(this._findInput.domNode);
  		this._innerDomNode.appendChild(this.prevBtn.domNode);
-@@ -193,7 +193,7 @@ export abstract class SimpleFindWidget extends Widget implements IVerticalSashLa
+@@ -207,7 +207,7 @@ export abstract class SimpleFindWidget extends Widget implements IVerticalSashLa
  		this._innerDomNode.appendChild(closeBtn.domNode);
  
  		// _domNode wraps _innerDomNode, ensuring that
@@ -5208,7 +5316,7 @@ index e5c48220407..d41e51f0264 100644
  		this._domNode.classList.add('simple-find-part-wrapper');
  		this._domNode.appendChild(this._innerDomNode);
  
-@@ -219,7 +219,7 @@ export abstract class SimpleFindWidget extends Widget implements IVerticalSashLa
+@@ -233,7 +233,7 @@ export abstract class SimpleFindWidget extends Widget implements IVerticalSashLa
  
  		if (options?.showResultCount) {
  			this._domNode.classList.add('result-count');
@@ -5217,13 +5325,13 @@ index e5c48220407..d41e51f0264 100644
  			this._matchesCount.className = 'matchesCount';
  			this._findInput.domNode.insertAdjacentElement('afterend', this._matchesCount);
  			this._register(this._findInput.onDidChange(async () => {
-@@ -448,7 +448,7 @@ export abstract class SimpleFindWidget extends Widget implements IVerticalSashLa
- 			label = NLS_NO_RESULTS;
- 		}
- 		status(this._announceSearchResults(label, this.inputValue));
+@@ -480,7 +480,7 @@ export abstract class SimpleFindWidget extends Widget implements IVerticalSashLa
+ 			? nls.localize('ariaPartialSearchCount', "Match {0} of at least {1} for '{2}'", count.resultIndex + 1, count.resultCount, this.inputValue)
+ 			: undefined;
+ 		status(count?.status ?? partialCount ?? this._announceSearchResults(label, this.inputValue));
 -		this._matchesCount.appendChild(document.createTextNode(label));
 +		this._matchesCount.appendChild(dom.createTextNode(label));
- 		this._foundMatch = !!count && count.resultCount > 0;
+ 		this._foundMatch = !!count && (count.resultCount > 0 || !!count.canRetry);
  		this.updateButtons(this._foundMatch);
  	}
 diff --git a/src/vs/workbench/contrib/codeEditor/browser/inspectEditorTokens/inspectEditorTokens.ts b/src/vs/workbench/contrib/codeEditor/browser/inspectEditorTokens/inspectEditorTokens.ts
@@ -5249,10 +5357,10 @@ index cc1baaf197a..77732f6f089 100644
  		Promise.all([grammar, semanticTokens]).then(([grammar, semanticTokens]) => {
  			if (this._isDisposed) {
 diff --git a/src/vs/workbench/contrib/comments/browser/commentNode.ts b/src/vs/workbench/contrib/comments/browser/commentNode.ts
-index a48b0c8f789..993718a7250 100644
+index 4116220263c..d42c66b64b8 100644
 --- a/src/vs/workbench/contrib/comments/browser/commentNode.ts
 +++ b/src/vs/workbench/contrib/comments/browser/commentNode.ts
-@@ -137,7 +137,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
+@@ -142,7 +142,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
  		this._commentDetailsContainer = dom.append(this._domNode, dom.$('.review-comment-contents'));
  
  		this.createHeader(this._commentDetailsContainer);
@@ -5261,8 +5369,29 @@ index a48b0c8f789..993718a7250 100644
  		this._body.classList.add('comment-body', MOUSE_CURSOR_TEXT_CSS_CLASS_NAME);
  		if (configurationService.getValue<ICommentsConfiguration | undefined>(COMMENTS_SECTION)?.maxHeight !== false) {
  			this._body.classList.add('comment-body-max-height');
+diff --git a/src/vs/workbench/contrib/comments/browser/commentThreadConnector.ts b/src/vs/workbench/contrib/comments/browser/commentThreadConnector.ts
+index 4f01f9b5d96..ede2f84797f 100644
+--- a/src/vs/workbench/contrib/comments/browser/commentThreadConnector.ts
++++ b/src/vs/workbench/contrib/comments/browser/commentThreadConnector.ts
+@@ -276,12 +276,12 @@ export class CommentThreadConnector extends Disposable {
+ 		super();
+ 		this._domNode = dom.$('.comment-thread-floating-connector');
+ 		this._domNode.setAttribute('aria-hidden', 'true');
+-		const svg = document.createElementNS(SVG_NS, 'svg');
+-		this._outline = document.createElementNS(SVG_NS, 'path');
++		const svg = dom.createElementNS(SVG_NS, 'svg');
++		this._outline = dom.createElementNS(SVG_NS, 'path');
+ 		this._outline.classList.add('code-outline');
+-		this._line = document.createElementNS(SVG_NS, 'line');
++		this._line = dom.createElementNS(SVG_NS, 'line');
+ 		this._line.classList.add('connector-line');
+-		this._anchor = document.createElementNS(SVG_NS, 'circle');
++		this._anchor = dom.createElementNS(SVG_NS, 'circle');
+ 		this._anchor.classList.add('connector-anchor');
+ 		this._anchor.setAttribute('r', '2');
+ 		svg.append(this._outline, this._line, this._anchor);
 diff --git a/src/vs/workbench/contrib/comments/browser/commentsTreeViewer.ts b/src/vs/workbench/contrib/comments/browser/commentsTreeViewer.ts
-index 5162553b7fc..d578867335c 100644
+index eeac9a43b65..183cadd2dec 100644
 --- a/src/vs/workbench/contrib/comments/browser/commentsTreeViewer.ts
 +++ b/src/vs/workbench/contrib/comments/browser/commentsTreeViewer.ts
 @@ -245,7 +245,7 @@ export class CommentNodeRenderer implements IListRenderer<ITreeNode<CommentNode>
@@ -5271,11 +5400,11 @@ index 5162553b7fc..d578867335c 100644
  	private getRenderedComment(commentBody: IMarkdownString) {
 -		const renderedComment = renderMarkdown(commentBody, {}, document.createElement('span'));
 +		const renderedComment = renderMarkdown(commentBody, {}, dom.createElement('span'));
- 		// eslint-disable-next-line no-restricted-syntax
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		const images = renderedComment.element.getElementsByTagName('img');
  		for (let i = 0; i < images.length; i++) {
 @@ -257,7 +257,7 @@ export class CommentNodeRenderer implements IListRenderer<ITreeNode<CommentNode>
- 		// eslint-disable-next-line no-restricted-syntax
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		const headings = [...renderedComment.element.getElementsByTagName('h1'), ...renderedComment.element.getElementsByTagName('h2'), ...renderedComment.element.getElementsByTagName('h3'), ...renderedComment.element.getElementsByTagName('h4'), ...renderedComment.element.getElementsByTagName('h5'), ...renderedComment.element.getElementsByTagName('h6')];
  		for (const heading of headings) {
 -			const textNode = document.createTextNode(heading.textContent || '');
@@ -5390,123 +5519,6 @@ index 022f9ca88c9..53ffc1ac7b1 100644
  		link.textContent = text;
  		return link;
  	}
-diff --git a/src/vs/workbench/contrib/editTelemetry/browser/editStats/aiStatsChart.ts b/src/vs/workbench/contrib/editTelemetry/browser/editStats/aiStatsChart.ts
-index b02f21ebd85..81e7f718c99 100644
---- a/src/vs/workbench/contrib/editTelemetry/browser/editStats/aiStatsChart.ts
-+++ b/src/vs/workbench/contrib/editTelemetry/browser/editStats/aiStatsChart.ts
-@@ -3,7 +3,7 @@
-  *  Licensed under the MIT License. See License.txt in the project root for license information.
-  *--------------------------------------------------------------------------------------------*/
- 
--import { $ } from '../../../../../base/browser/dom.js';
-+import { $, createElementNS } from '../../../../../base/browser/dom.js';
- import { localize } from '../../../../../nls.js';
- import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
- import { chartsBlue, chartsForeground, chartsLines } from '../../../../../platform/theme/common/colorRegistry.js';
-@@ -89,19 +89,19 @@ export function createAiStatsChart(
- 	container.style.position = 'relative';
- 	container.style.marginTop = '8px';
- 
--	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-+	const svg = createElementNS('http://www.w3.org/2000/svg', 'svg');
- 	svg.setAttribute('width', `${width}px`);
- 	svg.setAttribute('height', `${height}px`);
- 	svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
- 	svg.style.display = 'block';
- 	container.appendChild(svg);
- 
--	const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-+	const g = createElementNS('http://www.w3.org/2000/svg', 'g');
- 	g.setAttribute('transform', `translate(${margin.left},${margin.top})`);
- 	svg.appendChild(g);
- 
- 	if (sessionsData.length === 0) {
--		const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-+		const text = createElementNS('http://www.w3.org/2000/svg', 'text');
- 		text.setAttribute('x', `${innerWidth / 2}`);
- 		text.setAttribute('y', `${innerHeight / 2}`);
- 		text.setAttribute('text-anchor', 'middle');
-@@ -113,7 +113,7 @@ export function createAiStatsChart(
- 	}
- 
- 	// Draw axes
--	const xAxisLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-+	const xAxisLine = createElementNS('http://www.w3.org/2000/svg', 'line');
- 	xAxisLine.setAttribute('x1', '0');
- 	xAxisLine.setAttribute('y1', `${innerHeight}`);
- 	xAxisLine.setAttribute('x2', `${innerWidth}`);
-@@ -122,7 +122,7 @@ export function createAiStatsChart(
- 	xAxisLine.setAttribute('stroke-width', '1px');
- 	g.appendChild(xAxisLine);
- 
--	const yAxisLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-+	const yAxisLine = createElementNS('http://www.w3.org/2000/svg', 'line');
- 	yAxisLine.setAttribute('x1', '0');
- 	yAxisLine.setAttribute('y1', '0');
- 	yAxisLine.setAttribute('x2', '0');
-@@ -134,7 +134,7 @@ export function createAiStatsChart(
- 	// Y-axis labels (0%, 50%, 100%)
- 	for (const pct of [0, 50, 100]) {
- 		const y = innerHeight - (pct / 100) * innerHeight;
--		const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-+		const label = createElementNS('http://www.w3.org/2000/svg', 'text');
- 		label.setAttribute('x', '-4');
- 		label.setAttribute('y', `${y + 3}`);
- 		label.setAttribute('text-anchor', 'end');
-@@ -144,7 +144,7 @@ export function createAiStatsChart(
- 		g.appendChild(label);
- 
- 		if (pct > 0) {
--			const gridLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-+			const gridLine = createElementNS('http://www.w3.org/2000/svg', 'line');
- 			gridLine.setAttribute('x1', '0');
- 			gridLine.setAttribute('y1', `${y}`);
- 			gridLine.setAttribute('x2', `${innerWidth}`);
-@@ -183,7 +183,7 @@ export function createAiStatsChart(
- 			const y = innerHeight - barHeight;
- 
- 			// Bar for AI rate
--			const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-+			const rect = createElementNS('http://www.w3.org/2000/svg', 'rect');
- 			rect.setAttribute('x', `${x}`);
- 			rect.setAttribute('y', `${y}`);
- 			rect.setAttribute('width', `${barWidth}`);
-@@ -207,7 +207,7 @@ export function createAiStatsChart(
- 					}
- 				}
- 
--				const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-+				const label = createElementNS('http://www.w3.org/2000/svg', 'text');
- 				label.setAttribute('x', `${x + barWidth / 2}`);
- 				label.setAttribute('y', `${innerHeight + 12}`);
- 				label.setAttribute('text-anchor', 'middle');
-@@ -234,7 +234,7 @@ export function createAiStatsChart(
- 			const y = innerHeight - barHeight;
- 
- 			// Bar for AI rate
--			const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-+			const rect = createElementNS('http://www.w3.org/2000/svg', 'rect');
- 			rect.setAttribute('x', `${x}`);
- 			rect.setAttribute('y', `${y}`);
- 			rect.setAttribute('width', `${barWidth}`);
-@@ -256,7 +256,7 @@ export function createAiStatsChart(
- 		const firstSession = sessionsData[0];
- 		const firstX = startX;
- 		const firstDate = new Date(firstSession.startTime);
--		const firstLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-+		const firstLabel = createElementNS('http://www.w3.org/2000/svg', 'text');
- 		firstLabel.setAttribute('x', `${firstX + barWidth / 2}`);
- 		firstLabel.setAttribute('y', `${innerHeight + 12}`);
- 		firstLabel.setAttribute('text-anchor', 'start');
-@@ -270,7 +270,7 @@ export function createAiStatsChart(
- 			const lastSession = sessionsData[sessionCount - 1];
- 			const lastX = startX + (sessionCount - 1) * (barWidth + gap);
- 			const lastDate = new Date(lastSession.startTime);
--			const lastLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-+			const lastLabel = createElementNS('http://www.w3.org/2000/svg', 'text');
- 			lastLabel.setAttribute('x', `${lastX + barWidth / 2}`);
- 			lastLabel.setAttribute('y', `${innerHeight + 12}`);
- 			lastLabel.setAttribute('text-anchor', 'end');
 diff --git a/src/vs/workbench/contrib/github/browser/githubResourceHover.ts b/src/vs/workbench/contrib/github/browser/githubResourceHover.ts
 index a31f63aa170..9f148561ff6 100644
 --- a/src/vs/workbench/contrib/github/browser/githubResourceHover.ts
@@ -5539,19 +5551,19 @@ index a31f63aa170..9f148561ff6 100644
  	element.textContent = label;
  	element.title = label;
 diff --git a/src/vs/workbench/contrib/imageCarousel/browser/imageCarouselEditor.ts b/src/vs/workbench/contrib/imageCarousel/browser/imageCarouselEditor.ts
-index 0ba78a56dbe..a045de55887 100644
+index 5667ced380e..715998af19d 100644
 --- a/src/vs/workbench/contrib/imageCarousel/browser/imageCarouselEditor.ts
 +++ b/src/vs/workbench/contrib/imageCarousel/browser/imageCarouselEditor.ts
 @@ -3,7 +3,7 @@
   *  Licensed under the MIT License. See License.txt in the project root for license information.
   *--------------------------------------------------------------------------------------------*/
  
--import { addDisposableListener, clearNode, Dimension, EventType, h } from '../../../../base/browser/dom.js';
-+import { addDisposableListener, clearNode, createElement, Dimension, EventType, h } from '../../../../base/browser/dom.js';
+-import { $, addDisposableListener, append, clearNode, Dimension, EventType, h, hide, reset, show } from '../../../../base/browser/dom.js';
++import { $, addDisposableListener, append, clearNode, Dimension, EventType, h, hide, reset, show, createElement } from '../../../../base/browser/dom.js';
  import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
- import { toAction } from '../../../../base/common/actions.js';
- import { Codicon } from '../../../../base/common/codicons.js';
-@@ -271,7 +271,7 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
+ import { ActionViewItem, IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
+ import { IAction, toAction } from '../../../../base/common/actions.js';
+@@ -357,7 +357,7 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
  				const currentFlatIndex = flatIndex;
  				const isItemVideo = isVideoMimeType(image.mimeType);
  
@@ -5560,12 +5572,12 @@ index 0ba78a56dbe..a045de55887 100644
  				btn.className = isItemVideo ? 'thumbnail video-thumbnail' : 'thumbnail';
  				btn.ariaLabel = isItemVideo
  					? localize('imageCarousel.thumbnailLabelVideo', "Video {0} of {1}", currentFlatIndex + 1, this._flatImages.length)
-@@ -282,7 +282,7 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
+@@ -369,7 +369,7 @@ export class ImageCarouselEditor extends EditorPane implements IImageViewerEdito
  					icon.root.setAttribute('aria-hidden', 'true');
  					btn.appendChild(icon.root);
  				} else {
--					const img = document.createElement('img');
-+					const img = createElement('img');
+-					const img = thumbnailImage = document.createElement('img');
++					const img = thumbnailImage = createElement('img');
  					img.className = 'thumbnail-image';
  					img.alt = image.name;
  					const thumbnailDisposables = this._contentDisposables.add(new DisposableStore());
@@ -5592,7 +5604,7 @@ index 2bed6276108..352925e667b 100644
  			if (typeof label === 'string') {
  				em.innerText = label;
 diff --git a/src/vs/workbench/contrib/issue/browser/baseIssueReporterService.ts b/src/vs/workbench/contrib/issue/browser/baseIssueReporterService.ts
-index b7734ab7876..5eefa5e4b0a 100644
+index aa024e293f7..8e0241f20a0 100644
 --- a/src/vs/workbench/contrib/issue/browser/baseIssueReporterService.ts
 +++ b/src/vs/workbench/contrib/issue/browser/baseIssueReporterService.ts
 @@ -2,7 +2,7 @@
@@ -5604,8 +5616,8 @@ index b7734ab7876..5eefa5e4b0a 100644
  import { createStyleSheet } from '../../../../base/browser/domStylesheets.js';
  import { Button, ButtonWithDropdown, unthemedButtonStyles } from '../../../../base/browser/ui/button/button.js';
  import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
-@@ -244,7 +244,7 @@ export class BaseIssueReporterService extends Disposable {
- 		// eslint-disable-next-line no-restricted-syntax
+@@ -260,7 +260,7 @@ export class BaseIssueReporterService extends Disposable {
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		let publicElements = this.getElementById('public-elements');
  		if (!publicElements) {
 -			publicElements = document.createElement('div');
@@ -5613,8 +5625,8 @@ index b7734ab7876..5eefa5e4b0a 100644
  			publicElements.id = 'public-elements';
  			publicElements.classList.add('public-elements');
  			issueReporterElement.appendChild(publicElements);
-@@ -257,7 +257,7 @@ export class BaseIssueReporterService extends Disposable {
- 		// eslint-disable-next-line no-restricted-syntax
+@@ -273,7 +273,7 @@ export class BaseIssueReporterService extends Disposable {
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		let internalElements = this.getElementById('internal-elements');
  		if (!internalElements) {
 -			internalElements = document.createElement('div');
@@ -5622,8 +5634,8 @@ index b7734ab7876..5eefa5e4b0a 100644
  			internalElements.id = 'internal-elements';
  			internalElements.classList.add('internal-elements');
  			internalElements.classList.add('hidden');
-@@ -266,7 +266,7 @@ export class BaseIssueReporterService extends Disposable {
- 		// eslint-disable-next-line no-restricted-syntax
+@@ -282,7 +282,7 @@ export class BaseIssueReporterService extends Disposable {
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		let filingRow = this.getElementById('internal-top-row');
  		if (!filingRow) {
 -			filingRow = document.createElement('div');
@@ -5631,8 +5643,8 @@ index b7734ab7876..5eefa5e4b0a 100644
  			filingRow.id = 'internal-top-row';
  			filingRow.classList.add('internal-top-row');
  			internalElements.appendChild(filingRow);
-@@ -280,7 +280,7 @@ export class BaseIssueReporterService extends Disposable {
- 		// eslint-disable-next-line no-restricted-syntax
+@@ -296,7 +296,7 @@ export class BaseIssueReporterService extends Disposable {
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		let filingNote = this.getElementById('internal-preview-message');
  		if (!filingNote) {
 -			filingNote = document.createElement('span');
@@ -5640,8 +5652,8 @@ index b7734ab7876..5eefa5e4b0a 100644
  			filingNote.id = 'internal-preview-message';
  			filingNote.classList.add('internal-preview-message');
  			container.appendChild(filingNote);
-@@ -346,7 +346,7 @@ export class BaseIssueReporterService extends Disposable {
- 		// eslint-disable-next-line no-restricted-syntax
+@@ -362,7 +362,7 @@ export class BaseIssueReporterService extends Disposable {
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		let issueRepoName = this.getElementById('show-repo-name') as HTMLAnchorElement;
  		if (!issueRepoName) {
 -			issueRepoName = document.createElement('a');
@@ -5649,7 +5661,7 @@ index b7734ab7876..5eefa5e4b0a 100644
  			issueRepoName.id = 'show-repo-name';
  			issueRepoName.classList.add('hidden');
  			container.appendChild(issueRepoName);
-@@ -542,7 +542,7 @@ export class BaseIssueReporterService extends Disposable {
+@@ -558,7 +558,7 @@ export class BaseIssueReporterService extends Disposable {
  					this.issueReporterModel.update({ selectedExtension: matches[0] });
  					const selectedExtension = this.issueReporterModel.getData().selectedExtension;
  					if (selectedExtension) {
@@ -5658,7 +5670,7 @@ index b7734ab7876..5eefa5e4b0a 100644
  						iconElement.classList.add(...ThemeIcon.asClassNameArray(Codicon.loading), 'codicon-modifier-spin');
  						this.setLoading(iconElement);
  						const openReporterData = await this.sendReporterMenu(selectedExtension);
-@@ -1036,7 +1036,7 @@ export class BaseIssueReporterService extends Disposable {
+@@ -1059,7 +1059,7 @@ export class BaseIssueReporterService extends Disposable {
  	}
  
  	public makeOption(value: string, description: string, disabled: boolean): HTMLOptionElement {
@@ -5667,7 +5679,7 @@ index b7734ab7876..5eefa5e4b0a 100644
  		option.disabled = disabled;
  		option.value = value;
  		option.textContent = description;
-@@ -1643,7 +1643,7 @@ export class BaseIssueReporterService extends Disposable {
+@@ -1666,7 +1666,7 @@ export class BaseIssueReporterService extends Disposable {
  				return;
  			}
  
@@ -5677,7 +5689,7 @@ index b7734ab7876..5eefa5e4b0a 100644
  	}
  
 diff --git a/src/vs/workbench/contrib/issue/browser/issueFormService.ts b/src/vs/workbench/contrib/issue/browser/issueFormService.ts
-index 0a8e27971d0..75ae72f4a6e 100644
+index a0fb6d23e6f..db4c8a9abdc 100644
 --- a/src/vs/workbench/contrib/issue/browser/issueFormService.ts
 +++ b/src/vs/workbench/contrib/issue/browser/issueFormService.ts
 @@ -2,6 +2,7 @@
@@ -5688,7 +5700,7 @@ index 0a8e27971d0..75ae72f4a6e 100644
  import { safeSetInnerHtml } from '../../../../base/browser/domSanitize.js';
  import { createStyleSheet } from '../../../../base/browser/domStylesheets.js';
  import { getMenuWidgetCSS, Menu, unthemedMenuStyles } from '../../../../base/browser/ui/menu/menu.js';
-@@ -509,7 +510,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
+@@ -534,7 +535,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
  			}
  
  			// custom issue reporter wrapper that preserves critical auxiliary window container styles
@@ -5698,10 +5710,10 @@ index 0a8e27971d0..75ae72f4a6e 100644
  			auxiliaryWindow.window.document.body.appendChild(div);
  			safeSetInnerHtml(div, BaseHtml(), {
 diff --git a/src/vs/workbench/contrib/languageStatus/browser/languageStatus.ts b/src/vs/workbench/contrib/languageStatus/browser/languageStatus.ts
-index 0c0c0094538..92c503bda8c 100644
+index e778aefdbf6..c74ab7927c7 100644
 --- a/src/vs/workbench/contrib/languageStatus/browser/languageStatus.ts
 +++ b/src/vs/workbench/contrib/languageStatus/browser/languageStatus.ts
-@@ -103,7 +103,7 @@ class LanguageStatus {
+@@ -102,7 +102,7 @@ class LanguageStatus {
  	private _dedicatedEntries = new Map<string, IStatusbarEntryAccessor>();
  	private readonly _renderDisposables = new DisposableStore();
  
@@ -5710,7 +5722,7 @@ index 0c0c0094538..92c503bda8c 100644
  
  	constructor(
  		@ILanguageStatusService private readonly _languageStatusService: ILanguageStatusService,
-@@ -295,24 +295,24 @@ class LanguageStatus {
+@@ -294,24 +294,24 @@ class LanguageStatus {
  
  	private _renderStatus(container: HTMLElement, status: ILanguageStatus, showSeverity: boolean, isPinned: boolean, store: DisposableStore): HTMLElement {
  
@@ -5739,7 +5751,7 @@ index 0c0c0094538..92c503bda8c 100644
  		left.classList.add('left');
  		element.appendChild(left);
  
-@@ -321,7 +321,7 @@ class LanguageStatus {
+@@ -320,7 +320,7 @@ class LanguageStatus {
  
  		this._renderTextPlus(left, status.detail, store);
  
@@ -5749,7 +5761,7 @@ index 0c0c0094538..92c503bda8c 100644
  		element.appendChild(right);
  
 diff --git a/src/vs/workbench/contrib/markdown/browser/markedKatexSupport.ts b/src/vs/workbench/contrib/markdown/browser/markedKatexSupport.ts
-index 46b728a700a..a8e10a74632 100644
+index 3845839956a..3307a425e6c 100644
 --- a/src/vs/workbench/contrib/markdown/browser/markedKatexSupport.ts
 +++ b/src/vs/workbench/contrib/markdown/browser/markedKatexSupport.ts
 @@ -4,6 +4,7 @@
@@ -5760,9 +5772,9 @@ index 46b728a700a..a8e10a74632 100644
  import { MarkdownSanitizerConfig } from '../../../../base/browser/markdownRenderer.js';
  import { CodeWindow } from '../../../../base/browser/window.js';
  import { Lazy } from '../../../../base/common/lazy.js';
-@@ -153,11 +154,10 @@ export class MarkedKatexSupport {
+@@ -157,11 +158,10 @@ export class MarkedKatexSupport {
  		const doc = window.document;
- 		// eslint-disable-next-line no-restricted-syntax
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		if (!doc.querySelector('link.katex')) {
 -			const katexStyle = document.createElement('link');
 +			const katexStyle = createLinkElement();
@@ -5892,7 +5904,7 @@ index d812034b995..0a759692172 100644
  		container.append(actionMenu);
  
 diff --git a/src/vs/workbench/contrib/notebook/browser/contrib/troubleshoot/layout.ts b/src/vs/workbench/contrib/notebook/browser/contrib/troubleshoot/layout.ts
-index 923522d9aa1..077934fe4b3 100644
+index 4e6e2d75358..46215a4f053 100644
 --- a/src/vs/workbench/contrib/notebook/browser/contrib/troubleshoot/layout.ts
 +++ b/src/vs/workbench/contrib/notebook/browser/contrib/troubleshoot/layout.ts
 @@ -14,7 +14,7 @@ import { NotebookEditorWidget } from '../../notebookEditorWidget.js';
@@ -5997,7 +6009,7 @@ index c6fffa8a87a..d0233adeca6 100644
  			rootContainer.appendChild(toolbar);
  
 diff --git a/src/vs/workbench/contrib/notebook/browser/diff/notebookDiffEditor.ts b/src/vs/workbench/contrib/notebook/browser/diff/notebookDiffEditor.ts
-index 09de37b0cfe..37a4830d8c3 100644
+index 86b64b568bd..5ce340a2baa 100644
 --- a/src/vs/workbench/contrib/notebook/browser/diff/notebookDiffEditor.ts
 +++ b/src/vs/workbench/contrib/notebook/browser/diff/notebookDiffEditor.ts
 @@ -311,7 +311,7 @@ export class NotebookTextDiffEditor extends EditorPane implements INotebookTextD
@@ -6040,10 +6052,10 @@ index f24aabe73b4..87a87564d8c 100644
  		this._overviewViewportDomElement.setPosition('absolute');
  		this._overviewViewportDomElement.setWidth(width);
 diff --git a/src/vs/workbench/contrib/notebook/browser/notebookEditorWidget.ts b/src/vs/workbench/contrib/notebook/browser/notebookEditorWidget.ts
-index 14679a0e6b0..b547b095358 100644
+index 17a468cb8c2..6e51fe53f03 100644
 --- a/src/vs/workbench/contrib/notebook/browser/notebookEditorWidget.ts
 +++ b/src/vs/workbench/contrib/notebook/browser/notebookEditorWidget.ts
-@@ -612,23 +612,23 @@ export class NotebookEditorWidget extends Disposable implements INotebookEditorD
+@@ -619,23 +619,23 @@ export class NotebookEditorWidget extends Disposable implements INotebookEditorD
  	}
  
  	private _createBody(parent: HTMLElement): void {
@@ -6094,7 +6106,7 @@ index 6e742fa265e..c5367d813e4 100644
  
  		this._hover = this._register(this._hoverService.setupManagedHover(this.options.hoverDelegate ?? getDefaultHoverDelegate('element'), this._actionLabel, ''));
 diff --git a/src/vs/workbench/contrib/notebook/browser/view/cellParts/cellDragRenderer.ts b/src/vs/workbench/contrib/notebook/browser/view/cellParts/cellDragRenderer.ts
-index 1f39fbaff7f..0a74bc85015 100644
+index 9508443549a..c067634a9e7 100644
 --- a/src/vs/workbench/contrib/notebook/browser/view/cellParts/cellDragRenderer.ts
 +++ b/src/vs/workbench/contrib/notebook/browser/view/cellParts/cellDragRenderer.ts
 @@ -99,7 +99,7 @@ export class CodeCellDragImageRenderer {
@@ -6340,7 +6352,7 @@ index bcce67a61ea..d13f82bb554 100644
  		container.appendChild(treeContainer);
  
 diff --git a/src/vs/workbench/contrib/scm/browser/scmHistory.ts b/src/vs/workbench/contrib/scm/browser/scmHistory.ts
-index b7443247c73..f98fabcd1d6 100644
+index c572bbbefae..b99e2b5ec26 100644
 --- a/src/vs/workbench/contrib/scm/browser/scmHistory.ts
 +++ b/src/vs/workbench/contrib/scm/browser/scmHistory.ts
 @@ -9,7 +9,7 @@ import { badgeBackground, chartsBlue, chartsPurple, foreground } from '../../../
@@ -6352,7 +6364,7 @@ index b7443247c73..f98fabcd1d6 100644
  import { PANEL_BACKGROUND } from '../../../common/theme.js';
  import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
  import { IMarkdownString, isEmptyMarkdownString, isMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
-@@ -68,7 +68,7 @@ function getLabelColorIdentifier(historyItem: ISCMHistoryItem, colorMap: Map<str
+@@ -69,7 +69,7 @@ function getLabelColorIdentifier(historyItem: ISCMHistoryItem, colorMap: Map<str
  }
  
  function createPath(colorIdentifier: string, strokeWidth = 1): SVGPathElement {
@@ -6361,7 +6373,7 @@ index b7443247c73..f98fabcd1d6 100644
  	path.setAttribute('fill', 'none');
  	path.setAttribute('stroke-width', `${strokeWidth}px`);
  	path.setAttribute('stroke-linecap', 'round');
-@@ -78,7 +78,7 @@ function createPath(colorIdentifier: string, strokeWidth = 1): SVGPathElement {
+@@ -79,7 +79,7 @@ function createPath(colorIdentifier: string, strokeWidth = 1): SVGPathElement {
  }
  
  function drawCircle(index: number, radius: number, strokeWidth: number, colorIdentifier?: string): SVGCircleElement {
@@ -6370,7 +6382,7 @@ index b7443247c73..f98fabcd1d6 100644
  	circle.setAttribute('cx', `${SWIMLANE_WIDTH * (index + 1)}`);
  	circle.setAttribute('cy', `${SWIMLANE_WIDTH}`);
  	circle.setAttribute('r', `${radius}`);
-@@ -92,7 +92,7 @@ function drawCircle(index: number, radius: number, strokeWidth: number, colorIde
+@@ -93,7 +93,7 @@ function drawCircle(index: number, radius: number, strokeWidth: number, colorIde
  }
  
  function drawDashedCircle(index: number, radius: number, strokeWidth: number, colorIdentifier: string): SVGCircleElement {
@@ -6379,7 +6391,7 @@ index b7443247c73..f98fabcd1d6 100644
  	circle.setAttribute('cx', `${SWIMLANE_WIDTH * (index + 1)}`);
  	circle.setAttribute('cy', `${SWIMLANE_WIDTH}`);
  	circle.setAttribute('r', `${CIRCLE_RADIUS + 1}`);
-@@ -122,7 +122,7 @@ function findLastIndex(nodes: ISCMHistoryItemGraphNode[], id: string): number {
+@@ -123,7 +123,7 @@ function findLastIndex(nodes: ISCMHistoryItemGraphNode[], id: string): number {
  }
  
  export function renderSCMHistoryItemGraph(historyItemViewModel: ISCMHistoryItemViewModel): SVGElement {
@@ -6445,6 +6457,41 @@ index 7d92b2b46fe..4e642ecb339 100644
  		} else {
  			const link = instantiationService.createInstance(Link, div, node, {
  				opener: async href => {
+diff --git a/src/vs/workbench/contrib/sessions/browser/chat/noAgentHostEmptyState.ts b/src/vs/workbench/contrib/sessions/browser/chat/noAgentHostEmptyState.ts
+index f03c2a243c6..66883414303 100644
+--- a/src/vs/workbench/contrib/sessions/browser/chat/noAgentHostEmptyState.ts
++++ b/src/vs/workbench/contrib/sessions/browser/chat/noAgentHostEmptyState.ts
+@@ -76,7 +76,7 @@ export class NoAgentHostEmptyState extends Disposable {
+ 			{ renderCodeSegments: true },
+ 			description
+ 		);
+-		description.appendChild(document.createTextNode(' '));
++		description.appendChild(dom.createTextNode(' '));
+ 		const learnMore = dom.append(description, $('a.no-agent-host-link')) as HTMLAnchorElement;
+ 		learnMore.textContent = localize('noAgentHost.learnMore', "Learn more");
+ 		learnMore.href = LEARN_MORE_URL;
+diff --git a/src/vs/workbench/contrib/sessions/browser/parts/sessionHeaderBar.ts b/src/vs/workbench/contrib/sessions/browser/parts/sessionHeaderBar.ts
+index 88e7b8a32b4..84950ca1066 100644
+--- a/src/vs/workbench/contrib/sessions/browser/parts/sessionHeaderBar.ts
++++ b/src/vs/workbench/contrib/sessions/browser/parts/sessionHeaderBar.ts
+@@ -7,7 +7,7 @@ import './media/chatCompositeBar.css';
+ import { IAction } from '../../../../../base/common/actions.js';
+ import { Emitter, Event } from '../../../../../base/common/event.js';
+ import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
+-import { $, addDisposableGenericMouseDownListener, addDisposableListener, addStandardDisposableListener, DisposableResizeObserver, EventHelper, EventType, getWindow, isMouseEvent } from '../../../../../base/browser/dom.js';
++import { $, addDisposableGenericMouseDownListener, addDisposableListener, addStandardDisposableListener, DisposableResizeObserver, EventHelper, EventType, getWindow, isMouseEvent, createElement } from '../../../../../base/browser/dom.js';
+ import { IconLabel } from '../../../../../base/browser/ui/iconLabel/iconLabel.js';
+ import { isEqual } from '../../../../../base/common/resources.js';
+ import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
+@@ -555,7 +555,7 @@ export class SessionHeaderBar extends Disposable {
+ 		// the user neither sees a blank field nor accidentally commits the fallback.
+ 		const fallbackTitle = this._getUntitledTitle();
+ 
+-		const input = document.createElement('input');
++		const input = createElement('input');
+ 		input.type = 'text';
+ 		input.className = 'chat-composite-bar-session-title-input';
+ 		input.value = initialTitle;
 diff --git a/src/vs/workbench/contrib/terminal/browser/terminalConfigurationService.ts b/src/vs/workbench/contrib/terminal/browser/terminalConfigurationService.ts
 index 385e1b055d1..60421352316 100644
 --- a/src/vs/workbench/contrib/terminal/browser/terminalConfigurationService.ts
@@ -6498,7 +6545,7 @@ index fbd8325319e..0f451889125 100644
  		}
  
 diff --git a/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts b/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
-index 9df611919c5..e54e943c5cd 100644
+index 39f3ad2fe0c..f27f2745f47 100644
 --- a/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
 +++ b/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
 @@ -420,7 +420,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
@@ -6510,7 +6557,7 @@ index 9df611919c5..e54e943c5cd 100644
  		this._wrapperElement.classList.add('terminal-wrapper');
  
  		this._widgetManager = this._register(instantiationService.createInstance(TerminalWidgetManager));
-@@ -1124,7 +1124,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
+@@ -1125,7 +1125,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
  			throw new Error('A container element needs to be set with `attachToElement` and be part of the DOM before calling `_open`');
  		}
  
@@ -6519,7 +6566,7 @@ index 9df611919c5..e54e943c5cd 100644
  		xtermHost.classList.add('terminal-xterm-host');
  		this._wrapperElement.appendChild(xtermHost);
  
-@@ -2640,7 +2640,7 @@ class TerminalInstanceDragAndDropController extends Disposable implements dom.ID
+@@ -2639,7 +2639,7 @@ class TerminalInstanceDragAndDropController extends Disposable implements dom.ID
  		}
  
  		if (!this._dropOverlay) {
@@ -6529,10 +6576,10 @@ index 9df611919c5..e54e943c5cd 100644
  		}
  
 diff --git a/src/vs/workbench/contrib/terminal/browser/terminalTabbedView.ts b/src/vs/workbench/contrib/terminal/browser/terminalTabbedView.ts
-index b58e3170ff1..a4710f8ddfe 100644
+index b3338384962..6c79fef738f 100644
 --- a/src/vs/workbench/contrib/terminal/browser/terminalTabbedView.ts
 +++ b/src/vs/workbench/contrib/terminal/browser/terminalTabbedView.ts
-@@ -229,7 +229,7 @@ export class TerminalTabbedView extends Disposable {
+@@ -232,7 +232,7 @@ export class TerminalTabbedView extends Disposable {
  	private _handleOnDidSashReset(): void {
  		// Calculate ideal size of list to display all text based on its contents
  		let idealWidth = TerminalTabsListSizes.WideViewMinimumWidth;
@@ -6683,7 +6730,7 @@ index 4cc216a4ae0..28d979693ca 100644
  		svg.append(leftArrow);
  
 diff --git a/src/vs/workbench/contrib/testing/browser/testingExplorerView.ts b/src/vs/workbench/contrib/testing/browser/testingExplorerView.ts
-index 0698b65c262..6561c1f9a6c 100644
+index 2bb9da99288..16613265af5 100644
 --- a/src/vs/workbench/contrib/testing/browser/testingExplorerView.ts
 +++ b/src/vs/workbench/contrib/testing/browser/testingExplorerView.ts
 @@ -1479,7 +1479,7 @@ class ErrorRenderer implements ITreeRenderer<TestTreeErrorMessage, FuzzyScore, I
@@ -6806,7 +6853,7 @@ index 43988949082..62b29b0b944 100644
  	}
  
 diff --git a/src/vs/workbench/contrib/webview/browser/webviewElement.ts b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
-index 1957f5d755f..2697c0d9827 100644
+index fd7e5764a25..1b34efda81e 100644
 --- a/src/vs/workbench/contrib/webview/browser/webviewElement.ts
 +++ b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
 @@ -4,7 +4,7 @@
@@ -6818,7 +6865,7 @@ index 1957f5d755f..2697c0d9827 100644
  import { parentOriginHash } from '../../../../base/browser/iframe.js';
  import { IMouseWheelEvent } from '../../../../base/browser/mouseEvent.js';
  import { CodeWindow } from '../../../../base/browser/window.js';
-@@ -425,7 +425,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+@@ -427,7 +427,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
  	private _createElement(options: WebviewOptions, _contentOptions: WebviewContentOptions) {
  		// Do not start loading the webview yet.
  		// Wait the end of the ctor when all listeners have been hooked up.
@@ -6828,10 +6875,10 @@ index 1957f5d755f..2697c0d9827 100644
  		element.className = `webview ${options.customClasses || ''}`;
  		element.sandbox.add('allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-pointer-lock', 'allow-downloads');
 diff --git a/src/vs/workbench/contrib/webviewPanel/browser/webviewEditor.ts b/src/vs/workbench/contrib/webviewPanel/browser/webviewEditor.ts
-index 60454c9c20e..10b24c0c22e 100644
+index 816bc7c4eef..016c8390ab5 100644
 --- a/src/vs/workbench/contrib/webviewPanel/browser/webviewEditor.ts
 +++ b/src/vs/workbench/contrib/webviewPanel/browser/webviewEditor.ts
-@@ -79,7 +79,7 @@ export class WebviewEditor extends EditorPane {
+@@ -80,7 +80,7 @@ export class WebviewEditor extends EditorPane {
  	}
  
  	protected createEditor(parent: HTMLElement): void {
@@ -6840,30 +6887,8 @@ index 60454c9c20e..10b24c0c22e 100644
  		this._element = element;
  		this._element.id = `webview-editor-element-${generateUuid()}`;
  		parent.appendChild(element);
-diff --git a/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcome.ts b/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcome.ts
-index d7e2205d060..41c3e178000 100644
---- a/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcome.ts
-+++ b/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcome.ts
-@@ -4,7 +4,7 @@
-  *--------------------------------------------------------------------------------------------*/
- 
- import './media/agentSessionsWelcome.css';
--import { $, addDisposableListener, append, clearNode, Dimension, getWindow, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
-+import { $, addDisposableListener, append, clearNode, createTextNode, Dimension, getWindow, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
- import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
- import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
- import { Toggle } from '../../../../base/browser/ui/toggle/toggle.js';
-@@ -300,7 +300,7 @@ export class AgentSessionsWelcomePage extends EditorPane {
- 		for (const entry of entries) {
- 			const button = append(container, $('button.agentSessionsWelcome-startEntry'));
- 			button.appendChild(renderIcon(entry.icon));
--			button.appendChild(document.createTextNode(entry.label));
-+			button.appendChild(createTextNode(entry.label));
- 			button.onclick = () => {
- 				this.telemetryService.publicLog2<AgentSessionsWelcomeActionEvent, AgentSessionsWelcomeActionClassification>(
- 					'agentSessionsWelcome.ActionExecuted',
 diff --git a/src/vs/workbench/contrib/welcomeWalkthrough/browser/walkThroughPart.ts b/src/vs/workbench/contrib/welcomeWalkthrough/browser/walkThroughPart.ts
-index 8691b2f7a37..1ec800a7370 100644
+index 2156c8cf079..64c02606cfb 100644
 --- a/src/vs/workbench/contrib/welcomeWalkthrough/browser/walkThroughPart.ts
 +++ b/src/vs/workbench/contrib/welcomeWalkthrough/browser/walkThroughPart.ts
 @@ -33,7 +33,7 @@ import { OS, OperatingSystem } from '../../../../base/common/platform.js';
@@ -6900,7 +6925,7 @@ index 8691b2f7a37..1ec800a7370 100644
 -			key.appendChild(document.createTextNode(label));
 +			key.appendChild(createTextNode(label));
  		});
- 		// eslint-disable-next-line no-restricted-syntax
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
  		const ifkeys = this.content.querySelectorAll('.if_shortcut[data-command]');
 @@ -457,7 +457,7 @@ export class WalkThroughPart extends EditorPane {
  			while (key.firstChild) {
@@ -6912,7 +6937,7 @@ index 8691b2f7a37..1ec800a7370 100644
  	}
  
 diff --git a/src/vs/workbench/contrib/workspace/browser/workspaceTrustEditor.ts b/src/vs/workbench/contrib/workspace/browser/workspaceTrustEditor.ts
-index 1f5152248c9..aeb449d1779 100644
+index c55e92906ae..3d77d35b058 100644
 --- a/src/vs/workbench/contrib/workspace/browser/workspaceTrustEditor.ts
 +++ b/src/vs/workbench/contrib/workspace/browser/workspaceTrustEditor.ts
 @@ -3,7 +3,7 @@
@@ -6924,7 +6949,7 @@ index 1f5152248c9..aeb449d1779 100644
  import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
  import { ButtonBar, IButton } from '../../../../base/browser/ui/button/button.js';
  import { IMessage, InputBox, MessageType } from '../../../../base/browser/ui/inputbox/inputBox.js';
-@@ -937,7 +937,7 @@ export class WorkspaceTrustEditor extends EditorPane {
+@@ -951,7 +951,7 @@ export class WorkspaceTrustEditor extends EditorPane {
  		const headerDescriptionActionsText = localize({ key: 'workspaceTrustEditorHeaderActions', comment: ['Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)'] }, "[Configure your settings]({0}) or [learn more](https://aka.ms/vscode-workspace-trust).", `command:workbench.trust.configure`);
  		for (const node of parseLinkedText(headerDescriptionActionsText).nodes) {
  			if (typeof node === 'string') {
@@ -6933,7 +6958,7 @@ index 1f5152248c9..aeb449d1779 100644
  			} else {
  				this.rerenderDisposables.add(this.instantiationService.createInstance(Link, headerDescriptionActions, { ...node, tabIndex: -1 }, {}));
  			}
-@@ -1189,7 +1189,7 @@ export class WorkspaceTrustEditor extends EditorPane {
+@@ -1203,7 +1203,7 @@ export class WorkspaceTrustEditor extends EditorPane {
  			const linkedText = parseLinkedText(limitation);
  			for (const node of linkedText.nodes) {
  				if (typeof node === 'string') {
@@ -6980,7 +7005,7 @@ index c59cb859b56..c0e3165ad3e 100644
  		iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
  		iframe.setAttribute('allow', 'usb; serial; hid; cross-origin-isolated; local-network-access;');
 diff --git a/src/vs/workbench/services/host/browser/browserHostService.ts b/src/vs/workbench/services/host/browser/browserHostService.ts
-index 6b77c8fc01f..22e5cc8088b 100644
+index 5fa5ac9f65a..2b5795f802d 100644
 --- a/src/vs/workbench/services/host/browser/browserHostService.ts
 +++ b/src/vs/workbench/services/host/browser/browserHostService.ts
 @@ -15,7 +15,7 @@ import { whenEditorClosed } from '../../../browser/editor.js';
@@ -7011,18 +7036,18 @@ index 6b77c8fc01f..22e5cc8088b 100644
  			canvas.height = video.videoHeight;
  
 diff --git a/src/vs/workbench/test/browser/componentFixtures/chat/renderChatInput.ts b/src/vs/workbench/test/browser/componentFixtures/chat/renderChatInput.ts
-index e00f2285108..d8dcbb9cee1 100644
+index fe8ef36c2d4..35f4cef3d1e 100644
 --- a/src/vs/workbench/test/browser/componentFixtures/chat/renderChatInput.ts
 +++ b/src/vs/workbench/test/browser/componentFixtures/chat/renderChatInput.ts
-@@ -46,6 +46,7 @@ import { IVoiceSessionController } from '../../../../contrib/chat/browser/voiceC
- import { IMicCaptureService } from '../../../../contrib/chat/browser/voiceClient/micCaptureService.js';
- import { ITtsPlaybackService } from '../../../../contrib/chat/browser/voiceClient/ttsPlaybackService.js';
+@@ -48,6 +48,7 @@ import { ITtsPlaybackService } from '../../../../contrib/chat/browser/voiceClien
  import { ChatSpeechToTextState, IChatSpeechToTextService } from '../../../../contrib/chat/browser/speechToText/chatSpeechToTextService.js';
+ import { PlaceholderTextContribution } from '../../../../../editor/contrib/placeholderText/browser/placeholderTextContribution.js';
+ import '../../../../../editor/contrib/placeholderText/browser/placeholderText.css';
 +import { createElement } from '../../../../../base/browser/dom.js';
  
  /** Room above the input for the pet, which stands outside it. */
  const PET_HEADROOM = 64;
-@@ -278,7 +279,7 @@ export async function renderChatInput(context: ComponentFixtureContext, fixtureO
+@@ -281,7 +282,7 @@ export async function renderChatInput(context: ComponentFixtureContext, fixtureO
  		container.style.paddingTop = `${PET_HEADROOM}px`;
  	}
  
@@ -7032,7 +7057,7 @@ index e00f2285108..d8dcbb9cee1 100644
  	container.appendChild(session);
  
 diff --git a/src/vs/workbench/test/browser/workbenchTestServices.ts b/src/vs/workbench/test/browser/workbenchTestServices.ts
-index 771ca744619..dbeef4e8823 100644
+index 71ed02512f3..c046c83172e 100644
 --- a/src/vs/workbench/test/browser/workbenchTestServices.ts
 +++ b/src/vs/workbench/test/browser/workbenchTestServices.ts
 @@ -4,7 +4,7 @@
@@ -7044,7 +7069,7 @@ index 771ca744619..dbeef4e8823 100644
  import { Direction, IViewSize } from '../../../base/browser/ui/grid/grid.js';
  import { mainWindow } from '../../../base/browser/window.js';
  import { timeout } from '../../../base/common/async.js';
-@@ -1746,7 +1746,7 @@ export class TestEditorParts extends EditorParts {
+@@ -1785,7 +1785,7 @@ export class TestEditorParts extends EditorParts {
  export async function createEditorParts(instantiationService: IInstantiationService, disposables: DisposableStore): Promise<TestEditorParts> {
  	const parts = instantiationService.createInstance(TestEditorParts);
  	const part = disposables.add(parts).testMainPart;

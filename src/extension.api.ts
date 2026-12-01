@@ -6,7 +6,6 @@
 /// <reference path="../vscode/src/vscode-dts/vscode.d.ts" />
 
 import * as extHostTypes from 'vs/workbench/api/common/extHostTypes'
-import * as extHostGitHub from 'vs/workbench/api/common/extHostGitHub'
 import * as errors from 'vs/base/common/errors'
 import * as files from 'vs/platform/files/common/files'
 import type * as vscode from 'vscode'
@@ -64,7 +63,6 @@ const api: typeof vscode = {
   chat: createProxy('chat'),
   speech: createProxy('speech'),
   lm: createProxy('lm'),
-  github: createProxy('github'),
 
   // types
   Breakpoint: extHostTypes.Breakpoint,
@@ -141,7 +139,6 @@ const api: typeof vscode = {
   FoldingRange: extHostTypes.FoldingRange,
   FoldingRangeKind: extHostTypes.FoldingRangeKind,
   FunctionBreakpoint: extHostTypes.FunctionBreakpoint,
-  GitHubError: extHostGitHub.GitHubError,
   InlineCompletionItem: extHostTypes.InlineSuggestion,
   InlineCompletionList: extHostTypes.InlineSuggestionList,
   Hover: extHostTypes.Hover,
@@ -176,6 +173,8 @@ const api: typeof vscode = {
   SnippetString: extHostTypes.SnippetString,
   SourceBreakpoint: extHostTypes.SourceBreakpoint,
   StandardTokenType: extHostTypes.StandardTokenType,
+  StructuralDiffClassification: extHostTypes.StructuralDiffClassification,
+  StructuralDiffTag: extHostTypes.StructuralDiffTag,
   StatusBarAlignment: extHostTypes.StatusBarAlignment,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   SymbolInformation: <any>extHostTypes.SymbolInformation,

@@ -9,12 +9,12 @@ extensionHost.base.contribution, so they can be loaded only when needed.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- .../extensionHost.base.contribution.ts        |  91 +++++++++++++++
+ .../extensionHost.base.contribution.ts        |  92 +++++++++++++++
  .../extensionHost.chat.contribution.ts        |  17 +++
- .../api/browser/extensionHost.contribution.ts | 107 +-----------------
+ .../api/browser/extensionHost.contribution.ts | 108 +-----------------
  .../browser/extensionHost.mcp.contribution.ts |   7 ++
  .../extensionHost.notebook.contribution.ts    |  11 ++
- 5 files changed, 130 insertions(+), 103 deletions(-)
+ 5 files changed, 131 insertions(+), 104 deletions(-)
  create mode 100644 src/vs/workbench/api/browser/extensionHost.base.contribution.ts
  create mode 100644 src/vs/workbench/api/browser/extensionHost.chat.contribution.ts
  create mode 100644 src/vs/workbench/api/browser/extensionHost.mcp.contribution.ts
@@ -22,10 +22,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 
 diff --git a/src/vs/workbench/api/browser/extensionHost.base.contribution.ts b/src/vs/workbench/api/browser/extensionHost.base.contribution.ts
 new file mode 100644
-index 00000000000..fa0c78039f9
+index 00000000000..10b3580b56e
 --- /dev/null
 +++ b/src/vs/workbench/api/browser/extensionHost.base.contribution.ts
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,92 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Microsoft Corporation. All rights reserved.
 + *  Licensed under the MIT License. See License.txt in the project root for license information.
@@ -78,6 +78,7 @@ index 00000000000..fa0c78039f9
 +import './mainThreadDocumentDiff.js';
 +import './mainThreadQuickOpen.js';
 +import './mainThreadRemoteConnectionData.js';
++import './mainThreadRemoteAgentHosts.js';
 +import './mainThreadSaveParticipant.js';
 +import './mainThreadSpeech.js';
 +import './mainThreadEditSessionIdentityParticipant.js';
@@ -141,10 +142,10 @@ index 00000000000..aba083534fc
 +import './mainThreadChatInputNotification.js';
 +import './mainThreadChatSessions.js';
 diff --git a/src/vs/workbench/api/browser/extensionHost.contribution.ts b/src/vs/workbench/api/browser/extensionHost.contribution.ts
-index fd9989e9876..93e9b81f389 100644
+index 5ada0f1551f..93e9b81f389 100644
 --- a/src/vs/workbench/api/browser/extensionHost.contribution.ts
 +++ b/src/vs/workbench/api/browser/extensionHost.contribution.ts
-@@ -3,106 +3,7 @@
+@@ -3,107 +3,7 @@
   *  Licensed under the MIT License. See License.txt in the project root for license information.
   *--------------------------------------------------------------------------------------------*/
  
@@ -200,6 +201,7 @@ index fd9989e9876..93e9b81f389 100644
 -import './mainThreadDocumentDiff.js';
 -import './mainThreadQuickOpen.js';
 -import './mainThreadRemoteConnectionData.js';
+-import './mainThreadRemoteAgentHosts.js';
 -import './mainThreadSaveParticipant.js';
 -import './mainThreadSpeech.js';
 -import './mainThreadEditSessionIdentityParticipant.js';

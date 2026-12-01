@@ -8,15 +8,15 @@ Subject: [PATCH] fix: remove webview hash verification
  1 file changed, 2 insertions(+), 30 deletions(-)
 
 diff --git a/src/vs/workbench/contrib/webview/browser/pre/index.html b/src/vs/workbench/contrib/webview/browser/pre/index.html
-index ef8e3730e12..4a951ca5e54 100644
+index ef004efb0f2..f5501a4e84e 100644
 --- a/src/vs/workbench/contrib/webview/browser/pre/index.html
 +++ b/src/vs/workbench/contrib/webview/browser/pre/index.html
 @@ -5,7 +5,7 @@
  	<meta charset="UTF-8">
  
  	<meta http-equiv="Content-Security-Policy"
--		content="default-src 'none'; script-src 'sha256-70wR9Vh67plqEIvpIBaL+MLOyMy5j7gbt43dhxOTz9w=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
-+		content="default-src 'none'; script-src 'sha256-lsEIaBk833/V223Vw/Yx9FNZeSCiQRMtzMmidPmCYSQ=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
+-		content="default-src 'none'; script-src 'sha256-uBearQopHLSXysZb9/wyU2E5n6aHe/41SJ/13LAacuM=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
++		content="default-src 'none'; script-src 'sha256-oVR4Y1vQBSFM7g4viPFv49AeHK7gIG94azZgp2unzA4=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
  
  	<!-- Disable pinch zooming -->
  	<meta name="viewport"

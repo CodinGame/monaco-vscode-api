@@ -76,19 +76,12 @@ export async function startup(instantiationService: IInstantiationService): Prom
       setBaseLayerHoverDelegate(accessor.get(IHoverService))
     }
 
-    const lifecycleService = accessor.get(ILifecycleService)
-
     if (!workbenchHooksDisabled) {
       Registry.as<IWorkbenchContributionsRegistry>(WorkbenchExtensions.Workbench).start(accessor)
       Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor)
     }
 
     await Promise.all(serviceInitializeParticipants.map((participant) => participant(accessor)))
-
-    if (!workbenchHooksDisabled) {
-      // Signal to lifecycle that services are set
-      lifecycleService.phase = LifecyclePhase.Ready
-    }
   })
 
   serviceInitializedBarrier.open()
@@ -99,6 +92,11 @@ export async function startup(instantiationService: IInstantiationService): Prom
       onRenderWorkbench((accessor) => {
         accessor.get(IInstantiationService).createInstance(WorkbenchContextKeysHandler)
       })
+
+      // Signal to lifecycle that services are set
+      // It's done synchronously right before the layout, like in VSCode: the contributions of the `Ready` phase
+      // are only instantiated after, so they can rely on the workbench layout
+      accessor.get(ILifecycleService).phase = LifecyclePhase.Ready
     }
 
     layoutEmitter.fire(accessor)

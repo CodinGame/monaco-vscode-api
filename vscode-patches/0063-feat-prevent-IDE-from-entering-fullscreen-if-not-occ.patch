@@ -7,16 +7,16 @@ Subject: [PATCH] feat: prevent IDE from entering fullscreen if not occupying
 ---
  src/vs/base/browser/dom.ts                    | 34 ++++++++++++++++---
  src/vs/sessions/browser/workbench.ts          |  5 +--
- src/vs/workbench/browser/layout.ts            | 19 ++++++-----
+ src/vs/workbench/browser/layout.ts            | 13 +++----
  src/vs/workbench/browser/web.main.ts          |  2 +-
  .../host/browser/browserHostService.ts        |  2 +-
- 5 files changed, 44 insertions(+), 18 deletions(-)
+ 5 files changed, 41 insertions(+), 15 deletions(-)
 
 diff --git a/src/vs/base/browser/dom.ts b/src/vs/base/browser/dom.ts
-index 8f9b672a207..e98a6f1a774 100644
+index 6ef300c1696..655d0454839 100644
 --- a/src/vs/base/browser/dom.ts
 +++ b/src/vs/base/browser/dom.ts
-@@ -1071,6 +1071,28 @@ export function getActiveElement(_document = getActiveDocument()): Element | nul
+@@ -1174,6 +1174,28 @@ export function getActiveElement(_document = getActiveDocument()): Element | nul
  	return result;
  }
  
@@ -45,7 +45,7 @@ index 8f9b672a207..e98a6f1a774 100644
  export function getRootContainer(element: Element) {
  	let container: Node = element.getRootNode();
  	if (container instanceof Document) {
-@@ -1903,11 +1925,11 @@ export interface IDetectedFullscreen {
+@@ -2009,11 +2031,11 @@ export interface IDetectedFullscreen {
  	guess: boolean;
  }
  
@@ -60,7 +60,7 @@ index 8f9b672a207..e98a6f1a774 100644
  		return { mode: DetectedFullscreenMode.DOCUMENT, guess: false };
  	}
  
-@@ -1916,7 +1938,9 @@ export function detectFullscreen(targetWindow: Window): IDetectedFullscreen | nu
+@@ -2022,7 +2044,9 @@ export function detectFullscreen(targetWindow: Window): IDetectedFullscreen | nu
  	// height and comparing that to window height, we can guess
  	// it though.
  
@@ -71,7 +71,7 @@ index 8f9b672a207..e98a6f1a774 100644
  		// if the height of the window matches the screen height, we can
  		// safely assume that the browser is fullscreen because no browser
  		// chrome is taking height away (e.g. like toolbars).
-@@ -1925,7 +1949,7 @@ export function detectFullscreen(targetWindow: Window): IDetectedFullscreen | nu
+@@ -2031,7 +2055,7 @@ export function detectFullscreen(targetWindow: Window): IDetectedFullscreen | nu
  
  	if (platform.isMacintosh || platform.isLinux) {
  		// macOS and Linux do not properly report `innerHeight`, only Windows does
@@ -81,19 +81,19 @@ index 8f9b672a207..e98a6f1a774 100644
  			// only guess that we are in fullscreen. It is also possible that
  			// the user has turned off taskbars in the OS and the browser is
 diff --git a/src/vs/sessions/browser/workbench.ts b/src/vs/sessions/browser/workbench.ts
-index 1484f409042..b085376754e 100644
+index 0de960a6531..53ae59ab7af 100644
 --- a/src/vs/sessions/browser/workbench.ts
 +++ b/src/vs/sessions/browser/workbench.ts
 @@ -9,7 +9,7 @@ import './media/workbench.css';
  import './media/phoneLayout.css';
- import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../base/common/lifecycle.js';
+ import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../base/common/lifecycle.js';
  import { Emitter, Event, setGlobalLeakWarningThreshold } from '../../base/common/event.js';
--import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, getActiveDocument, getActiveElement, getClientArea, getWindow, getWindowId, getWindows, IDimension, isAncestorUsingFlowTo, isHTMLElement, size, Dimension, runWhenWindowIdle } from '../../base/browser/dom.js';
-+import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, getActiveDocument, getActiveElement, getClientArea, getWindow, getWindowId, getWindows, IDimension, isAncestorUsingFlowTo, isHTMLElement, size, Dimension, runWhenWindowIdle, getFullscreenElement } from '../../base/browser/dom.js';
+-import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, getActiveDocument, getActiveElement, getClientArea, getWindow, getWindowId, getWindows, IDimension, isAncestorUsingFlowTo, isHTMLElement, size, Dimension, runWhenWindowIdle, scheduleAtNextAnimationFrame } from '../../base/browser/dom.js';
++import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, getActiveDocument, getActiveElement, getClientArea, getWindow, getWindowId, getWindows, IDimension, isAncestorUsingFlowTo, isHTMLElement, size, Dimension, runWhenWindowIdle, scheduleAtNextAnimationFrame, getFullscreenElement } from '../../base/browser/dom.js';
  import { DeferredPromise, RunOnceScheduler } from '../../base/common/async.js';
  import { isFullscreen, onDidChangeFullscreen, isChrome, isFirefox, isSafari } from '../../base/browser/browser.js';
  import { mark } from '../../base/common/performance.js';
-@@ -1915,8 +1915,9 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -2097,8 +2097,9 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  	private _previousViewportClass: string | undefined;
  
  	layout(): void {
@@ -105,35 +105,24 @@ index 1484f409042..b085376754e 100644
  
  		// Update viewport classification and toggle mobile CSS classes
 diff --git a/src/vs/workbench/browser/layout.ts b/src/vs/workbench/browser/layout.ts
-index 6f36331ccba..99c2d537ec9 100644
+index a94e0d52b63..2096f5466b6 100644
 --- a/src/vs/workbench/browser/layout.ts
 +++ b/src/vs/workbench/browser/layout.ts
-@@ -3,11 +3,16 @@
-  *  Licensed under the MIT License. See License.txt in the project root for license information.
-  *--------------------------------------------------------------------------------------------*/
- 
-+import { isFullscreen, isWCOEnabled, onDidChangeFullscreen } from '../../base/browser/browser.js';
-+import { addDisposableListener, computeScreenAwareSize, Dimension, EventType, getActiveDocument, getActiveElement, getActiveWindow, getClientArea, getFullscreenElement, getWindow, getWindowId, getWindows, IDimension, isActiveDocument, isAncestorUsingFlowTo, size } from '../../base/browser/dom.js';
+@@ -7,8 +7,12 @@ import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposa
+ import { Event, Emitter } from '../../base/common/event.js';
+ import { onUnexpectedError } from '../../base/common/errors.js';
+ import { alert } from '../../base/browser/ui/aria/aria.js';
+-import { EventType, addDisposableListener, getClientArea, size, IDimension, isAncestorUsingFlowTo, computeScreenAwareSize, getActiveDocument, getWindows, getActiveWindow, isActiveDocument, getWindow, getWindowId, getActiveElement, Dimension, isHTMLElement } from '../../base/browser/dom.js';
++import { EventType, addDisposableListener, getClientArea, size, IDimension, isAncestorUsingFlowTo, computeScreenAwareSize, getActiveDocument, getWindows, getActiveWindow, isActiveDocument, getWindow, getWindowId, getActiveElement, Dimension, isHTMLElement, getFullscreenElement } from '../../base/browser/dom.js';
+ import { onDidChangeFullscreen, isFullscreen, isWCOEnabled } from '../../base/browser/browser.js';
 +import { setContainerElement } from '../../base/browser/domStylesheets.js';
-+import { Direction, ISerializableView, ISerializedGrid, ISerializedLeafNode, ISerializedNode, IViewSize, Orientation, SerializableGrid, Sizing } from '../../base/browser/ui/grid/grid.js';
 +import { CodeWindow, mainWindow } from '../../base/browser/window.js';
 +import { coalesce } from '../../base/common/arrays.js';
 +import { DeferredPromise, Promises } from '../../base/common/async.js';
-+import { Emitter, Event } from '../../base/common/event.js';
- import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../base/common/lifecycle.js';
--import { Event, Emitter } from '../../base/common/event.js';
- import { alert } from '../../base/browser/ui/aria/aria.js';
--import { EventType, addDisposableListener, getClientArea, size, IDimension, isAncestorUsingFlowTo, computeScreenAwareSize, getActiveDocument, getWindows, getActiveWindow, isActiveDocument, getWindow, getWindowId, getActiveElement, Dimension } from '../../base/browser/dom.js';
--import { onDidChangeFullscreen, isFullscreen, isWCOEnabled } from '../../base/browser/browser.js';
  import { isWindows, isLinux, isMacintosh, isWeb, isIOS } from '../../base/common/platform.js';
  import { EditorInputCapabilities, GroupIdentifier, isResourceEditorInput, IUntypedEditorInput, pathsToEditors } from '../common/editor.js';
  import { SidebarPart } from './parts/sidebar/sidebarPart.js';
-@@ -25,12 +30,10 @@ import { IHostService } from '../services/host/browser/host.js';
- import { IBrowserWorkbenchEnvironmentService } from '../services/environment/browser/environmentService.js';
- import { IEditorService } from '../services/editor/common/editorService.js';
- import { EditorGroupLayout, GroupActivationReason, GroupOrientation, GroupsOrder, IEditorGroupsService } from '../services/editor/common/editorGroupsService.js';
--import { SerializableGrid, ISerializableView, ISerializedGrid, Orientation, ISerializedNode, ISerializedLeafNode, Direction, IViewSize, Sizing } from '../../base/browser/ui/grid/grid.js';
- import { Part } from './part.js';
+@@ -32,7 +36,6 @@ import { Part, relayoutWorkbenchParts, updateSashEndpoints } from './part.js';
  import { IStatusbarService } from '../services/statusbar/browser/statusbar.js';
  import { IFileService } from '../../platform/files/common/files.js';
  import { isCodeEditor } from '../../editor/browser/editorBrowser.js';
@@ -141,7 +130,7 @@ index 6f36331ccba..99c2d537ec9 100644
  import { assertReturnsDefined } from '../../base/common/types.js';
  import { INotificationService, NotificationsFilter } from '../../platform/notification/common/notification.js';
  import { IThemeService } from '../../platform/theme/common/themeService.js';
-@@ -43,15 +46,12 @@ import { DiffEditorInput } from '../common/editor/diffEditorInput.js';
+@@ -48,15 +51,12 @@ import { DiffEditorInput } from '../common/editor/diffEditorInput.js';
  import { mark } from '../../base/common/performance.js';
  import { IExtensionService } from '../services/extensions/common/extensions.js';
  import { ILogService } from '../../platform/log/common/log.js';
@@ -157,7 +146,7 @@ index 6f36331ccba..99c2d537ec9 100644
  
  //#region Layout Implementation
  
-@@ -1755,7 +1755,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
+@@ -1883,7 +1883,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
  
  	layout(): void {
  		if (!this.disposed) {
@@ -181,7 +170,7 @@ index 6ddf8a17f6b..3321ec37c39 100644
  
  	async open(): Promise<IWorkbench> {
 diff --git a/src/vs/workbench/services/host/browser/browserHostService.ts b/src/vs/workbench/services/host/browser/browserHostService.ts
-index 23f826cbce8..594c61d43b0 100644
+index 19db895f9e4..30f648da684 100644
 --- a/src/vs/workbench/services/host/browser/browserHostService.ts
 +++ b/src/vs/workbench/services/host/browser/browserHostService.ts
 @@ -227,7 +227,7 @@ export class BrowserHostService extends Disposable implements IHostService {

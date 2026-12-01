@@ -19,17 +19,14 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  .../chat/common/chatImageExtraction.ts        | 31 ++---------------
  .../common/tools/builtinTools/editFileTool.ts |  5 +--
  .../chat/common/tools/builtinTools/toolIds.ts |  9 +++++
- .../chat/common/tools/builtinTools/tools.ts   |  2 +-
+ .../chat/common/tools/builtinTools/tools.ts   |  3 +-
  .../contrib/scm/browser/scm.contribution.ts   |  2 +-
  .../workbench/contrib/scm/browser/scmInput.ts |  2 +-
  .../browser/searchTreeModel/searchResult.ts   |  8 ++---
  .../contrib/search/browser/searchView.ts      |  9 +++--
  .../tasks/browser/abstractTaskService.ts      |  2 +-
  .../terminal/browser/xterm/decorationAddon.ts |  4 ++-
- .../browser/agentSessionsWelcome.ts           |  4 +--
- .../browser/agentSessionsWelcomeInput.ts      |  1 +
- .../browser/gettingStarted.contribution.ts    |  4 +--
- 17 files changed, 74 insertions(+), 49 deletions(-)
+ 14 files changed, 70 insertions(+), 45 deletions(-)
  create mode 100644 src/vs/workbench/contrib/chat/common/chatImageBuffer.ts
  create mode 100644 src/vs/workbench/contrib/chat/common/tools/builtinTools/toolIds.ts
 
@@ -48,7 +45,7 @@ index 8c21a01651b..8ae6b607f8a 100644
  import { checkProposedApiEnabled, isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
  import { Dto, SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
 diff --git a/src/vs/workbench/api/common/extHostTypeConverters.ts b/src/vs/workbench/api/common/extHostTypeConverters.ts
-index 34984295692..79731d34b42 100644
+index 84fafc0411e..cba40d5a69c 100644
 --- a/src/vs/workbench/api/common/extHostTypeConverters.ts
 +++ b/src/vs/workbench/api/common/extHostTypeConverters.ts
 @@ -46,7 +46,7 @@ import { IChatRequestModeInstructions } from '../../contrib/chat/common/model/ch
@@ -194,17 +191,25 @@ index 00000000000..91daae1fb40
 +export const InternalEditToolId = 'vscode_editFile_internal';
 +export const InternalFetchWebPageToolId = 'vscode_fetchWebPage_internal';
 diff --git a/src/vs/workbench/contrib/chat/common/tools/builtinTools/tools.ts b/src/vs/workbench/contrib/chat/common/tools/builtinTools/tools.ts
-index 4a711c404fa..bec1c893d6e 100644
+index bddc2e7bb81..0dcc08ec781 100644
 --- a/src/vs/workbench/contrib/chat/common/tools/builtinTools/tools.ts
 +++ b/src/vs/workbench/contrib/chat/common/tools/builtinTools/tools.ts
-@@ -104,4 +104,4 @@ export class BuiltinToolsContribution extends Disposable implements IWorkbenchCo
+@@ -20,6 +20,7 @@ import { RunSubagentTool } from './runSubagentTool.js';
+ import { SetArtifactsTool, SetArtifactsToolData } from './setArtifactsTool.js';
+ import { SetArtifactRulesTool, SetArtifactRulesToolData } from './setArtifactRulesTool.js';
+ import { TaskCompleteTool, TaskCompleteToolData } from './taskCompleteTool.js';
++import { InternalFetchWebPageToolId } from './toolIds.js';
+ 
+ export class BuiltinToolsContribution extends Disposable implements IWorkbenchContribution {
+ 
+@@ -115,4 +116,4 @@ export class BuiltinToolsContribution extends Disposable implements IWorkbenchCo
  	}
  }
  
 -export const InternalFetchWebPageToolId = 'vscode_fetchWebPage_internal';
-+export { InternalFetchWebPageToolId } from './toolIds.js';
++export { InternalFetchWebPageToolId };
 diff --git a/src/vs/workbench/contrib/scm/browser/scm.contribution.ts b/src/vs/workbench/contrib/scm/browser/scm.contribution.ts
-index 22920b5f2d1..d910ffa1c82 100644
+index 3b44bc37170..65d55f44093 100644
 --- a/src/vs/workbench/contrib/scm/browser/scm.contribution.ts
 +++ b/src/vs/workbench/contrib/scm/browser/scm.contribution.ts
 @@ -40,7 +40,7 @@ import { SCMAccessibilityHelp } from './scmAccessibilityHelp.js';
@@ -256,7 +261,7 @@ index c55c9aa68da..7cba78cd0ef 100644
  
  		this._id = SEARCH_RESULT_PREFIX + Date.now().toString();
 diff --git a/src/vs/workbench/contrib/search/browser/searchView.ts b/src/vs/workbench/contrib/search/browser/searchView.ts
-index cd44270eb87..9f200dd318f 100644
+index 164d061b346..b557547e627 100644
 --- a/src/vs/workbench/contrib/search/browser/searchView.ts
 +++ b/src/vs/workbench/contrib/search/browser/searchView.ts
 @@ -55,7 +55,8 @@ import { IViewPaneOptions, ViewPane } from '../../../browser/parts/views/viewPan
@@ -269,7 +274,7 @@ index cd44270eb87..9f200dd318f 100644
  import { ExcludePatternInputWidget, IncludePatternInputWidget } from './patternInputWidget.js';
  import { IFindInFilesArgs } from './searchActionsBase.js';
  import { searchDetailsIcon } from './searchIcons.js';
-@@ -2269,13 +2270,15 @@ export class SearchView extends ViewPane {
+@@ -2272,13 +2273,15 @@ export class SearchView extends ViewPane {
  			return;
  		}
  
@@ -288,10 +293,10 @@ index cd44270eb87..9f200dd318f 100644
  						// Ensure that the editor widget is binded. If if is, then this should return immediately.
  						// Otherwise, it will bind the widget.
 diff --git a/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts b/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts
-index fe75a38a2e4..b9609763842 100644
+index b51d81cb128..f70b5782d03 100644
 --- a/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts
 +++ b/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts
-@@ -85,7 +85,7 @@ import { IPathService } from '../../../services/path/common/pathService.js';
+@@ -86,7 +86,7 @@ import { IPathService } from '../../../services/path/common/pathService.js';
  import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
  import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
  import { IViewsService } from '../../../services/views/common/viewsService.js';
@@ -301,7 +306,7 @@ index fe75a38a2e4..b9609763842 100644
  import { IChatService } from '../../chat/common/chatService/chatService.js';
  import { configureTaskIcon, isWorkspaceFolder, ITaskQuickPickEntry, QUICKOPEN_DETAIL_CONFIG, QUICKOPEN_SKIP_CONFIG, TaskQuickPick } from './taskQuickPick.js';
 diff --git a/src/vs/workbench/contrib/terminal/browser/xterm/decorationAddon.ts b/src/vs/workbench/contrib/terminal/browser/xterm/decorationAddon.ts
-index 0294c9fae45..a7edf1caadc 100644
+index cbeb197c40d..5ab3e0c846a 100644
 --- a/src/vs/workbench/contrib/terminal/browser/xterm/decorationAddon.ts
 +++ b/src/vs/workbench/contrib/terminal/browser/xterm/decorationAddon.ts
 @@ -29,7 +29,7 @@ import { MarkdownString } from '../../../../../base/common/htmlContent.js';
@@ -322,59 +327,3 @@ index 0294c9fae45..a7edf1caadc 100644
  					terminalContext = this._instantiationService.createInstance(TerminalContext, getTerminalUri(parsedUri.workspaceId, parsedUri.instanceId!, undefined, command.id));
  				}
  
-diff --git a/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcome.ts b/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcome.ts
-index 41c3e178000..be53236e28e 100644
---- a/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcome.ts
-+++ b/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcome.ts
-@@ -42,7 +42,7 @@ import { ACTION_ID_NEW_CHAT } from '../../chat/browser/actions/chatActions.js';
- import { IAgentSessionsService } from '../../chat/browser/agentSessions/agentSessionsService.js';
- import { AgentSessionProviders, AgentSessionTarget } from '../../chat/browser/agentSessions/agentSessions.js';
- import { IAgentSession } from '../../chat/browser/agentSessions/agentSessionsModel.js';
--import { AgentSessionsWelcomeEditorOptions, AgentSessionsWelcomeInput, AgentSessionsWelcomeWorkspaceKind } from './agentSessionsWelcomeInput.js';
-+import { AgentSessionsWelcomeEditorOptions, AgentSessionsWelcomeInput, AgentSessionsWelcomeWorkspaceKind, agentSessionsWelcomeCommandId } from './agentSessionsWelcomeInput.js';
- import { IChatService } from '../../chat/common/chatService/chatService.js';
- import { IChatModel } from '../../chat/common/model/chatModel.js';
- import { ChatViewId, IChatWidgetService, ISessionTypePickerDelegate, IWorkspacePickerDelegate, IWorkspacePickerItem } from '../../chat/browser/chat.js';
-@@ -129,7 +129,7 @@ type AgentSessionsWelcomeActionEvent = {
- export class AgentSessionsWelcomePage extends EditorPane {
- 
- 	static readonly ID = 'agentSessionsWelcomePage';
--	static readonly COMMAND_ID = 'workbench.action.openAgentSessionsWelcome';
-+	static readonly COMMAND_ID = agentSessionsWelcomeCommandId;
- 
- 	private container!: HTMLElement;
- 	private contentContainer!: HTMLElement;
-diff --git a/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcomeInput.ts b/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcomeInput.ts
-index 4057dedfa68..de88c08b6ee 100644
---- a/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcomeInput.ts
-+++ b/src/vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcomeInput.ts
-@@ -11,6 +11,7 @@ import { IUntypedEditorInput } from '../../../common/editor.js';
- import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
- 
- export const agentSessionsWelcomeInputTypeId = 'workbench.editors.agentSessionsWelcomeInput';
-+export const agentSessionsWelcomeCommandId = 'workbench.action.openAgentSessionsWelcome';
- export type AgentSessionsWelcomeInitiator = 'startup' | 'command';
- export type AgentSessionsWelcomeWorkspaceKind = 'empty' | 'folder' | 'workspace';
- 
-diff --git a/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts b/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts
-index 3b7104cd51e..11d58b3d12f 100644
---- a/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts
-+++ b/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.contribution.ts
-@@ -32,7 +32,7 @@ import { Categories } from '../../../../platform/action/common/actionCommonCateg
- import { DisposableStore } from '../../../../base/common/lifecycle.js';
- import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
- import { GettingStartedAccessibleView } from './gettingStartedAccessibleView.js';
--import { AgentSessionsWelcomePage } from '../../welcomeAgentSessions/browser/agentSessionsWelcome.js';
-+import { agentSessionsWelcomeCommandId } from '../../welcomeAgentSessions/browser/agentSessionsWelcomeInput.js';
- import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
- import './gettingStartedService._contribution.js';
- 
-@@ -72,7 +72,7 @@ registerAction2(class extends Action2 {
- 
- 		// If no specific walkthrough is requested and agent sessions welcome is preferred, open that instead
- 		if (!walkthroughID && !chatEntitlementService.sentiment.hidden && configurationService.getValue<string>('workbench.startupEditor') === 'agentSessionsWelcomePage') {
--			commandService.executeCommand(AgentSessionsWelcomePage.COMMAND_ID);
-+			commandService.executeCommand(agentSessionsWelcomeCommandId);
- 			return;
- 		} else {
- 			if (walkthroughID) {

@@ -8,15 +8,15 @@ Subject: [PATCH] fix: ignore @vscode/tree-sitter-wasm until MS fixes it
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/build/gulpfile.editor.ts b/build/gulpfile.editor.ts
-index e3f70854d4b..64d2ad15c91 100644
+index 3cddcc10d78..d82eb95e1e0 100644
 --- a/build/gulpfile.editor.ts
 +++ b/build/gulpfile.editor.ts
-@@ -63,7 +63,7 @@ const extractEditorSrcTask = task.define('extract-editor-src', () => {
+@@ -65,7 +65,7 @@ const extractEditorSrcTask = task.define('extract-editor-src', () => {
  			'vs/base/common/marked/marked.js',
  		],
  		shakeLevel: 2, // 0-Files, 1-InnerFile, 2-ClassMembers
 -		importIgnorePattern: /\.css$/,
 +		importIgnorePattern: /\.css$|^@vscode\//,
+ 		transformSource: (fileName, contents) => applyMonacoConditionals(contents, fileName),
  		destRoot: path.join(root, 'out-editor-src'),
  		tsOutDir: '../out-monaco-editor-core/esm/vs',
- 	});

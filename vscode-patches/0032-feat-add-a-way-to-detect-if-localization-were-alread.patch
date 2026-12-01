@@ -8,7 +8,7 @@ Subject: [PATCH] feat: add a way to detect if localization were already used
  1 file changed, 7 insertions(+)
 
 diff --git a/src/vs/nls.ts b/src/vs/nls.ts
-index 67be26a0114..519e972adff 100644
+index 937a0f07166..9ae3e6979dc 100644
 --- a/src/vs/nls.ts
 +++ b/src/vs/nls.ts
 @@ -52,6 +52,12 @@ function _format(message: string, args: (string | number | boolean | undefined |

@@ -9,12 +9,12 @@ Subject: [PATCH] refactor: split some modules to be able to import them
  .../parts/editor/editor.contribution.ts       |   3 +-
  .../files/browser/fileCommands._save.ts       | 254 +++++++
  .../contrib/files/browser/fileCommands.ts     | 297 +-------
- .../files.contribution._configuration.ts      | 313 ++++++++
- .../browser/files.contribution._editorPane.ts |  93 +++
- .../browser/files.contribution._explorer.ts   | 295 ++++++++
+ .../files.contribution._configuration.ts      | 324 ++++++++
+ .../browser/files.contribution._editorPane.ts | 109 +++
+ .../browser/files.contribution._explorer.ts   | 295 +++++++
  .../files.contribution._fileEditorFactory.ts  |  24 +
- .../files/browser/files.contribution.ts       | 691 +-----------------
- 9 files changed, 1024 insertions(+), 955 deletions(-)
+ .../files/browser/files.contribution.ts       | 717 +-----------------
+ 9 files changed, 1051 insertions(+), 981 deletions(-)
  create mode 100644 src/vs/workbench/browser/parts/editor/editor.contribution._autosave.ts
  create mode 100644 src/vs/workbench/contrib/files/browser/fileCommands._save.ts
  create mode 100644 src/vs/workbench/contrib/files/browser/files.contribution._configuration.ts
@@ -38,10 +38,10 @@ index 00000000000..185a77baafb
 +
 +registerWorkbenchContribution2(EditorAutoSave.ID, EditorAutoSave, WorkbenchPhase.BlockRestore);
 diff --git a/src/vs/workbench/browser/parts/editor/editor.contribution.ts b/src/vs/workbench/browser/parts/editor/editor.contribution.ts
-index 5f4cad341b6..5f3e9a7c684 100644
+index 80771228cf6..9295ab83fe5 100644
 --- a/src/vs/workbench/browser/parts/editor/editor.contribution.ts
 +++ b/src/vs/workbench/browser/parts/editor/editor.contribution.ts
-@@ -61,7 +61,6 @@ import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keyb
+@@ -63,7 +63,6 @@ import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keyb
  import { ContextKeyExpr, ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
  import { isMacintosh } from '../../../../base/common/platform.js';
  import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
@@ -49,15 +49,15 @@ index 5f4cad341b6..5f3e9a7c684 100644
  import { IQuickAccessRegistry, Extensions as QuickAccessExtensions } from '../../../../platform/quickinput/common/quickAccess.js';
  import { ActiveGroupEditorsByMostRecentlyUsedQuickAccess, AllEditorsByAppearanceQuickAccess, AllEditorsByMostRecentlyUsedQuickAccess } from './editorQuickAccess.js';
  import { FileAccess } from '../../../../base/common/network.js';
-@@ -74,6 +73,7 @@ import { ICommandAction } from '../../../../platform/action/common/action.js';
- import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
- import { getFontSnippets } from '../../../../base/browser/fonts.js';
+@@ -79,6 +78,7 @@ import { getFontSnippets } from '../../../../base/browser/fonts.js';
+ import { MoveEditorToPartAction } from './editorPartActions.js';
+ import { MoveEditorIntoNewPartAboveAction, MoveEditorIntoNewPartBelowAction, MoveEditorIntoNewPartLeftAction, MoveEditorIntoNewPartRightAction, MovePartDownAction, MovePartLeftAction, MovePartRightAction, MovePartUpAction } from '../partGrid/partGridActions.js';
  import { registerEditorFontConfigurations } from '../../../../editor/common/config/editorConfigurationSchema.js';
 +import './editor.contribution._autosave.js';
  
  //#region Editor Registrations
  
-@@ -130,7 +130,6 @@ Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEdit
+@@ -146,7 +146,6 @@ Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEdit
  
  //#region Workbench Contributions
  
@@ -326,7 +326,7 @@ index 00000000000..29925ede77c
 +	}
 +});
 diff --git a/src/vs/workbench/contrib/files/browser/fileCommands.ts b/src/vs/workbench/contrib/files/browser/fileCommands.ts
-index d124ce22ef1..6abb34e8884 100644
+index 33f6e8a94bf..c332f87ec38 100644
 --- a/src/vs/workbench/contrib/files/browser/fileCommands.ts
 +++ b/src/vs/workbench/contrib/files/browser/fileCommands.ts
 @@ -3,56 +3,47 @@
@@ -652,10 +652,10 @@ index d124ce22ef1..6abb34e8884 100644
  	handler: (accessor, resource: URI | object) => {
 diff --git a/src/vs/workbench/contrib/files/browser/files.contribution._configuration.ts b/src/vs/workbench/contrib/files/browser/files.contribution._configuration.ts
 new file mode 100644
-index 00000000000..ce067c8e346
+index 00000000000..6c7d5ca5278
 --- /dev/null
 +++ b/src/vs/workbench/contrib/files/browser/files.contribution._configuration.ts
-@@ -0,0 +1,313 @@
+@@ -0,0 +1,324 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Microsoft Corporation. All rights reserved.
 + *  Licensed under the MIT License. See License.txt in the project root for license information.
@@ -935,6 +935,17 @@ index 00000000000..ce067c8e346
 +			'description': nls.localize('files.simpleDialog.enable', "Enables the simple file dialog for opening and saving files and folders. The simple file dialog replaces the system file dialog when enabled."),
 +			'default': false
 +		},
++		'files.simpleDialog.selectInitialPath': {
++			'type': 'string',
++			'enum': ['auto', 'on', 'off'],
++			'enumDescriptions': [
++				nls.localize('files.simpleDialog.selectInitialPath.auto', "Select the pre-filled path only when a screen reader is detected."),
++				nls.localize('files.simpleDialog.selectInitialPath.on', "Always select the pre-filled path so typing replaces it."),
++				nls.localize('files.simpleDialog.selectInitialPath.off', "Never select the pre-filled path; place the cursor at its end.")
++			],
++			'description': nls.localize('files.simpleDialog.selectInitialPath', "Controls whether the pre-filled path in the simple file dialog is selected when the dialog opens."),
++			'default': 'auto'
++		},
 +		'files.participants.timeout': {
 +			type: 'number',
 +			default: 60000,
@@ -971,26 +982,30 @@ index 00000000000..ce067c8e346
 +});
 diff --git a/src/vs/workbench/contrib/files/browser/files.contribution._editorPane.ts b/src/vs/workbench/contrib/files/browser/files.contribution._editorPane.ts
 new file mode 100644
-index 00000000000..757eaf5009e
+index 00000000000..162392ca285
 --- /dev/null
 +++ b/src/vs/workbench/contrib/files/browser/files.contribution._editorPane.ts
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,109 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Microsoft Corporation. All rights reserved.
 + *  Licensed under the MIT License. See License.txt in the project root for license information.
 + *--------------------------------------------------------------------------------------------*/
 +
 +import { Schemas } from '../../../../base/common/network.js';
++import { URI } from '../../../../base/common/uri.js';
 +import { sep } from '../../../../base/common/path.js';
 +import { isWindows } from '../../../../base/common/platform.js';
 +import { ModesRegistry } from '../../../../editor/common/languages/modesRegistry.js';
 +import * as nls from '../../../../nls.js';
++import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
 +import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
++import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 +import { ILabelService } from '../../../../platform/label/common/label.js';
 +import { Registry } from '../../../../platform/registry/common/platform.js';
 +import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 +import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 +import { EditorExtensions, IEditorFactoryRegistry } from '../../../common/editor.js';
++import { IUntitledDocumentTelemetryService } from '../../../services/untitled/common/untitledDocumentTelemetry.js';
 +import { DirtyFilesIndicator } from '../common/dirtyFilesIndicator.js';
 +import { BINARY_TEXT_FILE_MODE, FILE_EDITOR_INPUT_ID } from '../common/files.js';
 +import { BinaryFileEditor } from './editors/binaryFileEditor.js';
@@ -1000,6 +1015,7 @@ index 00000000000..757eaf5009e
 +import { TextFileEditorTracker } from './editors/textFileEditorTracker.js';
 +import { TextFileSaveErrorHandler } from './editors/textFileSaveErrorHandler.js';
 +import './files.contribution._fileEditorFactory.js';
++import { UntitledDocumentTelemetry } from './untitledDocumentTelemetry.js';
 +import { WorkspaceWatcher } from './workspaceWatcher.js';
 +
 +class FileUriLabelContribution implements IWorkbenchContribution {
@@ -1050,6 +1066,17 @@ index 00000000000..757eaf5009e
 +
 +// Register Text File Editor Tracker
 +registerWorkbenchContribution2(TextFileEditorTracker.ID, TextFileEditorTracker, WorkbenchPhase.BlockStartup);
++
++// Untitled document telemetry: created eagerly so that it sees the untitled documents restored on startup
++registerSingleton(IUntitledDocumentTelemetryService, UntitledDocumentTelemetry, InstantiationType.Eager);
++class UntitledDocumentTelemetryContribution implements IWorkbenchContribution {
++	static readonly ID = 'workbench.contrib.untitledDocumentTelemetry';
++	constructor(@IUntitledDocumentTelemetryService _untitledDocumentTelemetryService: IUntitledDocumentTelemetryService) { }
++}
++registerWorkbenchContribution2(UntitledDocumentTelemetryContribution.ID, UntitledDocumentTelemetryContribution, WorkbenchPhase.BlockStartup);
++// Lets extensions (e.g. the Markdown editor) correlate their telemetry with the untitled document funnel
++CommandsRegistry.registerCommand('_workbench.getUntitledDocumentId', (accessor, resource: unknown) =>
++	URI.isUri(resource) ? accessor.get(IUntitledDocumentTelemetryService).getUntitledDocumentId(resource) : undefined);
 +
 +// Register Text File Save Error Handler
 +registerWorkbenchContribution2(TextFileSaveErrorHandler.ID, TextFileSaveErrorHandler, WorkbenchPhase.BlockStartup);
@@ -1400,10 +1427,10 @@ index 00000000000..8064ddc028c
 +	}
 +});
 diff --git a/src/vs/workbench/contrib/files/browser/files.contribution.ts b/src/vs/workbench/contrib/files/browser/files.contribution.ts
-index 2059d492658..269fb34cadb 100644
+index 0117eeed49b..269fb34cadb 100644
 --- a/src/vs/workbench/contrib/files/browser/files.contribution.ts
 +++ b/src/vs/workbench/contrib/files/browser/files.contribution.ts
-@@ -3,690 +3,7 @@
+@@ -3,716 +3,7 @@
   *  Licensed under the MIT License. See License.txt in the project root for license information.
   *--------------------------------------------------------------------------------------------*/
  
@@ -1440,6 +1467,10 @@ index 2059d492658..269fb34cadb 100644
 -import { ModesRegistry } from '../../../../editor/common/languages/modesRegistry.js';
 -import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 -import { TextFileEditor } from './editors/textFileEditor.js';
+-import { IUntitledDocumentTelemetryService } from '../../../services/untitled/common/untitledDocumentTelemetry.js';
+-import { UntitledDocumentTelemetry } from './untitledDocumentTelemetry.js';
+-import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
+-import { URI } from '../../../../base/common/uri.js';
 -
 -class FileUriLabelContribution implements IWorkbenchContribution {
 -
@@ -1509,6 +1540,17 @@ index 2059d492658..269fb34cadb 100644
 -
 -// Register Text File Editor Tracker
 -registerWorkbenchContribution2(TextFileEditorTracker.ID, TextFileEditorTracker, WorkbenchPhase.BlockStartup);
+-
+-// Untitled document telemetry: created eagerly so that it sees the untitled documents restored on startup
+-registerSingleton(IUntitledDocumentTelemetryService, UntitledDocumentTelemetry, InstantiationType.Eager);
+-class UntitledDocumentTelemetryContribution implements IWorkbenchContribution {
+-	static readonly ID = 'workbench.contrib.untitledDocumentTelemetry';
+-	constructor(@IUntitledDocumentTelemetryService _untitledDocumentTelemetryService: IUntitledDocumentTelemetryService) { }
+-}
+-registerWorkbenchContribution2(UntitledDocumentTelemetryContribution.ID, UntitledDocumentTelemetryContribution, WorkbenchPhase.BlockStartup);
+-// Lets extensions (e.g. the Markdown editor) correlate their telemetry with the untitled document funnel
+-CommandsRegistry.registerCommand('_workbench.getUntitledDocumentId', (accessor, resource: unknown) =>
+-	URI.isUri(resource) ? accessor.get(IUntitledDocumentTelemetryService).getUntitledDocumentId(resource) : undefined);
 -
 -// Register Text File Save Error Handler
 -registerWorkbenchContribution2(TextFileSaveErrorHandler.ID, TextFileSaveErrorHandler, WorkbenchPhase.BlockStartup);
@@ -1787,6 +1829,17 @@ index 2059d492658..269fb34cadb 100644
 -			'type': 'boolean',
 -			'description': nls.localize('files.simpleDialog.enable', "Enables the simple file dialog for opening and saving files and folders. The simple file dialog replaces the system file dialog when enabled."),
 -			'default': false
+-		},
+-		'files.simpleDialog.selectInitialPath': {
+-			'type': 'string',
+-			'enum': ['auto', 'on', 'off'],
+-			'enumDescriptions': [
+-				nls.localize('files.simpleDialog.selectInitialPath.auto', "Select the pre-filled path only when a screen reader is detected."),
+-				nls.localize('files.simpleDialog.selectInitialPath.on', "Always select the pre-filled path so typing replaces it."),
+-				nls.localize('files.simpleDialog.selectInitialPath.off', "Never select the pre-filled path; place the cursor at its end.")
+-			],
+-			'description': nls.localize('files.simpleDialog.selectInitialPath', "Controls whether the pre-filled path in the simple file dialog is selected when the dialog opens."),
+-			'default': 'auto'
 -		},
 -		'files.participants.timeout': {
 -			type: 'number',

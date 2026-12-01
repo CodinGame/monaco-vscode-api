@@ -29,6 +29,7 @@ import { Schemas } from 'vs/base/common/network'
 import { getWorkbenchConstructionOptions, getWorkspaceIdentifier } from '../../workbench'
 import { registerServiceInitializePreParticipant } from '../../lifecycle'
 import { VSBuffer } from 'vs/base/common/buffer'
+import 'vs/workbench/contrib/workspaces/browser/folderLocationWorkingSets.contribution'
 export * from './common'
 
 class InjectedConfigurationService extends WorkspaceService {

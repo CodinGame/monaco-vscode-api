@@ -17,14 +17,14 @@ Subject: [PATCH] feat: export some classes and make some methods accessible
  .../accountMenu/browser/account.contribution.ts |  2 +-
  .../nullAgentFeedbackService.contribution.ts    |  2 +-
  .../browser/nullInlineChatSessionService.ts     |  2 +-
- .../browser/sessionChatInputToolbarDebug.ts     |  2 +-
  .../webTunnelAgentHostService.contribution.ts   |  2 +-
- .../services/sessions/browser/sessionContext.ts |  2 +-
+ .../browser/sessionsTerminalContribution.ts     |  2 +-
  .../api/browser/statusBarExtensionPoint.ts      |  2 +-
  src/vs/workbench/browser/layout.ts              | 10 +++++-----
  src/vs/workbench/browser/workbench.ts           | 13 +++++++------
  .../agentHostSessionWorkingDirectoryResolver.ts |  2 +-
- .../aiCustomizationWorkspaceService.ts          |  2 +-
+ .../agentHostWorktreeLocationsService.ts        |  2 +-
+ .../attachments/chatUserImageAttachments.ts     |  2 +-
  .../browser/chatStatus/chatStatusItemService.ts |  2 +-
  .../chatContentParts/chatTextEditContentPart.ts |  6 +++---
  .../browser/widget/input/chatInputNoticeHub.ts  |  2 +-
@@ -170,7 +170,7 @@ index 05358567d8a..f4239f0e021 100644
  	declare readonly _serviceBrand: undefined;
  
 diff --git a/src/vs/platform/files/common/fileService.ts b/src/vs/platform/files/common/fileService.ts
-index de06acb9bab..b3a80157aa2 100644
+index 1237f405c22..5cc2900839a 100644
 --- a/src/vs/platform/files/common/fileService.ts
 +++ b/src/vs/platform/files/common/fileService.ts
 @@ -243,9 +243,9 @@ export class FileService extends Disposable implements IFileService {
@@ -200,10 +200,10 @@ index 791c3a5a979..0fecb2ad8a6 100644
  
  	async checkSandboxDependencies(): Promise<ISandboxDependencyStatus> {
 diff --git a/src/vs/sessions/browser/workbench.ts b/src/vs/sessions/browser/workbench.ts
-index 9c7dceffcfb..37176808f1e 100644
+index ed5cb13a0a7..7495dfc29bb 100644
 --- a/src/vs/sessions/browser/workbench.ts
 +++ b/src/vs/sessions/browser/workbench.ts
-@@ -486,7 +486,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -534,7 +534,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  	private editorService!: IEditorService;
  	private paneCompositeService!: IPaneCompositePartService;
  	private viewDescriptorService!: IViewDescriptorService;
@@ -212,7 +212,7 @@ index 9c7dceffcfb..37176808f1e 100644
  	private sessionsPartService!: ISessionsPartService;
  	private customViewService!: ICustomViewService;
  	private customViewGridPartService!: ICustomViewGridPartService;
-@@ -499,7 +499,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -549,7 +549,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  		protected readonly parent: HTMLElement,
  		private readonly options: IWorkbenchOptions | undefined,
  		private readonly serviceCollection: ServiceCollection,
@@ -221,7 +221,7 @@ index 9c7dceffcfb..37176808f1e 100644
  	) {
  		super();
  
-@@ -531,7 +531,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -586,7 +586,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  
  	//#region Error Handling
  
@@ -230,7 +230,7 @@ index 9c7dceffcfb..37176808f1e 100644
  		// Increase stack trace limit for better errors stacks
  		if (!isFirefox) {
  			Error.stackTraceLimit = 100;
-@@ -552,6 +552,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -607,6 +607,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  		setUnexpectedErrorHandler(createUnexpectedErrorHandler(logService));
  	}
  
@@ -238,7 +238,7 @@ index 9c7dceffcfb..37176808f1e 100644
  	//#endregion
  
  	//#region Startup
-@@ -667,7 +668,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -737,7 +738,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  		});
  	}
  
@@ -246,8 +246,8 @@ index 9c7dceffcfb..37176808f1e 100644
 +	protected initServices(serviceCollection: ServiceCollection): IInstantiationService {
  		// Layout Service
  		serviceCollection.set(IAgentWorkbenchLayoutService, this);
- 
-@@ -1049,7 +1050,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+ 		serviceCollection.set(ISessionsHostLayoutService, this);
+@@ -1131,7 +1132,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  		}
  	}
  
@@ -256,7 +256,7 @@ index 9c7dceffcfb..37176808f1e 100644
  		instantiationService: IInstantiationService,
  		notificationService: NotificationService
  	): void {
-@@ -1086,7 +1087,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -1168,7 +1169,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  		});
  	}
  
@@ -265,7 +265,7 @@ index 9c7dceffcfb..37176808f1e 100644
  		this._register(autorun(reader => {
  			setNotificationRowHeight(this.layoutPolicy.isPhoneLayout.read(reader) ? PHONE_NOTIFICATION_ROW_HEIGHT : COMPACT_NOTIFICATION_ROW_HEIGHT);
  		}));
-@@ -1178,7 +1179,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -1260,7 +1261,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  		this.mainContainer.appendChild(customViewGridPartContainer);
  	}
  
@@ -274,7 +274,7 @@ index 9c7dceffcfb..37176808f1e 100644
  		// Update perf marks
  		mark('code/didStartWorkbench');
  		performance.measure('perf: workbench create & restore', 'code/didLoadWorkbenchMain', 'code/didStartWorkbench');
-@@ -1204,7 +1205,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -1286,7 +1287,7 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  		eventuallyPhaseScheduler.schedule();
  	}
  
@@ -284,10 +284,10 @@ index 9c7dceffcfb..37176808f1e 100644
  		const partsToRestore: { location: ViewContainerLocation; visible: boolean }[] = [
  			{ location: ViewContainerLocation.Sidebar, visible: this.partVisibility.sidebar },
 diff --git a/src/vs/sessions/contrib/accountMenu/browser/account.contribution.ts b/src/vs/sessions/contrib/accountMenu/browser/account.contribution.ts
-index 58ecbbcb6f0..d180d7bddf8 100644
+index 31e49658bd8..68939de5306 100644
 --- a/src/vs/sessions/contrib/accountMenu/browser/account.contribution.ts
 +++ b/src/vs/sessions/contrib/accountMenu/browser/account.contribution.ts
-@@ -1030,7 +1030,7 @@ registerWorkbenchContribution2(AccountWidgetContribution.ID, AccountWidgetContri
+@@ -1109,7 +1109,7 @@ registerWorkbenchContribution2(AccountWidgetContribution.ID, AccountWidgetContri
  
  // --- Chat Dashboard Service (real implementation for mobile account sheet) --- //
  
@@ -297,7 +297,7 @@ index 58ecbbcb6f0..d180d7bddf8 100644
  
  	constructor(
 diff --git a/src/vs/sessions/contrib/agentFeedback/browser/nullAgentFeedbackService.contribution.ts b/src/vs/sessions/contrib/agentFeedback/browser/nullAgentFeedbackService.contribution.ts
-index c8f1c85cde1..9da65bc0540 100644
+index 3928014cc7f..2a68b535975 100644
 --- a/src/vs/sessions/contrib/agentFeedback/browser/nullAgentFeedbackService.contribution.ts
 +++ b/src/vs/sessions/contrib/agentFeedback/browser/nullAgentFeedbackService.contribution.ts
 @@ -20,7 +20,7 @@ import { IFeedbackPullRequest } from '../../../../platform/agentHost/common/meta
@@ -322,24 +322,11 @@ index 6f8b31a16eb..3858274d402 100644
  	declare _serviceBrand: undefined;
  
  	readonly onWillStartSession: Event<IActiveCodeEditor> = Event.None;
-diff --git a/src/vs/sessions/contrib/chat/browser/sessionChatInputToolbarDebug.ts b/src/vs/sessions/contrib/chat/browser/sessionChatInputToolbarDebug.ts
-index 86cdb731232..7037624242e 100644
---- a/src/vs/sessions/contrib/chat/browser/sessionChatInputToolbarDebug.ts
-+++ b/src/vs/sessions/contrib/chat/browser/sessionChatInputToolbarDebug.ts
-@@ -80,7 +80,7 @@ export function isNonNegativeIntegerInput(raw: string): boolean {
- 	return Number.isInteger(parsed) && parsed >= 0;
- }
- 
--class SessionChatPillsDebugService extends Disposable implements ISessionChatPillsDebugService {
-+export class SessionChatPillsDebugService extends Disposable implements ISessionChatPillsDebugService {
- 
- 	declare readonly _serviceBrand: undefined;
- 
 diff --git a/src/vs/sessions/contrib/providers/remoteAgentHost/browser/webTunnelAgentHostService.contribution.ts b/src/vs/sessions/contrib/providers/remoteAgentHost/browser/webTunnelAgentHostService.contribution.ts
-index 346567f940d..a2fe7acbcc2 100644
+index d3fcad9b409..7f6b24a29c6 100644
 --- a/src/vs/sessions/contrib/providers/remoteAgentHost/browser/webTunnelAgentHostService.contribution.ts
 +++ b/src/vs/sessions/contrib/providers/remoteAgentHost/browser/webTunnelAgentHostService.contribution.ts
-@@ -24,7 +24,7 @@ import { WebTunnelAgentHostService } from './webTunnelAgentHostService.js';
+@@ -24,7 +24,7 @@ import { WebTunnelAgentHostService } from '../../../../../workbench/contrib/sess
  /**
   * Selects the embedder proxy when provided and otherwise connects directly from the browser.
   */
@@ -348,19 +335,19 @@ index 346567f940d..a2fe7acbcc2 100644
  	declare readonly _serviceBrand: undefined;
  
  	private readonly _delegate: ITunnelAgentHostService;
-diff --git a/src/vs/sessions/services/sessions/browser/sessionContext.ts b/src/vs/sessions/services/sessions/browser/sessionContext.ts
-index cbcfe6920e2..11a256973af 100644
---- a/src/vs/sessions/services/sessions/browser/sessionContext.ts
-+++ b/src/vs/sessions/services/sessions/browser/sessionContext.ts
-@@ -52,7 +52,7 @@ export class SessionContext implements ISessionContext {
-  * Global fallback used outside a scoped surface. Reports the window's active
-  * session.
-  */
--class ActiveSessionContext implements ISessionContext {
-+export class ActiveSessionContext implements ISessionContext {
+diff --git a/src/vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts b/src/vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts
+index 2b6d4eb276d..b055e1d61df 100644
+--- a/src/vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts
++++ b/src/vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts
+@@ -1153,7 +1153,7 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
+ registerWorkbenchContribution2(SessionsTerminalContribution.ID, SessionsTerminalContribution, WorkbenchPhase.AfterRestored);
  
- 	declare readonly _serviceBrand: undefined;
- 
+ /** The terminals of chat windows, showing the terminals of the sessions that {@link SessionsTerminalContribution} tracks. */
+-class SessionsChatWindowTerminals extends ChatWindowTerminals {
++export class SessionsChatWindowTerminals extends ChatWindowTerminals {
+ 	constructor(
+ 		@ITerminalService terminalService: ITerminalService,
+ 		@ITerminalGroupService terminalGroupService: ITerminalGroupService,
 diff --git a/src/vs/workbench/api/browser/statusBarExtensionPoint.ts b/src/vs/workbench/api/browser/statusBarExtensionPoint.ts
 index c8d1765a7ab..91d78dc1be0 100644
 --- a/src/vs/workbench/api/browser/statusBarExtensionPoint.ts
@@ -375,10 +362,10 @@ index c8d1765a7ab..91d78dc1be0 100644
  	declare readonly _serviceBrand: undefined;
  
 diff --git a/src/vs/workbench/browser/layout.ts b/src/vs/workbench/browser/layout.ts
-index 75f9238fd75..82bf5fb128d 100644
+index 117a9b904ca..b4e0a074d77 100644
 --- a/src/vs/workbench/browser/layout.ts
 +++ b/src/vs/workbench/browser/layout.ts
-@@ -54,7 +54,7 @@ import { localize } from '../../nls.js';
+@@ -59,7 +59,7 @@ import { localize } from '../../nls.js';
  
  //#region Layout Implementation
  
@@ -387,7 +374,7 @@ index 75f9238fd75..82bf5fb128d 100644
  	activeContainerId: number;
  	mainWindowFullscreen: boolean;
  	readonly maximized: Set<number>;
-@@ -68,12 +68,12 @@ interface ILayoutRuntimeState {
+@@ -73,12 +73,12 @@ interface ILayoutRuntimeState {
  	};
  }
  
@@ -402,7 +389,7 @@ index 75f9238fd75..82bf5fb128d 100644
  	readonly views: {
  		readonly defaults: string[] | undefined;
  		readonly containerToRestore: {
-@@ -120,11 +120,11 @@ enum LayoutClasses {
+@@ -125,11 +125,11 @@ enum LayoutClasses {
  	MODERN_UI_TABS = 'modern-ui-tabs'
  }
  
@@ -417,7 +404,7 @@ index 75f9238fd75..82bf5fb128d 100644
  	readonly filesToDiff?: IPathToOpen[];
  	readonly filesToMerge?: IPathToOpen[];
 diff --git a/src/vs/workbench/browser/workbench.ts b/src/vs/workbench/browser/workbench.ts
-index 190ce6f55af..c344a32641c 100644
+index c806624875a..a0799e57485 100644
 --- a/src/vs/workbench/browser/workbench.ts
 +++ b/src/vs/workbench/browser/workbench.ts
 @@ -85,7 +85,7 @@ export class Workbench extends Layout {
@@ -464,7 +451,7 @@ index 190ce6f55af..c344a32641c 100644
  
  		// ARIA & Signals
  		setARIAContainer(this.mainContainer);
-@@ -359,7 +360,7 @@ export class Workbench extends Layout {
+@@ -361,7 +362,7 @@ export class Workbench extends Layout {
  		return part;
  	}
  
@@ -473,7 +460,7 @@ index 190ce6f55af..c344a32641c 100644
  
  		// Instantiate Notification components
  		const notificationsCenter = this._register(instantiationService.createInstance(NotificationsCenter, this.mainContainer, notificationService.model));
-@@ -389,7 +390,7 @@ export class Workbench extends Layout {
+@@ -391,7 +392,7 @@ export class Workbench extends Layout {
  		});
  	}
  
@@ -495,19 +482,32 @@ index f14ecd7660c..bcd74c316ab 100644
  	declare readonly _serviceBrand: undefined;
  
  	private readonly _resolvers = new Map<string, { readonly resolve: (sessionResource: URI) => RequestedWorkingDirectory; readonly isNewSession?: (sessionResource: URI) => boolean }>();
-diff --git a/src/vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationWorkspaceService.ts b/src/vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationWorkspaceService.ts
-index 686deb21cc8..0c2046e6618 100644
---- a/src/vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationWorkspaceService.ts
-+++ b/src/vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationWorkspaceService.ts
-@@ -20,7 +20,7 @@ import {
- 	GENERATE_SKILL_COMMAND_ID,
- } from '../actions/chatActions.js';
+diff --git a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeLocationsService.ts b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeLocationsService.ts
+index 47bcd36c076..0e473d173bc 100644
+--- a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeLocationsService.ts
++++ b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostWorktreeLocationsService.ts
+@@ -25,7 +25,7 @@ export interface IAgentHostWorktreeLocations extends IWorkspaceFolderLocationPro
+ 	getFolderForms(folder: URI): readonly URI[];
+ }
  
--class AICustomizationWorkspaceService implements IAICustomizationWorkspaceService {
-+export class AICustomizationWorkspaceService implements IAICustomizationWorkspaceService {
+-class AgentHostWorktreeLocations extends AgentHostWorktreeLocationProvider implements IAgentHostWorktreeLocations {
++export class AgentHostWorktreeLocations extends AgentHostWorktreeLocationProvider implements IAgentHostWorktreeLocations {
+ 	declare readonly _serviceBrand: undefined;
+ }
+ 
+diff --git a/src/vs/workbench/contrib/chat/browser/attachments/chatUserImageAttachments.ts b/src/vs/workbench/contrib/chat/browser/attachments/chatUserImageAttachments.ts
+index ff8b853c078..916b4ab1991 100644
+--- a/src/vs/workbench/contrib/chat/browser/attachments/chatUserImageAttachments.ts
++++ b/src/vs/workbench/contrib/chat/browser/attachments/chatUserImageAttachments.ts
+@@ -42,7 +42,7 @@ export function getAddedImageIds(before: readonly IChatRequestVariableEntry[], a
+ 	return after.filter(entry => isImageVariableEntry(entry) && !beforeIds.has(entry.id)).map(entry => entry.id);
+ }
+ 
+-class ChatUserImageAttachmentService extends Disposable implements IChatUserImageAttachmentService {
++export class ChatUserImageAttachmentService extends Disposable implements IChatUserImageAttachmentService {
+ 
  	declare readonly _serviceBrand: undefined;
  
- 	readonly activeProjectRoot: IObservable<URI | undefined>;
 diff --git a/src/vs/workbench/contrib/chat/browser/chatStatus/chatStatusItemService.ts b/src/vs/workbench/contrib/chat/browser/chatStatus/chatStatusItemService.ts
 index 54a136fe08a..24d14a1f6ff 100644
 --- a/src/vs/workbench/contrib/chat/browser/chatStatus/chatStatusItemService.ts
@@ -522,10 +522,10 @@ index 54a136fe08a..24d14a1f6ff 100644
  
  	private readonly _entries = new Map<string, ChatStatusEntry>();
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTextEditContentPart.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTextEditContentPart.ts
-index 4305cc54d72..d4d363592a2 100644
+index 1f9e370ff4b..1b3e97d91b2 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTextEditContentPart.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTextEditContentPart.ts
-@@ -32,9 +32,9 @@ import { IChatContentPart, IChatContentPartRenderContext } from './chatContentPa
+@@ -30,9 +30,9 @@ import { IChatContentPart, IChatContentPartRenderContext } from './chatContentPa
  
  const $ = dom.$;
  
@@ -537,7 +537,7 @@ index 4305cc54d72..d4d363592a2 100644
  	_serviceBrand: undefined;
  	createModel(response: IChatResponseViewModel, chatTextEdit: IChatTextEditGroup): Promise<IReference<{ originalSha1: string; original: IResolvedTextEditorModel; modified: IResolvedTextEditorModel }>>;
  }
-@@ -124,7 +124,7 @@ export class ChatTextEditContentPart extends Disposable implements IChatContentP
+@@ -91,7 +91,7 @@ export class ChatTextEditContentPart extends Disposable implements IChatContentP
  	}
  }
  
@@ -560,10 +560,10 @@ index fb41599cf75..baa66f6c971 100644
  	declare readonly _serviceBrand: undefined;
  
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/input/chatInputNotificationService.ts b/src/vs/workbench/contrib/chat/browser/widget/input/chatInputNotificationService.ts
-index 6af6dfaa534..22f5126977f 100644
+index 4ac62cc4d51..ec984993a2d 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/input/chatInputNotificationService.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/input/chatInputNotificationService.ts
-@@ -294,7 +294,7 @@ export interface IChatInputNotificationService {
+@@ -297,7 +297,7 @@ export interface IChatInputNotificationService {
  	announceRendered(notification: IChatInputNotification | undefined, body?: IChatInputNotificationBody): void;
  }
  
@@ -573,10 +573,10 @@ index 6af6dfaa534..22f5126977f 100644
  
  	private readonly _notifications = new Map<string, IChatInputNotification>();
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/input/chatPhoneInputPresenter.ts b/src/vs/workbench/contrib/chat/browser/widget/input/chatPhoneInputPresenter.ts
-index 895d6763726..2828bac7df3 100644
+index a167d08576b..804d9317643 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/input/chatPhoneInputPresenter.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/input/chatPhoneInputPresenter.ts
-@@ -105,7 +105,7 @@ export interface IChatPhoneInputPresenter {
+@@ -124,7 +124,7 @@ export interface IChatPhoneInputPresenter {
  	setImpl(impl: IChatPhonePresenterImpl): IDisposable;
  }
  
@@ -650,10 +650,10 @@ index c7d29c20952..b2e4014c32f 100644
  
  	private readonly _onDidChangeSetups = this._register(new Emitter<readonly IAgentSdkSetupInfo[]>());
 diff --git a/src/vs/workbench/services/agentHost/common/agentHostFileSystemService.ts b/src/vs/workbench/services/agentHost/common/agentHostFileSystemService.ts
-index d995fffc530..f0fa97f9ff7 100644
+index 99224d02a1d..f615a6e6d91 100644
 --- a/src/vs/workbench/services/agentHost/common/agentHostFileSystemService.ts
 +++ b/src/vs/workbench/services/agentHost/common/agentHostFileSystemService.ts
-@@ -38,7 +38,7 @@ export interface IAgentHostFileSystemService {
+@@ -37,7 +37,7 @@ export interface IAgentHostFileSystemService {
  	ensureSyncedCustomizationProvider(): void;
  }
  
@@ -816,7 +816,7 @@ index 30f356d7967..97f8f81e395 100644
  		public readonly toAdd: IExtension[],
  		public readonly toRemove: string[] | IExtension[]
 diff --git a/src/vs/workbench/services/keybinding/browser/keybindingService.ts b/src/vs/workbench/services/keybinding/browser/keybindingService.ts
-index db7a4fdcee3..52af5015e35 100644
+index 7304dee8c42..c1881b95a55 100644
 --- a/src/vs/workbench/services/keybinding/browser/keybindingService.ts
 +++ b/src/vs/workbench/services/keybinding/browser/keybindingService.ts
 @@ -434,7 +434,7 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
@@ -829,10 +829,10 @@ index db7a4fdcee3..52af5015e35 100644
  		this._onDidUpdateKeybindings.fire();
  	}
 diff --git a/src/vs/workbench/services/languageStatus/common/languageStatusService.ts b/src/vs/workbench/services/languageStatus/common/languageStatusService.ts
-index 458e0221dd7..e084dc8c0fa 100644
+index c02818e008d..7679783136f 100644
 --- a/src/vs/workbench/services/languageStatus/common/languageStatusService.ts
 +++ b/src/vs/workbench/services/languageStatus/common/languageStatusService.ts
-@@ -47,7 +47,7 @@ export interface ILanguageStatusService {
+@@ -49,7 +49,7 @@ export interface ILanguageStatusService {
  }
  
  

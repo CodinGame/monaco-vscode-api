@@ -11,7 +11,7 @@ Subject: [PATCH] feat: add terminal.integrated.preserveDrawingBuffer setting
  4 files changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/src/vs/platform/terminal/common/terminal.ts b/src/vs/platform/terminal/common/terminal.ts
-index b9f571ef515..8072fd8b1f5 100644
+index f8b475cb0da..8530f8f0098 100644
 --- a/src/vs/platform/terminal/common/terminal.ts
 +++ b/src/vs/platform/terminal/common/terminal.ts
 @@ -108,6 +108,7 @@ export const enum TerminalSettingId {
@@ -23,10 +23,10 @@ index b9f571ef515..8072fd8b1f5 100644
  	RescaleOverlappingGlyphs = 'terminal.integrated.rescaleOverlappingGlyphs',
  	PersistentSessionScrollback = 'terminal.integrated.persistentSessionScrollback',
 diff --git a/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts b/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts
-index df53f3450a0..172fef513a2 100644
+index e42c8d7b087..7fa6ad551d0 100644
 --- a/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts
 +++ b/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts
-@@ -950,7 +950,8 @@ export class XtermTerminal extends Disposable implements IXtermTerminal, IDetach
+@@ -979,7 +979,8 @@ export class XtermTerminal extends Disposable implements IXtermTerminal, IDetach
  		}
  
  		this._webglAddon = new Addon({
@@ -34,10 +34,10 @@ index df53f3450a0..172fef513a2 100644
 +			customGlyphs,
 +			preserveDrawingBuffer: this._terminalConfigurationService.config.preserveDrawingBuffer
  		});
- 		try {
- 			this.raw.loadAddon(this._webglAddon);
+ 		this._webglWindow = dom.getWindow(this.raw.element);
+ 		ensureCanvasFontLeadingWhitespaceFix(mainWindow);
 diff --git a/src/vs/workbench/contrib/terminal/common/terminal.ts b/src/vs/workbench/contrib/terminal/common/terminal.ts
-index 6a428ec6c19..df9a1164a07 100644
+index 41dc6c8fb42..a031f4b9edd 100644
 --- a/src/vs/workbench/contrib/terminal/common/terminal.ts
 +++ b/src/vs/workbench/contrib/terminal/common/terminal.ts
 @@ -222,6 +222,7 @@ export interface ITerminalConfiguration {
@@ -49,10 +49,10 @@ index 6a428ec6c19..df9a1164a07 100644
  
  export interface ITerminalFont {
 diff --git a/src/vs/workbench/contrib/terminal/common/terminalConfiguration.ts b/src/vs/workbench/contrib/terminal/common/terminalConfiguration.ts
-index 30c31a740da..4bd9f7d7e83 100644
+index fa5651618a8..273df88ea7a 100644
 --- a/src/vs/workbench/contrib/terminal/common/terminalConfiguration.ts
 +++ b/src/vs/workbench/contrib/terminal/common/terminalConfiguration.ts
-@@ -594,6 +594,11 @@ export const terminalConfiguration: IStringDictionary<IConfigurationPropertySche
+@@ -595,6 +595,11 @@ export const terminalConfiguration: IStringDictionary<IConfigurationPropertySche
  		type: 'boolean',
  		default: true
  	},

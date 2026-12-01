@@ -32,6 +32,7 @@ import { IDiffEditorCommandsService } from 'vs/workbench/browser/parts/editor/di
 import { DiffEditorCommandsService } from 'vs/workbench/browser/parts/editor/diffEditorCommandsService.js'
 
 class EmptyEditorPart implements IEditorPart {
+  supportsSplitting = false
   onWillDispose = Event.None
   hasMaximizedGroup = () => false
   windowId = mainWindow.vscodeWindowId
@@ -91,6 +92,11 @@ class EmptyEditorPart implements IEditorPart {
 
 class EmptyEditorGroupsService implements IEditorGroupsService {
   activeModalEditorPart: IModalEditorPart | undefined
+  createEditorPart = unsupported
+  isApplyingWorkingSet = false
+  onDidChangeApplyingWorkingSet = Event.None
+  resolveWorkingSet = () => undefined
+  supportsSplitting = false
   getScopedInstantiationService = unsupported
   registerContextKeyProvider = unsupported
   saveWorkingSet = unsupported

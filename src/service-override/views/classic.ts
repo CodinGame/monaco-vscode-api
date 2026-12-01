@@ -228,6 +228,14 @@ class MonacoEditorParts
     return this.delegate.restoreGroup(...args)
   }
 
+  getWindowMainPart: EditorParts['getWindowMainPart'] = (windowId) => {
+    return this.delegate.getWindowMainPart(windowId)
+  }
+
+  showTransferVeto: EditorParts['showTransferVeto'] = (veto) => {
+    return this.delegate.showTransferVeto(veto)
+  }
+
   bind<T extends ContextKeyValue>(
     contextKey: RawContextKey<T>,
     group: IEditorGroupView

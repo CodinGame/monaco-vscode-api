@@ -40,10 +40,10 @@ index b1f676796af..7b40b6ed32f 100644
  		 * Create a trusted types policy (same API as window.trustedTypes.createPolicy)
  		 */
 diff --git a/src/vs/base/browser/browser.ts b/src/vs/base/browser/browser.ts
-index 7b6cd63133c..5bd7c5b7295 100644
+index 643a599b89a..4385e4f4e97 100644
 --- a/src/vs/base/browser/browser.ts
 +++ b/src/vs/base/browser/browser.ts
-@@ -160,9 +160,11 @@ export interface IMonacoEnvironment {
+@@ -169,9 +169,11 @@ export interface IMonacoEnvironment {
  		policyOptions?: Options,
  	): undefined | Pick<TrustedTypePolicy, 'name' | Extract<keyof Options, keyof TrustedTypePolicyOptions>>;
  
@@ -73,7 +73,7 @@ index 1ff3fb838d9..6400775c42d 100644
 +	}
  }
 diff --git a/src/vs/monaco.d.ts b/src/vs/monaco.d.ts
-index 525e69ca2c1..b8d4463e1b4 100644
+index 4c5933b6b17..48f294f511b 100644
 --- a/src/vs/monaco.d.ts
 +++ b/src/vs/monaco.d.ts
 @@ -24,12 +24,16 @@ declare namespace monaco {

@@ -5,8 +5,8 @@ Subject: [PATCH] fix: change imort style to help extractService script
 
 ---
  .../browser/peek/referencesWidget.ts          | 16 ++++----
- .../changes/browser/sessionChangesService.ts  |  2 +-
  .../browser/callHierarchyPeek.ts              | 40 +++++++++----------
+ .../browser/sessionChangesService.ts          |  2 +-
  .../browser/typeHierarchyPeek.ts              | 18 ++++-----
  .../services/path/common/pathService.ts       |  4 +-
  5 files changed, 40 insertions(+), 40 deletions(-)
@@ -76,19 +76,6 @@ index c6b40951477..e119067abd0 100644
  			},
  			dnd: this._instantiationService.createInstance(ReferencesDragAndDrop)
  		};
-diff --git a/src/vs/sessions/contrib/changes/browser/sessionChangesService.ts b/src/vs/sessions/contrib/changes/browser/sessionChangesService.ts
-index a258f8599bf..8ef2a78172e 100644
---- a/src/vs/sessions/contrib/changes/browser/sessionChangesService.ts
-+++ b/src/vs/sessions/contrib/changes/browser/sessionChangesService.ts
-@@ -23,7 +23,7 @@ import { SessionChangesEditorInput } from './sessionChangesEditorInput.js';
- import { ISessionChangesEditorOptions, ISessionChangesService } from '../common/sessionChangesService.js';
- import { UNCOMMITTED_CHANGES_CHANGESET_ID } from '../../../services/sessions/common/session.js';
- 
--export { ISessionChangesService } from '../common/sessionChangesService.js';
-+export { ISessionChangesService };
- export type { ISessionChangesEditorOptions } from '../common/sessionChangesService.js';
- 
- const CHANGES_MULTI_DIFF_SOURCE_SCHEME = 'changes-multi-diff-source';
 diff --git a/src/vs/workbench/contrib/callHierarchy/browser/callHierarchyPeek.ts b/src/vs/workbench/contrib/callHierarchy/browser/callHierarchyPeek.ts
 index 45d0e50f98f..15deb9305b2 100644
 --- a/src/vs/workbench/contrib/callHierarchy/browser/callHierarchyPeek.ts
@@ -213,6 +200,19 @@ index 45d0e50f98f..15deb9305b2 100644
  		return this._tree.getFocus()[0];
  	}
  
+diff --git a/src/vs/workbench/contrib/sessionChanges/browser/sessionChangesService.ts b/src/vs/workbench/contrib/sessionChanges/browser/sessionChangesService.ts
+index fc148cb5f65..02b5be302ae 100644
+--- a/src/vs/workbench/contrib/sessionChanges/browser/sessionChangesService.ts
++++ b/src/vs/workbench/contrib/sessionChanges/browser/sessionChangesService.ts
+@@ -26,7 +26,7 @@ import { SessionChangesEditorInput } from './sessionChangesEditorInput.js';
+ import { ISessionChangesEditorOptions, ISessionChangesService } from '../../../services/sessions/common/sessionChangesService.js';
+ import { UNCOMMITTED_CHANGES_CHANGESET_ID } from '../../../services/sessions/common/session.js';
+ 
+-export { ISessionChangesService } from '../../../services/sessions/common/sessionChangesService.js';
++export { ISessionChangesService };
+ export type { ISessionChangesEditorOptions } from '../../../services/sessions/common/sessionChangesService.js';
+ 
+ const CHANGES_MULTI_DIFF_SOURCE_SCHEME = 'changes-multi-diff-source';
 diff --git a/src/vs/workbench/contrib/typeHierarchy/browser/typeHierarchyPeek.ts b/src/vs/workbench/contrib/typeHierarchy/browser/typeHierarchyPeek.ts
 index 4755bf34064..81e370b1092 100644
 --- a/src/vs/workbench/contrib/typeHierarchy/browser/typeHierarchyPeek.ts
@@ -288,7 +288,7 @@ index 4755bf34064..81e370b1092 100644
  			},
  		};
 diff --git a/src/vs/workbench/services/path/common/pathService.ts b/src/vs/workbench/services/path/common/pathService.ts
-index b32825f6685..6462383c2da 100644
+index f10542579a5..4bc3eabf478 100644
 --- a/src/vs/workbench/services/path/common/pathService.ts
 +++ b/src/vs/workbench/services/path/common/pathService.ts
 @@ -16,8 +16,8 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/

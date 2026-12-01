@@ -9,7 +9,7 @@ to prevent a flicker when it opens
  1 file changed, 3 insertions(+), 4 deletions(-)
 
 diff --git a/src/vs/workbench/browser/parts/paneCompositePart.ts b/src/vs/workbench/browser/parts/paneCompositePart.ts
-index 7626411fdee..4515bd75cbf 100644
+index d4a3493ed66..50d875de764 100644
 --- a/src/vs/workbench/browser/parts/paneCompositePart.ts
 +++ b/src/vs/workbench/browser/parts/paneCompositePart.ts
 @@ -224,15 +224,15 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
@@ -30,7 +30,7 @@ index 7626411fdee..4515bd75cbf 100644
  		return composite;
  	}
  
-@@ -704,8 +704,7 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
+@@ -717,8 +717,7 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
  		}
  	}
  

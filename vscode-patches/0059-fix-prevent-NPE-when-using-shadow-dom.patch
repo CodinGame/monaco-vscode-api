@@ -8,10 +8,10 @@ Subject: [PATCH] fix: prevent NPE when using shadow dom
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/src/vs/editor/browser/controller/mouseTarget.ts b/src/vs/editor/browser/controller/mouseTarget.ts
-index 2c9e6dabf73..e640b0be97e 100644
+index bd4a6d915c0..801b4c5d777 100644
 --- a/src/vs/editor/browser/controller/mouseTarget.ts
 +++ b/src/vs/editor/browser/controller/mouseTarget.ts
-@@ -1173,8 +1173,8 @@ function shadowCaretRangeFromPoint(shadowRoot: ShadowRoot, x: number, y: number)
+@@ -1182,8 +1182,8 @@ function shadowCaretRangeFromPoint(shadowRoot: ShadowRoot, x: number, y: number)
  		}
  
  		// Creates a range with the text node of the element and set the offset found

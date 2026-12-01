@@ -17,7 +17,7 @@ so that only the constant is pulled from the root instead of the whole module gr
  create mode 100644 src/vs/workbench/contrib/chat/browser/widget/input/editor/chatDynamicVariablesConstant.ts
 
 diff --git a/src/vs/workbench/api/browser/mainThreadChatAgents2.ts b/src/vs/workbench/api/browser/mainThreadChatAgents2.ts
-index 4a887e5c892..01e28cf22ae 100644
+index be1320de5c7..4de20cc7a2a 100644
 --- a/src/vs/workbench/api/browser/mainThreadChatAgents2.ts
 +++ b/src/vs/workbench/api/browser/mainThreadChatAgents2.ts
 @@ -27,8 +27,6 @@ import { ILogService } from '../../../platform/log/common/log.js';
@@ -39,7 +39,7 @@ index 4a887e5c892..01e28cf22ae 100644
  
  interface AgentData {
  	dispose: () => void;
-@@ -678,7 +679,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
+@@ -684,7 +685,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
  						kind: CompletionItemKind.Text,
  						detail: v.detail,
  						documentation: v.documentation,
@@ -80,7 +80,7 @@ index 0adcae8e904..3a836d404c2 100644
  	registerAction2(QuickChatGlobalAction);
  	registerAction2(AskQuickChatAction);
 diff --git a/src/vs/workbench/contrib/chat/browser/attachments/chatDynamicVariables.ts b/src/vs/workbench/contrib/chat/browser/attachments/chatDynamicVariables.ts
-index cfc2830435b..245577466e6 100644
+index 598decb63d4..df6296ff4af 100644
 --- a/src/vs/workbench/contrib/chat/browser/attachments/chatDynamicVariables.ts
 +++ b/src/vs/workbench/contrib/chat/browser/attachments/chatDynamicVariables.ts
 @@ -21,6 +21,7 @@ import { IChatRequestVariableEntry, isImageVariableEntry } from '../../common/at
@@ -91,7 +91,7 @@ index cfc2830435b..245577466e6 100644
  
  export const dynamicVariableDecorationType = 'chat-dynamic-variable';
  
-@@ -357,7 +358,7 @@ function isAddDynamicVariableContext(context: any): context is IAddDynamicVariab
+@@ -382,7 +383,7 @@ function isAddDynamicVariableContext(context: any): context is IAddDynamicVariab
  }
  
  export class AddDynamicVariableAction extends Action2 {
@@ -133,7 +133,7 @@ index e05b71bd72c..af8fcba33d5 100644
  import { ChatAgentLocation } from '../../chat/common/constants.js';
  
 diff --git a/src/vs/workbench/contrib/search/browser/anythingQuickAccess.ts b/src/vs/workbench/contrib/search/browser/anythingQuickAccess.ts
-index 82d7aeabb9e..b5b59f5bea6 100644
+index 6e75db63dbd..d98145c3b8c 100644
 --- a/src/vs/workbench/contrib/search/browser/anythingQuickAccess.ts
 +++ b/src/vs/workbench/contrib/search/browser/anythingQuickAccess.ts
 @@ -57,7 +57,7 @@ import { Registry } from '../../../../platform/registry/common/platform.js';

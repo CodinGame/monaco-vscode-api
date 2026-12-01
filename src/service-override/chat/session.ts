@@ -17,18 +17,12 @@ import { SessionsAICustomizationWorkspaceService } from 'vs/sessions/contrib/cha
 import { SessionsCustomizationHarnessService } from 'vs/sessions/contrib/chat/browser/customizationHarnessService'
 import { NullInlineChatSessionService } from 'vs/sessions/contrib/chat/browser/nullInlineChatSessionService'
 import { AgenticPromptsService } from 'vs/sessions/contrib/chat/browser/promptsService'
-import { AICustomizationMcpServerCountService } from 'vs/sessions/contrib/sessions/browser/customizationMcpServerCount'
-import { IAICustomizationMcpServerCountService } from 'vs/sessions/contrib/sessions/browser/customizationMcpServerCount.service'
-import { AgentHostCustomizationService } from 'vs/sessions/services/agentHost/browser/agentHostCustomizationService'
-import { SessionsAgentHostPolicyContinuationPresenter } from 'vs/sessions/contrib/providers/agentHost/browser/agentHostPolicyContinuationPresenter'
+import { AgentHostCustomizationService } from 'vs/workbench/contrib/sessions/browser/agentHostCustomizationService'
+import { SessionsAgentHostPolicyContinuationPresenter } from 'vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostPolicyContinuationPresenter'
 import { IAgentHostPolicyContinuationPresenter } from 'vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostPolicyContinuation.service'
-import { AgentsWindowExtensionSuggestionsService } from 'vs/sessions/contrib/extensions/browser/agentsWindowExtensionSuggestions'
-import { IAgentsWindowExtensionSuggestionsService } from 'vs/sessions/contrib/extensions/browser/agentsWindowExtensionSuggestions.service'
 import getCommonServiceOverride, { type ChatServiceOverrideOptions } from './common.js'
 import { IChatResponseFileChangesService } from 'vs/workbench/contrib/chat/browser/chatResponseFileChangesService.service.js'
 import { SessionsChatResponseFileChangesService } from 'vs/sessions/contrib/chat/browser/sessionTurnChanges.js'
-import { IChangesViewService } from 'vs/sessions/contrib/changes/common/changesViewService.service.js'
-import { ChangesViewService } from 'vs/sessions/contrib/changes/browser/changesViewService'
 import { NullWSLRemoteAgentHostService } from 'vs/platform/agentHost/browser/nullWslRemoteAgentHostService'
 import { IWSLRemoteAgentHostService } from 'vs/platform/agentHost/common/wslRemoteAgentHost.service.js'
 export * from './common.js'
@@ -42,8 +36,8 @@ import 'vs/sessions/contrib/extensions/browser/extensions.contribution'
 import 'vs/sessions/contrib/chat/browser/sideChatProvider.contribution'
 import 'vs/sessions/contrib/providers/agentHost/browser/agentHostSettings.contribution'
 import 'vs/sessions/contrib/providers/agentHost/browser/agentSessionSettings.contribution'
-import 'vs/sessions/contrib/providers/agentHost/browser/mobile/mobileChatPhoneInputPresenter'
-import 'vs/sessions/contrib/providers/agentHost/browser/openSubagentChat'
+import 'vs/sessions/contrib/providers/agentHost/browser/mobile/mobileChatPhoneInputPresenter.contribution'
+import 'vs/sessions/contrib/providers/agentHost/browser/openSubagentChat.contribution'
 import 'vs/sessions/contrib/providers/remoteAgentHost/browser/hostFilter.contribution'
 import 'vs/sessions/contrib/providers/remoteAgentHost/browser/remoteAgentHostTerminal.contribution'
 import 'vs/sessions/contrib/providers/remoteAgentHost/browser/tunnelAgentHost.contribution'
@@ -99,17 +93,11 @@ export default function getServiceOverride({
       [],
       true
     ),
-    [IAICustomizationMcpServerCountService.toString()]: new SyncDescriptor(
-      AICustomizationMcpServerCountService,
-      [],
-      true
-    ),
     [IChatResponseFileChangesService.toString()]: new SyncDescriptor(
       SessionsChatResponseFileChangesService,
       [],
       true
     ),
-    [IChangesViewService.toString()]: new SyncDescriptor(ChangesViewService, [], true),
     [IWSLRemoteAgentHostService.toString()]: new SyncDescriptor(
       NullWSLRemoteAgentHostService,
       [],
@@ -117,11 +105,6 @@ export default function getServiceOverride({
     ),
     [IAgentHostPolicyContinuationPresenter.toString()]: new SyncDescriptor(
       SessionsAgentHostPolicyContinuationPresenter,
-      [],
-      true
-    ),
-    [IAgentsWindowExtensionSuggestionsService.toString()]: new SyncDescriptor(
-      AgentsWindowExtensionSuggestionsService,
       [],
       true
     )

@@ -10,7 +10,7 @@ Subject: [PATCH] feat: only apply style on specific class
  3 files changed, 115 insertions(+), 111 deletions(-)
 
 diff --git a/src/vs/workbench/browser/media/style.css b/src/vs/workbench/browser/media/style.css
-index f5c96cddc89..12f37c033d9 100644
+index 91f16a11dcf..99390115cd1 100644
 --- a/src/vs/workbench/browser/media/style.css
 +++ b/src/vs/workbench/browser/media/style.css
 @@ -9,50 +9,37 @@
@@ -388,7 +388,7 @@ index f5c96cddc89..12f37c033d9 100644
  	outline-offset: -1px;
  }
 diff --git a/src/vs/workbench/browser/style.ts b/src/vs/workbench/browser/style.ts
-index 9250ef3f280..b3cde1a1e14 100644
+index 1fe67bb55f7..3a23ec1c31c 100644
 --- a/src/vs/workbench/browser/style.ts
 +++ b/src/vs/workbench/browser/style.ts
 @@ -16,12 +16,12 @@ registerThemingParticipant((theme, collector) => {
@@ -428,10 +428,10 @@ index 9250ef3f280..b3cde1a1e14 100644
  	}
  });
 diff --git a/src/vs/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.ts b/src/vs/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.ts
-index abf2104cb89..cd3c3ac8c1b 100644
+index b3c6b1c1986..cad06f39bb9 100644
 --- a/src/vs/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.ts
 +++ b/src/vs/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.ts
-@@ -452,6 +452,22 @@ export class BrowserAuxiliaryWindowService extends Disposable implements IAuxili
+@@ -484,6 +484,22 @@ export class BrowserAuxiliaryWindowService extends Disposable implements IAuxili
  	private applyCSS(auxiliaryWindow: CodeWindow, disposables: DisposableStore) {
  		mark('code/auxiliaryWindow/willApplyCSS');
  

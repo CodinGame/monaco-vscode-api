@@ -9,7 +9,7 @@ Subject: [PATCH] fix: allow crossorigin audio loading
  2 files changed, 2 insertions(+)
 
 diff --git a/src/vs/platform/accessibilitySignal/browser/accessibilitySignalService.ts b/src/vs/platform/accessibilitySignal/browser/accessibilitySignalService.ts
-index 51b5647bb90..235699f6cff 100644
+index 79324ce0838..384d3136347 100644
 --- a/src/vs/platform/accessibilitySignal/browser/accessibilitySignalService.ts
 +++ b/src/vs/platform/accessibilitySignal/browser/accessibilitySignalService.ts
 @@ -290,6 +290,7 @@ async function playAudio(url: string, volume: number): Promise<HTMLAudioElement>
@@ -21,7 +21,7 @@ index 51b5647bb90..235699f6cff 100644
  		disposables.add(addDisposableListener(audio, 'ended', () => {
  			resolve(audio);
 diff --git a/src/vs/workbench/contrib/agentsVoice/browser/voiceModeOnboarding.ts b/src/vs/workbench/contrib/agentsVoice/browser/voiceModeOnboarding.ts
-index 3aa09713675..8d983a89972 100644
+index 17b139a2bf1..5aefd4d0541 100644
 --- a/src/vs/workbench/contrib/agentsVoice/browser/voiceModeOnboarding.ts
 +++ b/src/vs/workbench/contrib/agentsVoice/browser/voiceModeOnboarding.ts
 @@ -622,6 +622,7 @@ class VoiceSamplePlayer extends Disposable {

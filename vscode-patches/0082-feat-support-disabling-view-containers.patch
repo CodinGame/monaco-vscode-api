@@ -11,10 +11,10 @@ Subject: [PATCH] feat: support disabling view containers
  4 files changed, 20 insertions(+), 5 deletions(-)
 
 diff --git a/src/vs/workbench/browser/parts/paneCompositeBar.ts b/src/vs/workbench/browser/parts/paneCompositeBar.ts
-index ee76b0ef3b4..9cd0e69d63f 100644
+index 83595a02372..04c822e18b3 100644
 --- a/src/vs/workbench/browser/parts/paneCompositeBar.ts
 +++ b/src/vs/workbench/browser/parts/paneCompositeBar.ts
-@@ -362,6 +362,7 @@ export class PaneCompositeBar extends Disposable {
+@@ -380,6 +380,7 @@ export class PaneCompositeBar extends Disposable {
  			const disposables = new DisposableStore();
  			disposables.add(viewContainerModel.onDidChangeContainerInfo(() => this.updateCompositeBarActionItem(viewContainer, viewContainerModel)));
  			disposables.add(viewContainerModel.onDidChangeActiveViewDescriptors(() => this.showOrHideViewContainer(viewContainer)));
@@ -22,7 +22,7 @@ index ee76b0ef3b4..9cd0e69d63f 100644
  
  			this.viewContainerDisposables.set(viewContainer.id, disposables);
  		}
-@@ -439,11 +440,7 @@ export class PaneCompositeBar extends Disposable {
+@@ -457,11 +458,7 @@ export class PaneCompositeBar extends Disposable {
  		const viewContainerId = isString(viewContainerOrId) ? viewContainerOrId : viewContainerOrId.id;
  
  		if (viewContainer) {
@@ -57,7 +57,7 @@ index 72f44dea7de..f2b64ac666d 100644
  	isVisible(id: string): boolean;
  	setVisible(id: string, visible: boolean): void;
 diff --git a/src/vs/workbench/services/views/browser/viewsService.ts b/src/vs/workbench/services/views/browser/viewsService.ts
-index 69c6c0c252a..74dbb7cb734 100644
+index 968bd6aa2a3..a41d8f4a37d 100644
 --- a/src/vs/workbench/services/views/browser/viewsService.ts
 +++ b/src/vs/workbench/services/views/browser/viewsService.ts
 @@ -221,6 +221,10 @@ export class ViewsService extends Disposable implements IViewsService {

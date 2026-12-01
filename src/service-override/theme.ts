@@ -8,7 +8,9 @@ import { ConfigurationTarget } from 'vs/platform/configuration/common/configurat
 import type { IDisposable } from 'vs/base/common/lifecycle'
 import getFileServiceOverride from './files'
 import 'vs/workbench/contrib/themes/browser/themes.contribution'
-import 'vs/sessions/common/theme'
+import 'vs/workbench/contrib/sessions/common/theme'
+import { ISizeService } from 'vs/platform/theme/common/sizeService.service'
+import { WorkbenchSizeService } from 'vs/workbench/services/themes/browser/workbenchSizeService'
 import 'vs/sessions/common/sizes'
 
 class StandaloneWorkbenchThemeService
@@ -42,7 +44,8 @@ type PartialIThemeExtensionPoint = Partial<IThemeExtensionPoint> &
 export default function getServiceOverride(): IEditorOverrideServices {
   return {
     ...getFileServiceOverride(),
-    [IThemeService.toString()]: new SyncDescriptor(StandaloneWorkbenchThemeService, [], false)
+    [IThemeService.toString()]: new SyncDescriptor(StandaloneWorkbenchThemeService, [], false),
+    [ISizeService.toString()]: new SyncDescriptor(WorkbenchSizeService, [], true)
   }
 }
 

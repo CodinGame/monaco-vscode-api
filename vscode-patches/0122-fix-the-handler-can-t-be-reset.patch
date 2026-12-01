@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Lo=C3=AFc=20Mangeonjean?= <loic@coderpad.io>
+Date: Mon, 30 Nov 2026 19:25:28 +0100
+Subject: [PATCH] fix: the handler can't be reset
+
+or an error is triggered
+---
+ src/vs/workbench/services/themes/common/themeExtensionPoints.ts | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/src/vs/workbench/services/themes/common/themeExtensionPoints.ts b/src/vs/workbench/services/themes/common/themeExtensionPoints.ts
+index e54c6549bc2..98f7bfa2d02 100644
+--- a/src/vs/workbench/services/themes/common/themeExtensionPoints.ts
++++ b/src/vs/workbench/services/themes/common/themeExtensionPoints.ts
+@@ -184,7 +184,6 @@ export class ThemeRegistry<T extends IThemeData> implements IDisposable {
+ 	}
+ 
+ 	dispose() {
+-		this.themesExtPoint.setHandler(() => { });
+ 		this.onDidChangeEmitter.dispose();
+ 	}
+ 

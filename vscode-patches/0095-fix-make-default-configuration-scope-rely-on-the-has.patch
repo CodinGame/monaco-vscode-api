@@ -10,7 +10,7 @@ so that if the default configuration changes, it's not completely ignored at fir
  1 file changed, 4 insertions(+), 2 deletions(-)
 
 diff --git a/src/vs/workbench/services/configuration/browser/configuration.ts b/src/vs/workbench/services/configuration/browser/configuration.ts
-index a83c04f4d13..0a9e654bf24 100644
+index 83843c52f23..301d85edf3f 100644
 --- a/src/vs/workbench/services/configuration/browser/configuration.ts
 +++ b/src/vs/workbench/services/configuration/browser/configuration.ts
 @@ -45,8 +45,10 @@ export class DefaultConfiguration extends BaseDefaultConfiguration {

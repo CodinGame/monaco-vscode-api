@@ -4,16 +4,16 @@ Date: Thu, 25 Apr 2024 19:34:56 +0200
 Subject: [PATCH] feat: add build tool to extract service identifiers
 
 ---
- build/lib/extractServices.ts | 254 +++++++++++++++++++++++++++++++++++
- 1 file changed, 254 insertions(+)
+ build/lib/extractServices.ts | 252 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 252 insertions(+)
  create mode 100644 build/lib/extractServices.ts
 
 diff --git a/build/lib/extractServices.ts b/build/lib/extractServices.ts
 new file mode 100644
-index 00000000000..69b776a2cc9
+index 00000000000..b76c5cb893d
 --- /dev/null
 +++ b/build/lib/extractServices.ts
-@@ -0,0 +1,254 @@
+@@ -0,0 +1,252 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Microsoft Corporation. All rights reserved.
 + *  Licensed under the MIT License. See License.txt in the project root for license information.
@@ -89,7 +89,7 @@ index 00000000000..69b776a2cc9
 +	function visit(node: ts.Node) {
 +		if (ts.isSourceFile(node)) {
 +			ts.forEachChild(node, visit);
-+			return
++			return;
 +		}
 +		if (ts.isInterfaceDeclaration(node) && name === node.name.text) {
 +			interfaceNode = node;
@@ -176,7 +176,12 @@ index 00000000000..69b776a2cc9
 +		const preferences: ts.UserPreferences = {
 +			allowTextChangesInNewFiles: true,
 +			allowRenameOfImportPath: true,
-+			preferTypeOnlyAutoImports: true
++			autoImportFileExcludePatterns: ['**/*.main.ts', '**/*.main.internal.ts']
++			// Do NOT set `preferTypeOnlyAutoImports`: the "Move to file" refactor computes whether a moved symbol is only
++			// used as a type by letting the *last* reference in the file win instead of combining all references
++			// (`getUsageInfo` in TypeScript's `moveToFile.ts`). With the preference set, a symbol used both as a value
++			// (e.g. a service decorator) and as a type can be re-imported as `import { type X }`, which then fails to
++			// compile with "'X' cannot be used as a value because it was imported using 'import type'".
 +		};
 +		function moveToNewFile(range: ts.TextRange) {
 +			const refactors = service.getApplicableRefactors(fileName, range, preferences, 'invoked', undefined, true);
@@ -190,13 +195,6 @@ index 00000000000..69b776a2cc9
 +			if (edits.notApplicableReason) {
 +				throw new Error(`Refactor not applicable: ${edits.notApplicableReason}`);
 +			}
-+
-+			// Workaround for typescript bug: it tends to use `import type` when both types and value are imported
-+			edits.edits.forEach((change) => {
-+				change.textChanges.forEach(textChange => {
-+					textChange.newText = textChange.newText.replace(/import type/g, 'import');
-+				});
-+			});
 +
 +			applyEdits(edits.edits);
 +			files.add(targetFile);

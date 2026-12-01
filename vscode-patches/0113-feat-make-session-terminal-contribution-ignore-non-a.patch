@@ -9,10 +9,10 @@ Subject: [PATCH] feat: make session terminal contribution ignore non-agentHost
  1 file changed, 17 insertions(+), 5 deletions(-)
 
 diff --git a/src/vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts b/src/vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts
-index ada40be5e75..d5b05dc5534 100644
+index b055e1d61df..9e6d98653ce 100644
 --- a/src/vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts
 +++ b/src/vs/sessions/contrib/terminal/browser/sessionsTerminalContribution.ts
-@@ -238,8 +238,8 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
+@@ -292,8 +292,8 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
  		// belong to the current active session. These arrive asynchronously
  		// during reconnection and would otherwise flash in the foreground.
  		this._register(this._terminalService.onDidCreateInstance(instance => {
@@ -23,7 +23,7 @@ index ada40be5e75..d5b05dc5534 100644
  				return;
  			}
  			if (instance.shellLaunchConfig.attachPersistentProcess && this._activeKey) {
-@@ -524,8 +524,8 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
+@@ -656,8 +656,8 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
  	private async _findTerminalsForKey(key: string, options?: { excludeTracked?: boolean }): Promise<ITerminalInstance[]> {
  		const result: ITerminalInstance[] = [];
  		for (const instance of this._terminalService.instances) {
@@ -33,8 +33,8 @@ index ada40be5e75..d5b05dc5534 100644
 +			if (instance.shellLaunchConfig.hideFromUser || this._shouldIgnoreTerminal(instance)) {
  				continue;
  			}
- 			if (options?.excludeTracked && (this._isTerminalTracked(instance.instanceId) || this._standaloneTerminalIds.has(instance.instanceId))) {
-@@ -553,6 +553,9 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
+ 			if (options?.excludeTracked && this._isTerminalTracked(instance.instanceId)) {
+@@ -685,6 +685,9 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
  			this._sessionTerminals.set(sessionId, terminalIds);
  		}
  		for (const instance of instances) {
@@ -44,7 +44,7 @@ index ada40be5e75..d5b05dc5534 100644
  			terminalIds.add(instance.instanceId);
  			if (scope) {
  				this._trackedTerminalScopes.set(instance.instanceId, scope);
-@@ -686,6 +689,11 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
+@@ -842,6 +845,11 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
  		return currentInstance;
  	}
  
@@ -56,7 +56,7 @@ index ada40be5e75..d5b05dc5534 100644
  	/**
  	 * Shows background terminals that belong to the active session and hides
  	 * foreground terminals that belong to other sessions. When the active
-@@ -693,6 +701,9 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
+@@ -849,6 +857,9 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
  	 * for compatibility with restored terminals from previous sessions.
  	 */
  	private async _terminalMatchesScope(instance: ITerminalInstance, key: string, agentHostAddress: string | undefined): Promise<boolean> {
@@ -66,20 +66,20 @@ index ada40be5e75..d5b05dc5534 100644
  		const trackedScope = this._trackedTerminalScopes.get(instance.instanceId);
  		if (trackedScope) {
  			return trackedScope.key === key && trackedScope.agentHostAddress === agentHostAddress;
-@@ -722,7 +733,7 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
+@@ -878,7 +889,7 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
  
  		for (const instance of [...this._terminalService.instances]) {
  			// Skip hidden tool terminals — managed by the chat tool lifecycle
--			if (instance.shellLaunchConfig.hideFromUser || this._standaloneTerminalIds.has(instance.instanceId)) {
-+			if (instance.shellLaunchConfig.hideFromUser || this._standaloneTerminalIds.has(instance.instanceId) || this._shouldIgnoreTerminal(instance)) {
+-			if (instance.shellLaunchConfig.hideFromUser || this._chatWindowTerminalIds.has(instance.instanceId)) {
++			if (instance.shellLaunchConfig.hideFromUser || this._chatWindowTerminalIds.has(instance.instanceId) || this._shouldIgnoreTerminal(instance)) {
  				continue;
  			}
  			const currentInstance = this._getAvailableTerminal(instance, 'update terminal visibility');
-@@ -884,6 +895,7 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
+@@ -1043,6 +1054,7 @@ export class SessionsTerminalContribution extends Disposable implements IWorkben
  		const result: ITerminalInstance[] = [];
  		for (const instance of this._terminalService.instances) {
  			if (!instance.shellLaunchConfig.attachPersistentProcess
 +				|| this._shouldIgnoreTerminal(instance)
  				|| instance.shellLaunchConfig.hideFromUser
- 				|| this._isTerminalTracked(instance.instanceId)
- 				|| this._standaloneTerminalIds.has(instance.instanceId)) {
+ 				|| this._isTerminalTracked(instance.instanceId)) {
+ 				continue;

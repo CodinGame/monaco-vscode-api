@@ -4,7 +4,6 @@ import { IOnboardingService } from 'vs/workbench/contrib/welcomeOnboarding/commo
 import { OnboardingVariationA } from 'vs/workbench/contrib/welcomeOnboarding/browser/onboardingVariationA'
 import getCommonServiceOverride from './common'
 import 'vs/workbench/contrib/welcomeOnboarding/browser/welcomeOnboarding.contribution'
-import 'vs/workbench/contrib/welcomeAgentSessions/browser/agentSessionsWelcome.contribution'
 
 export default function getServiceOverride(): IEditorOverrideServices {
   return {

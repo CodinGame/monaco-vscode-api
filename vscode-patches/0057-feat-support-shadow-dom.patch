@@ -4,8 +4,8 @@ Date: Fri, 2 May 2025 10:13:06 +0200
 Subject: [PATCH] feat: support shadow dom
 
 ---
- src/vs/base/browser/dom.ts                    | 65 ++++++++++++++++---
- src/vs/base/browser/domStylesheets.ts         | 22 +++++--
+ src/vs/base/browser/dom.ts                    | 68 ++++++++++++++++---
+ src/vs/base/browser/domStylesheets.ts         | 22 ++++--
  src/vs/base/browser/keyboardEvent.ts          | 12 +++-
  .../browser/ui/contextview/contextview.ts     |  2 +-
  src/vs/base/browser/ui/dialog/dialog.ts       |  6 +-
@@ -17,6 +17,7 @@ Subject: [PATCH] feat: support shadow dom
  src/vs/base/browser/ui/sash/sash.ts           |  2 +-
  src/vs/base/browser/ui/splitview/paneview.ts  |  6 +-
  src/vs/base/browser/ui/splitview/splitview.ts |  6 +-
+ .../editContext/native/nativeEditContext.ts   |  2 +-
  .../native/nativeEditContextUtils.ts          |  4 +-
  .../native/screenReaderContentRich.ts         |  6 +-
  .../native/screenReaderContentSimple.ts       |  6 +-
@@ -25,24 +26,23 @@ Subject: [PATCH] feat: support shadow dom
  src/vs/editor/browser/view/viewPart.ts        |  3 +-
  .../contentWidgets/contentWidgets.ts          |  2 +-
  .../widget/codeEditor/codeEditorWidget.ts     | 10 +--
- .../hover/browser/contentHoverController.ts   |  3 +-
+ .../hover/browser/contentHoverController.ts   |  4 +-
  .../hover/browser/contentHoverWidget.ts       |  2 +-
  .../actionWidget/browser/actionList.ts        |  4 +-
  .../clipboard/browser/clipboardService.ts     |  4 +-
- .../contextkey/browser/contextKeyService.ts   | 26 ++++----
+ .../contextkey/browser/contextKeyService.ts   | 26 +++----
  src/vs/platform/hover/browser/hoverWidget.ts  |  2 +-
  .../platform/layout/browser/zIndexRegistry.ts |  2 +-
  .../platform/theme/browser/iconsStyleSheet.ts |  2 +-
  .../browser/userInteractionServiceImpl.ts     |  5 +-
- .../browser/parts/chatCompositeBar.ts         |  4 +-
- .../sessions/browser/parts/chatGroupsView.ts  |  4 +-
  src/vs/sessions/browser/workbench.ts          |  3 +
+ .../browser/account.contribution.ts           |  4 +-
  .../agentFeedbackEditorInputContribution.ts   |  6 +-
  .../agentFeedbackEditorWidgetContribution.ts  |  4 +-
  .../aquarium/browser/aquariumOverlay.ts       |  2 +-
  .../sessions/contrib/aquarium/browser/fish.ts | 17 ++---
  .../automations/browser/automationDialog.ts   |  2 +-
- .../chat/browser/externalSessionBanner.ts     |  2 +-
+ .../browser/sessionsTitleBarWidget.ts         | 12 ++--
  .../browser/actions/developerActions.ts       |  4 +-
  src/vs/workbench/browser/layout.ts            |  3 +
  .../browser/parts/banner/bannerPart.ts        |  4 +-
@@ -56,12 +56,15 @@ Subject: [PATCH] feat: support shadow dom
  .../experiments/agentTitleBarStatusWidget.ts  |  4 +-
  .../aiCustomization/customizationCardList.ts  |  2 +-
  .../contrib/chat/browser/chatInputPills.ts    |  4 +-
- .../promptTimelineGutterRail.ts               |  8 +--
+ .../chatResources/chatResourcesControl.ts     |  2 +-
+ .../promptTimelineGutterRail.ts               |  4 +-
  .../promptTimeline/promptTimelineRulerRail.ts |  6 +-
  .../viewsWelcome/chatUpdateRequiredView.ts    |  4 +-
+ .../chatContentParts/chatHtmlPreviewPart.ts   |  2 +-
  .../browser/widget/chatFind/chatFindWidget.ts |  2 +-
  .../browser/widget/input/chatInputPart.ts     |  2 +-
- .../issue/browser/issueReporterOverlay.ts     |  8 +--
+ .../chatWindow/browser/chatWindowGrid.ts      |  8 +--
+ .../issue/browser/issueReporterOverlay.ts     | 10 +--
  .../notebook/browser/notebookEditorWidget.ts  |  6 +-
  .../browser/view/cellParts/cellStatusPart.ts  |  5 +-
  .../browser/view/cellParts/codeCell.ts        |  6 +-
@@ -70,24 +73,33 @@ Subject: [PATCH] feat: support shadow dom
  .../view/renderers/backLayerWebView.ts        |  3 +-
  .../browser/preferences.contribution.ts       |  3 +-
  .../preferences/browser/settingsEditor2.ts    |  4 +-
+ .../browser/screenshotToolService.ts          |  6 +-
+ .../browser/chat/externalSessionBanner.ts     |  2 +-
+ .../browser/chat/sharedChatInputComposer.ts   | 10 +--
+ .../browser/chat/webWorkspacePicker.ts        |  3 +-
+ .../browser/parts/chatCompositeBar.ts         |  4 +-
+ .../sessions/browser/parts/chatGroupsView.ts  |  4 +-
+ .../sessions/browser/sessionsService.ts       |  7 +-
  .../terminal/browser/terminalService.ts       |  7 +-
  .../terminal/browser/terminalTabbedView.ts    |  2 +-
  .../contrib/terminal/browser/terminalView.ts  |  2 +-
+ .../update/browser/releaseNotesEditor.ts      |  4 +-
  .../update/browser/releaseNotesTryouts.ts     |  4 +-
  .../contrib/webview/browser/webviewElement.ts | 14 ++--
  .../browser/gettingStarted.ts                 |  4 +-
  .../browser/onboardingVariationA.ts           |  8 +--
  .../browser/walkThroughPart.ts                |  6 +-
- .../browser/auxiliaryWindowService.ts         |  6 +-
+ .../browser/folderLocationStatusBar.ts        |  4 +-
+ .../browser/auxiliaryWindowService.ts         |  8 ++-
  .../suggest/browser/simpleSuggestWidget.ts    |  4 +-
- .../themes/browser/workbenchThemeService.ts   | 33 +++++++++-
- 77 files changed, 297 insertions(+), 183 deletions(-)
+ .../themes/browser/workbenchThemeService.ts   | 33 ++++++++-
+ 89 files changed, 334 insertions(+), 214 deletions(-)
 
 diff --git a/src/vs/base/browser/dom.ts b/src/vs/base/browser/dom.ts
-index d3bca6ebdb5..8f9b672a207 100644
+index cbf18ff773e..6ef300c1696 100644
 --- a/src/vs/base/browser/dom.ts
 +++ b/src/vs/base/browser/dom.ts
-@@ -257,6 +257,39 @@ export function addDisposableListener(node: EventTarget, type: string, handler:
+@@ -270,6 +270,39 @@ export function addDisposableListener(node: EventTarget, type: string, handler:
  	return new DomListener(node, type, handler, useCaptureOrOptions);
  }
  
@@ -127,7 +139,7 @@ index d3bca6ebdb5..8f9b672a207 100644
  export interface IAddStandardDisposableListenerSignature {
  	(node: HTMLElement | Element | Document, type: 'click', handler: (event: IMouseEvent) => void, useCapture?: boolean): IDisposable;
  	(node: HTMLElement | Element | Document, type: 'mousedown', handler: (event: IMouseEvent) => void, useCapture?: boolean): IDisposable;
-@@ -779,8 +812,7 @@ export function getTopLeftOffset(element: HTMLElement): IDomPosition {
+@@ -792,8 +825,7 @@ export function getTopLeftOffset(element: HTMLElement): IDomPosition {
  
  	while (
  		(element = <HTMLElement>element.parentNode) !== null
@@ -137,25 +149,16 @@ index d3bca6ebdb5..8f9b672a207 100644
  	) {
  		top -= element.scrollTop;
  		const c = isShadowRoot(element) ? null : getComputedStyle(element);
-@@ -868,7 +900,7 @@ export function getDomNodeZoomLevel(domNode: HTMLElement): number {
- 		}
- 
- 		testElement = testElement.parentElement;
--	} while (testElement !== null && testElement !== testElement.ownerDocument.documentElement);
-+	} while (testElement !== null && testElement !== testElement.getRootNode());
- 
- 	return zoom;
- }
-@@ -946,7 +978,7 @@ function getParentFlowToElement(node: HTMLElement): HTMLElement | null {
+@@ -1049,7 +1081,7 @@ function getParentFlowToElement(node: HTMLElement): HTMLElement | null {
  	const flowToParentId = node.dataset[parentFlowToDataKey];
  	if (typeof flowToParentId === 'string') {
- 		// eslint-disable-next-line no-restricted-syntax
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 -		return node.ownerDocument.getElementById(flowToParentId);
 +		return (node.getRootNode() as Document | ShadowRoot).getElementById(flowToParentId);
  	}
  	return null;
  }
-@@ -1029,8 +1061,8 @@ export function getShadowRoot(domNode: Node): ShadowRoot | null {
+@@ -1132,8 +1164,8 @@ export function getShadowRoot(domNode: Node): ShadowRoot | null {
   * based on document focus. Falls back to the main
   * window if no window has focus.
   */
@@ -166,7 +169,7 @@ index d3bca6ebdb5..8f9b672a207 100644
  
  	while (result?.shadowRoot) {
  		result = result.shadowRoot.activeElement;
-@@ -1039,13 +1071,21 @@ export function getActiveElement(): Element | null {
+@@ -1142,13 +1174,21 @@ export function getActiveElement(): Element | null {
  	return result;
  }
  
@@ -189,7 +192,7 @@ index d3bca6ebdb5..8f9b672a207 100644
  }
  
  /**
-@@ -1053,7 +1093,7 @@ export function isActiveElement(element: Element): boolean {
+@@ -1156,7 +1196,7 @@ export function isActiveElement(element: Element): boolean {
   * `ancestor`. Falls back to the main window if no window has focus.
   */
  export function isAncestorOfActiveElement(ancestor: Element): boolean {
@@ -198,19 +201,31 @@ index d3bca6ebdb5..8f9b672a207 100644
  }
  
  /**
-@@ -1201,6 +1241,11 @@ export function isHTMLDivElement(e: unknown): e is HTMLDivElement {
+@@ -1270,6 +1310,11 @@ function createHeadElement<K extends keyof HTMLElementTagNameMap>(tagName: K, co
+ 	return element;
+ }
+ 
++export function isElement(e: unknown): e is Element {
++	// eslint-disable-next-line eslint-js/no-restricted-syntax
++	return e instanceof Element || e instanceof getWindow(e as Node).Element;
++}
++
+ export function isHTMLElement(e: unknown): e is HTMLElement {
+ 	// eslint-disable-next-line eslint-js/no-restricted-syntax
+ 	return e instanceof HTMLElement || e instanceof getWindow(e as Node).HTMLElement;
+@@ -1305,6 +1350,11 @@ export function isHTMLDivElement(e: unknown): e is HTMLDivElement {
  	return e instanceof HTMLDivElement || e instanceof getWindow(e as Node).HTMLDivElement;
  }
  
 +export function isHTMLIframeElement(e: unknown): e is HTMLDivElement {
-+	// eslint-disable-next-line no-restricted-syntax
++	// eslint-disable-next-line eslint-js/no-restricted-syntax
 +	return e instanceof HTMLIFrameElement || e instanceof getWindow(e as Node).HTMLIFrameElement;
 +}
 +
  export function isSVGElement(e: unknown): e is SVGElement {
- 	// eslint-disable-next-line no-restricted-syntax
+ 	// eslint-disable-next-line eslint-js/no-restricted-syntax
  	return e instanceof SVGElement || e instanceof getWindow(e as Node).SVGElement;
-@@ -1346,7 +1391,7 @@ class FocusTracker extends Disposable implements IFocusTracker {
+@@ -1450,7 +1500,7 @@ class FocusTracker extends Disposable implements IFocusTracker {
  	private static hasFocusWithin(element: HTMLElement | Window): boolean {
  		if (isHTMLElement(element)) {
  			const shadowRoot = getShadowRoot(element);
@@ -219,7 +234,7 @@ index d3bca6ebdb5..8f9b672a207 100644
  			return isAncestor(activeElement, element);
  		} else {
  			const window = element;
-@@ -1566,7 +1611,7 @@ export function removeTabIndexAndUpdateFocus(node: HTMLElement): void {
+@@ -1670,7 +1720,7 @@ export function removeTabIndexAndUpdateFocus(node: HTMLElement): void {
  	// standard DOM behavior is to move focus to the <body> element. We
  	// typically never want that, rather put focus to the closest element
  	// in the hierarchy of the parent DOM nodes.
@@ -335,10 +350,10 @@ index b7c24be7290..247270cc7a2 100644
  		this.ctrlKey = e.ctrlKey;
  		this.shiftKey = e.shiftKey;
 diff --git a/src/vs/base/browser/ui/contextview/contextview.ts b/src/vs/base/browser/ui/contextview/contextview.ts
-index c35563ef3a1..27d0b145ac7 100644
+index 008fda03a5a..e6b22d2ec3d 100644
 --- a/src/vs/base/browser/ui/contextview/contextview.ts
 +++ b/src/vs/base/browser/ui/contextview/contextview.ts
-@@ -728,7 +728,7 @@ export class ContextView extends Disposable {
+@@ -799,7 +799,7 @@ export class ContextView extends Disposable {
  	private onDOMEvent(e: UIEvent, onCapture: boolean): void {
  		if (this.delegate) {
  			if (this.delegate.onDOMEvent) {
@@ -348,7 +363,7 @@ index c35563ef3a1..27d0b145ac7 100644
  				this.hide();
  			}
 diff --git a/src/vs/base/browser/ui/dialog/dialog.ts b/src/vs/base/browser/ui/dialog/dialog.ts
-index ca6524df4cf..5413ec552b2 100644
+index ea288ec787a..52ff9810aba 100644
 --- a/src/vs/base/browser/ui/dialog/dialog.ts
 +++ b/src/vs/base/browser/ui/dialog/dialog.ts
 @@ -5,7 +5,7 @@
@@ -369,7 +384,7 @@ index ca6524df4cf..5413ec552b2 100644
  
  		return new Promise<IDialogResult>(resolve => {
  			clearNode(this.buttonsContainer);
-@@ -668,7 +668,7 @@ export class Dialog extends Disposable {
+@@ -676,7 +676,7 @@ export class Dialog extends Disposable {
  			this.modalElement = undefined;
  		}
  
@@ -457,20 +472,20 @@ index 52419ac7d45..18888b6f07f 100644
  	--vscode-sash-hover-size: 4px;
  }
 diff --git a/src/vs/base/browser/ui/sash/sash.ts b/src/vs/base/browser/ui/sash/sash.ts
-index beb88ed9bc1..e41e0b5d573 100644
+index 591805eae86..76dd761a297 100644
 --- a/src/vs/base/browser/ui/sash/sash.ts
 +++ b/src/vs/base/browser/ui/sash/sash.ts
 @@ -536,7 +536,7 @@ export class Sash extends Disposable {
  		}
  
- 		// eslint-disable-next-line no-restricted-syntax
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 -		const iframes = this.el.ownerDocument.getElementsByTagName('iframe');
 +		const iframes = (this.el.getRootNode() as Document | ShadowRoot).querySelectorAll('iframe');
  		for (const iframe of iframes) {
  			iframe.classList.add(PointerEventsDisabledCssClass); // disable mouse events on iframes as long as we drag the sash
  		}
 diff --git a/src/vs/base/browser/ui/splitview/paneview.ts b/src/vs/base/browser/ui/splitview/paneview.ts
-index 6dc53aeee12..3dfc4299fd3 100644
+index f5e77a54344..fb0fb77d6b6 100644
 --- a/src/vs/base/browser/ui/splitview/paneview.ts
 +++ b/src/vs/base/browser/ui/splitview/paneview.ts
 @@ -5,7 +5,7 @@
@@ -501,7 +516,7 @@ index 6dc53aeee12..3dfc4299fd3 100644
  		if (index === -1) {
  			return;
 diff --git a/src/vs/base/browser/ui/splitview/splitview.ts b/src/vs/base/browser/ui/splitview/splitview.ts
-index 044a3b63ca4..1edf76d285d 100644
+index c1125b972a8..183af4889ff 100644
 --- a/src/vs/base/browser/ui/splitview/splitview.ts
 +++ b/src/vs/base/browser/ui/splitview/splitview.ts
 @@ -3,7 +3,7 @@
@@ -513,7 +528,7 @@ index 044a3b63ca4..1edf76d285d 100644
  import { DomEmitter } from '../../event.js';
  import { ISashEvent as IBaseSashEvent, Orientation, Sash, SashState } from '../sash/sash.js';
  import { SmoothScrollableElement } from '../scrollbar/scrollableElement.js';
-@@ -904,8 +904,8 @@ export class SplitView<TLayoutContext = undefined, TView extends IView<TLayoutCo
+@@ -906,8 +906,8 @@ export class SplitView<TLayoutContext = undefined, TView extends IView<TLayoutCo
  
  		// This way, we can press Alt while we resize a sash, macOS style!
  		const disposable = combinedDisposable(
@@ -524,6 +539,19 @@ index 044a3b63ca4..1edf76d285d 100644
  		);
  
  		const resetSashDragState = (start: number, alt: boolean) => {
+diff --git a/src/vs/editor/browser/controller/editContext/native/nativeEditContext.ts b/src/vs/editor/browser/controller/editContext/native/nativeEditContext.ts
+index 5ee629072b7..fa94dfd1138 100644
+--- a/src/vs/editor/browser/controller/editContext/native/nativeEditContext.ts
++++ b/src/vs/editor/browser/controller/editContext/native/nativeEditContext.ts
+@@ -249,7 +249,7 @@ export class NativeEditContext extends AbstractEditContext {
+ 				reenableTracking = false;
+ 				this._focusTracker.resume();
+ 				const shadowRoot = getShadowRoot(this._imeTextArea.domNode);
+-				const activeElement = shadowRoot ? shadowRoot.activeElement : this._imeTextArea.domNode.ownerDocument.activeElement;
++				const activeElement = shadowRoot ? shadowRoot.activeElement : getActiveElement(this._imeTextArea.domNode.ownerDocument);
+ 				if (activeElement === this._imeTextArea.domNode) {
+ 					this.domNode.focus();
+ 				}
 diff --git a/src/vs/editor/browser/controller/editContext/native/nativeEditContextUtils.ts b/src/vs/editor/browser/controller/editContext/native/nativeEditContextUtils.ts
 index 22c563c291c..b45e4aed926 100644
 --- a/src/vs/editor/browser/controller/editContext/native/nativeEditContextUtils.ts
@@ -609,10 +637,10 @@ index 308d252fcf7..24cf7baaff5 100644
  			if (!isFocused) {
  				return;
 diff --git a/src/vs/editor/browser/controller/mouseHandler.ts b/src/vs/editor/browser/controller/mouseHandler.ts
-index 52291332b2a..966cd035029 100644
+index 11289f5319c..f6567a1dac2 100644
 --- a/src/vs/editor/browser/controller/mouseHandler.ts
 +++ b/src/vs/editor/browser/controller/mouseHandler.ts
-@@ -102,7 +102,7 @@ export class MouseHandler extends ViewEventHandler {
+@@ -104,7 +104,7 @@ export class MouseHandler extends ViewEventHandler {
  			// remove this listener
  
  			if (!this._mouseLeaveMonitor) {
@@ -622,7 +650,7 @@ index 52291332b2a..966cd035029 100644
  						// went outside the editor!
  						this._onMouseLeave(new EditorMouseEvent(e, false, this.viewHelper.viewDomNode));
 diff --git a/src/vs/editor/browser/controller/mouseTarget.ts b/src/vs/editor/browser/controller/mouseTarget.ts
-index 98694f0d9f6..2c9e6dabf73 100644
+index 1b75f54bca4..bd4a6d915c0 100644
 --- a/src/vs/editor/browser/controller/mouseTarget.ts
 +++ b/src/vs/editor/browser/controller/mouseTarget.ts
 @@ -351,7 +351,7 @@ export class HitTestContext {
@@ -669,10 +697,10 @@ index cb9fe65c5ac..1cc667b0727 100644
  			// return null;
  		}
 diff --git a/src/vs/editor/browser/widget/codeEditor/codeEditorWidget.ts b/src/vs/editor/browser/widget/codeEditor/codeEditorWidget.ts
-index 74a1fcc9b21..4e070298ec1 100644
+index f397aa87858..0ad3a51302f 100644
 --- a/src/vs/editor/browser/widget/codeEditor/codeEditorWidget.ts
 +++ b/src/vs/editor/browser/widget/codeEditor/codeEditorWidget.ts
-@@ -2546,26 +2546,26 @@ registerThemingParticipant((theme, collector) => {
+@@ -2544,26 +2544,26 @@ registerThemingParticipant((theme, collector) => {
  	const errorForeground = theme.getColor(editorErrorForeground);
  	if (errorForeground) {
  		collector.addRule(`.monaco-editor .${ClassName.EditorErrorDecoration} { background: url("data:image/svg+xml,${getSquigglySVGData(errorForeground)}") repeat-x bottom left; }`);
@@ -705,18 +733,19 @@ index 74a1fcc9b21..4e070298ec1 100644
  	}
  });
 diff --git a/src/vs/editor/contrib/hover/browser/contentHoverController.ts b/src/vs/editor/contrib/hover/browser/contentHoverController.ts
-index 13e32e3ed5e..37d74234e99 100644
+index c4bc6c614cf..1b6b571727c 100644
 --- a/src/vs/editor/contrib/hover/browser/contentHoverController.ts
 +++ b/src/vs/editor/contrib/hover/browser/contentHoverController.ts
-@@ -24,6 +24,7 @@ import { Emitter } from '../../../../base/common/event.js';
+@@ -24,7 +24,7 @@ import { Emitter } from '../../../../base/common/event.js';
  import { isOnColorDecorator } from '../../colorPicker/browser/hoverColorPicker/hoverColorPicker.js';
  import { isModifierKey, KeyCode } from '../../../../base/common/keyCodes.js';
  import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-+import { getActiveElement } from '../../../../base/browser/dom.js';
+-import { isHTMLElement } from '../../../../base/browser/dom.js';
++import { getActiveElement, isHTMLElement } from '../../../../base/browser/dom.js';
  
  // sticky hover widget which doesn't disappear on focus out and such
  const _sticky = false
-@@ -205,7 +206,7 @@ export class ContentHoverController extends Disposable implements IEditorContrib
+@@ -211,7 +211,7 @@ export class ContentHoverController extends Disposable implements IEditorContrib
  			if (!view) {
  				return false;
  			}
@@ -726,10 +755,10 @@ index 13e32e3ed5e..37d74234e99 100644
  		const isFocused = contentWidget.isFocused;
  		const isResizing = contentWidget.isResizing;
 diff --git a/src/vs/editor/contrib/hover/browser/contentHoverWidget.ts b/src/vs/editor/contrib/hover/browser/contentHoverWidget.ts
-index c5226cb273f..08f5ace9b37 100644
+index ba9db16a473..c3814706a20 100644
 --- a/src/vs/editor/contrib/hover/browser/contentHoverWidget.ts
 +++ b/src/vs/editor/contrib/hover/browser/contentHoverWidget.ts
-@@ -350,7 +350,7 @@ export class ContentHoverWidget extends ResizableContentWidget {
+@@ -352,7 +352,7 @@ export class ContentHoverWidget extends ResizableContentWidget {
  		}
  		this._onDidResize.fire();
  		// The aria label overrides the label, so if we add to it, add the contents of the hover
@@ -739,10 +768,10 @@ index c5226cb273f..08f5ace9b37 100644
  			this._configurationService.getValue('accessibility.verbosity.hover') === true && this._accessibilityService.isScreenReaderOptimized(),
  			this._keybindingService.lookupKeybinding('editor.action.accessibleView')?.getAriaLabel() ?? ''
 diff --git a/src/vs/platform/actionWidget/browser/actionList.ts b/src/vs/platform/actionWidget/browser/actionList.ts
-index 2917da2ccfa..5f62a4081c1 100644
+index 67f48344c8a..d77c58af260 100644
 --- a/src/vs/platform/actionWidget/browser/actionList.ts
 +++ b/src/vs/platform/actionWidget/browser/actionList.ts
-@@ -2675,11 +2675,11 @@ export class ActionListWidget<T> extends Disposable {
+@@ -2721,11 +2721,11 @@ export class ActionListWidget<T> extends Disposable {
  	}
  
  	private _getRowElement(index: number): HTMLElement | null {
@@ -750,7 +779,7 @@ index 2917da2ccfa..5f62a4081c1 100644
 +		if (index < 0 || !this.domNode.isConnected) {
  			return null;
  		}
- 		// eslint-disable-next-line no-restricted-syntax
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 -		return this.domNode.ownerDocument.getElementById(this._list.getElementID(index));
 +		return (this.domNode.getRootNode() as Document | ShadowRoot).getElementById(this._list.getElementID(index));
  	}
@@ -779,7 +808,7 @@ index 987b5d8c05d..c8992de274d 100644
  		const textArea: HTMLTextAreaElement = activeDocument.body.appendChild($('textarea', { 'aria-hidden': true }));
  		textArea.style.height = '1px';
 diff --git a/src/vs/platform/contextkey/browser/contextKeyService.ts b/src/vs/platform/contextkey/browser/contextKeyService.ts
-index e8b7dc2910b..96627666b89 100644
+index 75832ca9000..da60957dc90 100644
 --- a/src/vs/platform/contextkey/browser/contextKeyService.ts
 +++ b/src/vs/platform/contextkey/browser/contextKeyService.ts
 @@ -3,6 +3,8 @@
@@ -804,7 +833,7 @@ index e8b7dc2910b..96627666b89 100644
  
  const KEYBINDING_CONTEXT_ATTR = 'data-keybinding-context';
  
-@@ -404,24 +404,26 @@ export class ContextKeyService extends AbstractContextKeyService implements ICon
+@@ -477,24 +477,26 @@ export class ContextKeyService extends AbstractContextKeyService implements ICon
  
  		this._register(Event.runAndSubscribe(onDidRegisterWindow, ({ window, disposables }) => {
  			const onFocusDisposables = disposables.add(new MutableDisposable<DisposableStore>());
@@ -839,7 +868,7 @@ index e8b7dc2910b..96627666b89 100644
  			Event.once(tracker.onDidBlur)(() => {
  
  				// Ensure we are only updating the context key if we are
-@@ -432,7 +434,7 @@ export class ContextKeyService extends AbstractContextKeyService implements ICon
+@@ -505,7 +507,7 @@ export class ContextKeyService extends AbstractContextKeyService implements ICon
  				// blur events from the focus tracker are emitted with a
  				// timeout of 0.
  
@@ -849,12 +878,12 @@ index e8b7dc2910b..96627666b89 100644
  				}
  
 diff --git a/src/vs/platform/hover/browser/hoverWidget.ts b/src/vs/platform/hover/browser/hoverWidget.ts
-index 02ac85ba78e..c82c96b2cc9 100644
+index ad6c6db2a7c..44f784b9c71 100644
 --- a/src/vs/platform/hover/browser/hoverWidget.ts
 +++ b/src/vs/platform/hover/browser/hoverWidget.ts
-@@ -349,7 +349,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
- 
- 	public render(container: HTMLElement): void {
+@@ -351,7 +351,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
+ 		this._mouseTracker?.enableMouseOutSuppression();
+ 		this._lockMouseTracker.enableMouseOutSuppression();
  		container.appendChild(this._hoverContainer);
 -		const hoverFocused = this._hoverContainer.contains(this._hoverContainer.ownerDocument.activeElement);
 +		const hoverFocused = this._hoverContainer.contains(dom.getActiveElement(this._hoverContainer.ownerDocument));
@@ -910,63 +939,19 @@ index e0431c43297..3becb497383 100644
  			return el.contains(activeElement);
  		};
  
-diff --git a/src/vs/sessions/browser/parts/chatCompositeBar.ts b/src/vs/sessions/browser/parts/chatCompositeBar.ts
-index 8900798758b..31a631efd91 100644
---- a/src/vs/sessions/browser/parts/chatCompositeBar.ts
-+++ b/src/vs/sessions/browser/parts/chatCompositeBar.ts
-@@ -8,7 +8,7 @@ import { Disposable, DisposableStore, MutableDisposable } from '../../../base/co
- import { URI } from '../../../base/common/uri.js';
- import { isEqual } from '../../../base/common/resources.js';
- import { Emitter, Event } from '../../../base/common/event.js';
--import { $, addDisposableGenericMouseDownListener, addDisposableGenericMouseUpListener, addDisposableListener, addStandardDisposableListener, DisposableResizeObserver, EventHelper, EventType, getWindow, isHTMLElement, reset } from '../../../base/browser/dom.js';
-+import { $, addDisposableGenericMouseDownListener, addDisposableGenericMouseUpListener, addDisposableListener, addStandardDisposableListener, DisposableResizeObserver, EventHelper, EventType, getWindow, isActiveElement, isHTMLElement, reset } from '../../../base/browser/dom.js';
- import { applyDragImage } from '../../../base/browser/ui/dnd/dnd.js';
- import { ScrollableElement } from '../../../base/browser/ui/scrollbar/scrollableElement.js';
- import { ScrollbarVisibility } from '../../../base/common/scrollable.js';
-@@ -737,7 +737,7 @@ export class ChatCompositeBar extends Disposable {
- 	}
- 
- 	startFocusedTabEditing(): boolean {
--		const chatTab = this._tabs.find(tab => tab.element === tab.element.ownerDocument.activeElement);
-+		const chatTab = this._tabs.find(tab => isActiveElement(tab.element));
- 		if (!chatTab) {
- 			return false;
- 		}
-diff --git a/src/vs/sessions/browser/parts/chatGroupsView.ts b/src/vs/sessions/browser/parts/chatGroupsView.ts
-index 1adba55ee67..4daa8616de5 100644
---- a/src/vs/sessions/browser/parts/chatGroupsView.ts
-+++ b/src/vs/sessions/browser/parts/chatGroupsView.ts
-@@ -4,7 +4,7 @@
-  *--------------------------------------------------------------------------------------------*/
- 
- import './media/chatGroupsView.css';
--import { $, isAncestorOfActiveElement, size } from '../../../base/browser/dom.js';
-+import { $, getActiveElement, isAncestorOfActiveElement, size } from '../../../base/browser/dom.js';
- import { Color } from '../../../base/common/color.js';
- import { onUnexpectedError } from '../../../base/common/errors.js';
- import { DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-@@ -877,7 +877,7 @@ export class ChatGroupsView extends Themable {
- 			if (this._groups.length <= 1) {
- 				break;
- 			}
--			const hadFocus = group.view.element.contains(group.view.element.ownerDocument.activeElement);
-+			const hadFocus = group.view.element.contains(getActiveElement(group.view.element.ownerDocument));
- 			this._grid.removeView(group.view, Sizing.Distribute);
- 			this._groups = this._groups.filter(g => g !== group);
- 			if (this._activeGroup === group) {
 diff --git a/src/vs/sessions/browser/workbench.ts b/src/vs/sessions/browser/workbench.ts
-index 37176808f1e..1484f409042 100644
+index 7495dfc29bb..0de960a6531 100644
 --- a/src/vs/sessions/browser/workbench.ts
 +++ b/src/vs/sessions/browser/workbench.ts
-@@ -83,6 +83,7 @@ import { ICustomViewDescriptor } from '../services/customView/browser/customView
- import { ISessionsSetUpService } from './sessionsSetUpService.js';
- import { AGENTS_FLOATING_PANEL_GAP } from '../common/layoutConstants.js';
+@@ -96,6 +96,7 @@ import { agentsPanelsSpacing } from '../../platform/theme/common/sizeRegistry.js
  import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
+ import { createMainWindowInstantiationService } from '../../workbench/services/sessions/browser/sessionHost.js';
+ import { AgentWorkbenchLayout, ISessionsHostLayoutService, ISessionsHostSidePane } from '../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 +import { setContainerElement } from '../../base/browser/domStylesheets.js';
  
  const PHONE_NOTIFICATION_ROW_HEIGHT = 44;
  const SESSIONS_SIDE_PANE_DIVIDER_CLASS = 'sessions-side-pane-divider';
-@@ -503,6 +504,8 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
+@@ -553,6 +554,8 @@ export abstract class Workbench extends Disposable implements IAgentWorkbenchLay
  	) {
  		super();
  
@@ -975,8 +960,30 @@ index 37176808f1e..1484f409042 100644
  		// Sessions-scoped mobile viewport tweaks. These are applied here
  		// (rather than in the shared workbench.html) so that the regular
  		// code-web workbench — which does not handle safe-area insets — is
+diff --git a/src/vs/sessions/contrib/accountMenu/browser/account.contribution.ts b/src/vs/sessions/contrib/accountMenu/browser/account.contribution.ts
+index 68939de5306..8cabc4ca186 100644
+--- a/src/vs/sessions/contrib/accountMenu/browser/account.contribution.ts
++++ b/src/vs/sessions/contrib/accountMenu/browser/account.contribution.ts
+@@ -20,7 +20,7 @@ import { appendUpdateMenuItems as registerUpdateMenuItems } from '../../../../wo
+ import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
+ import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
+ import { fillInActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
+-import { $, addDisposableListener, append, clearNode, disposableWindowInterval, EventType, findParentWithClass, getDomNodePagePosition, isHTMLElement } from '../../../../base/browser/dom.js';
++import { $, addDisposableListener, append, clearNode, disposableWindowInterval, EventType, findParentWithClass, getActiveElement, getDomNodePagePosition, isHTMLElement } from '../../../../base/browser/dom.js';
+ import { mainWindow } from '../../../../base/browser/window.js';
+ import { ActionBar, ActionsOrientation } from '../../../../base/browser/ui/actionbar/actionbar.js';
+ import { BaseActionViewItem, IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
+@@ -553,7 +553,7 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
+ 		panelStore.add({
+ 			dispose: () => {
+ 				const panelHover = findParentWithClass(panelContent, 'sessions-account-titlebar-panel-hover');
+-				const restoreFocus = panelHover?.contains(mainWindow.document.activeElement);
++				const restoreFocus = panelHover?.contains(getActiveElement(mainWindow.document));
+ 				this.isMenuVisible = false;
+ 				this.container?.classList.remove('menu-visible');
+ 				this.renderState();
 diff --git a/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorInputContribution.ts b/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorInputContribution.ts
-index 6e8f83a9b9b..40f382a1cf7 100644
+index 431cd03fce2..35a36078991 100644
 --- a/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorInputContribution.ts
 +++ b/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorInputContribution.ts
 @@ -17,7 +17,7 @@ import { EditorOption } from '../../../../editor/common/config/editorOptions.js'
@@ -988,7 +995,7 @@ index 6e8f83a9b9b..40f382a1cf7 100644
  import { IAnchor } from '../../../../base/browser/ui/contextview/contextview.js';
  import { URI } from '../../../../base/common/uri.js';
  import { isEqual } from '../../../../base/common/resources.js';
-@@ -265,7 +265,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements
+@@ -266,7 +266,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements
  				if (this._store.isDisposed || !this._visible) {
  					return;
  				}
@@ -997,7 +1004,7 @@ index 6e8f83a9b9b..40f382a1cf7 100644
  					return;
  				}
  				this._autoHide();
-@@ -727,7 +727,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements
+@@ -741,7 +741,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements
  				}
  
  				// If the input is not focused, focus it and let the keystroke go through
@@ -1007,7 +1014,7 @@ index 6e8f83a9b9b..40f382a1cf7 100644
  				}
  			}));
 diff --git a/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorWidgetContribution.ts b/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorWidgetContribution.ts
-index c42c2740015..790468c2f48 100644
+index b1a9bf37ff7..2db941b25f2 100644
 --- a/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorWidgetContribution.ts
 +++ b/src/vs/sessions/contrib/agentFeedback/browser/agentFeedbackEditorWidgetContribution.ts
 @@ -3,7 +3,7 @@
@@ -1019,7 +1026,7 @@ index c42c2740015..790468c2f48 100644
  import { Event } from '../../../../base/common/event.js';
  import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
  import { autorun, observableSignalFromEvent } from '../../../../base/common/observable.js';
-@@ -281,7 +281,7 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
+@@ -288,7 +288,7 @@ export class AgentFeedbackEditorWidgetContribution extends Disposable implements
  		if (this._widgets.length === 0) {
  			return;
  		}
@@ -1029,10 +1036,10 @@ index c42c2740015..790468c2f48 100644
  			return;
  		}
 diff --git a/src/vs/sessions/contrib/aquarium/browser/aquariumOverlay.ts b/src/vs/sessions/contrib/aquarium/browser/aquariumOverlay.ts
-index 08c7fe457f2..08d31f54bc9 100644
+index a77f1809869..b8a37954cb5 100644
 --- a/src/vs/sessions/contrib/aquarium/browser/aquariumOverlay.ts
 +++ b/src/vs/sessions/contrib/aquarium/browser/aquariumOverlay.ts
-@@ -561,7 +561,7 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
+@@ -516,7 +516,7 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
  			positionY: randomBetween(0, Math.max(1, bounds.height - size)),
  			velocityX: Math.cos(angle) * speed,
  			velocityY: Math.sin(angle) * speed,
@@ -1098,10 +1105,10 @@ index 74b4b5c6989..8bdaee12d10 100644
  	const svg = $.SVG<SVGSVGElement>('svg');
  	svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
 diff --git a/src/vs/sessions/contrib/automations/browser/automationDialog.ts b/src/vs/sessions/contrib/automations/browser/automationDialog.ts
-index 709157eb135..c360e54ca0b 100644
+index 987111e3d3a..5d983618c2c 100644
 --- a/src/vs/sessions/contrib/automations/browser/automationDialog.ts
 +++ b/src/vs/sessions/contrib/automations/browser/automationDialog.ts
-@@ -198,7 +198,7 @@ export function registerAutomationDialogKeyboardNavigation(
+@@ -201,7 +201,7 @@ export function registerAutomationDialogKeyboardNavigation(
  		if (focusableElements.length === 0) {
  			return;
  		}
@@ -1110,21 +1117,64 @@ index 709157eb135..c360e54ca0b 100644
  		let focusedIndex = focusableElements.findIndex(element => element === activeElement);
  		if (focusedIndex < 0) {
  			focusedIndex = focusableElements.findIndex(element => !!activeElement && element.contains(activeElement));
-diff --git a/src/vs/sessions/contrib/chat/browser/externalSessionBanner.ts b/src/vs/sessions/contrib/chat/browser/externalSessionBanner.ts
-index bb1071f2d73..7c36f4259e6 100644
---- a/src/vs/sessions/contrib/chat/browser/externalSessionBanner.ts
-+++ b/src/vs/sessions/contrib/chat/browser/externalSessionBanner.ts
-@@ -313,7 +313,7 @@ export class ExternalSessionBanner extends Disposable {
- 			return;
- 		}
+diff --git a/src/vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts b/src/vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts
+index d5bfc660cdf..4d3c2607a2e 100644
+--- a/src/vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts
++++ b/src/vs/sessions/contrib/sessions/browser/sessionsTitleBarWidget.ts
+@@ -4,7 +4,7 @@
+  *--------------------------------------------------------------------------------------------*/
  
--		const hadFocus = !visible && this.domNode.contains(this.domNode.ownerDocument.activeElement);
-+		const hadFocus = !visible && this.domNode.contains(dom.getActiveElement(this.domNode.ownerDocument));
- 		this._visible = visible;
- 		this.domNode.classList.toggle('hidden', !visible);
- 		this._bannerOptions.onDidChangeLayout?.(visible);
+ import './media/sessionsTitleBarWidget.css';
+-import { $, addDisposableGenericMouseDownListener, addDisposableListener, append, EventType, getDomNodePagePosition, getWindow, isHTMLElement, reset, trackFocus } from '../../../../base/browser/dom.js';
++import { $, addDisposableGenericMouseDownListener, addDisposableListener, append, EventType, getActiveElement, getDomNodePagePosition, getWindow, isHTMLElement, reset, trackFocus } from '../../../../base/browser/dom.js';
+ import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
+ import { disposableTimeout, RunOnceScheduler } from '../../../../base/common/async.js';
+ import { combinedDisposable, Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+@@ -727,7 +727,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
+ 		const width = this._computeBlockedDropdownWidth(container);
+ 		const targetWindow = getWindow(container);
+ 		const windowContainer = this.layoutService.getContainer(targetWindow);
+-		const activeElement = targetWindow.document.activeElement;
++		const activeElement = getActiveElement(targetWindow.document);
+ 		this._focusToReturn = isHTMLElement(activeElement) ? activeElement : undefined;
+ 		this._dropdownPinned = pinned;
+ 		this.hoverService.hideHover(true);
+@@ -773,7 +773,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
+ 				}
+ 			},
+ 			onHide: () => {
+-				const restoreFocus = !!this._dropdownContainer?.contains(targetWindow.document.activeElement);
++				const restoreFocus = !!this._dropdownContainer?.contains(getActiveElement(targetWindow.document));
+ 				this._commandCenterDropdownVisibleContext.set(false);
+ 				this._closeDropdownAnimation.clear();
+ 				this._commandCenterListDisposables.clear();
+@@ -829,7 +829,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
+ 	}
+ 
+ 	private _renderCommandCenterList(viewContainer: HTMLElement, kind: CommandCenterDropdownKind, sessions: readonly ISession[], width: number): void {
+-		const restoreFocus = !!this._commandCenterList && viewContainer.contains(viewContainer.ownerDocument.activeElement);
++		const restoreFocus = !!this._commandCenterList && viewContainer.contains(getActiveElement(viewContainer.ownerDocument));
+ 		this._commandCenterListDisposables.clear();
+ 		reset(viewContainer);
+ 		const store = new DisposableStore();
+@@ -892,13 +892,13 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
+ 	}
+ 
+ 	private _scheduleDropdownPreviewHide(): void {
+-		if (this._openContextView && !this._dropdownPinned && !this._pointerOverAnchor && !this._pointerOverDropdown && !this._pointerOverSessionHover && !this._dropdownContainer?.contains(this._dropdownContainer.ownerDocument.activeElement)) {
++		if (this._openContextView && !this._dropdownPinned && !this._pointerOverAnchor && !this._pointerOverDropdown && !this._pointerOverSessionHover && !this._dropdownContainer?.contains(getActiveElement(this._dropdownContainer.ownerDocument))) {
+ 			this._hideDropdownScheduler.schedule();
+ 		}
+ 	}
+ 
+ 	private _hideDropdownPreview(): void {
+-		if (this._openContextView && !this._dropdownPinned && !this._pointerOverAnchor && !this._pointerOverDropdown && !this._pointerOverSessionHover && !this._dropdownContainer?.contains(this._dropdownContainer.ownerDocument.activeElement)) {
++		if (this._openContextView && !this._dropdownPinned && !this._pointerOverAnchor && !this._pointerOverDropdown && !this._pointerOverSessionHover && !this._dropdownContainer?.contains(getActiveElement(this._dropdownContainer.ownerDocument))) {
+ 			this._closeCommandCenterDropdown();
+ 		}
+ 	}
 diff --git a/src/vs/workbench/browser/actions/developerActions.ts b/src/vs/workbench/browser/actions/developerActions.ts
-index 431f2fe687e..e9e3e345dad 100644
+index 8fa55a16dd2..9a4e540fc61 100644
 --- a/src/vs/workbench/browser/actions/developerActions.ts
 +++ b/src/vs/workbench/browser/actions/developerActions.ts
 @@ -99,7 +99,7 @@ class InspectContextKeysAction extends Action2 {
@@ -1146,10 +1196,10 @@ index 431f2fe687e..e9e3e345dad 100644
  
  			dispose(disposables);
 diff --git a/src/vs/workbench/browser/layout.ts b/src/vs/workbench/browser/layout.ts
-index 82bf5fb128d..6f36331ccba 100644
+index b4e0a074d77..a94e0d52b63 100644
 --- a/src/vs/workbench/browser/layout.ts
 +++ b/src/vs/workbench/browser/layout.ts
-@@ -51,6 +51,7 @@ import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js'
+@@ -56,6 +56,7 @@ import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js'
  import { IAuxiliaryWindowService } from '../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
  import { CodeWindow, mainWindow } from '../../base/browser/window.js';
  import { localize } from '../../nls.js';
@@ -1157,7 +1207,7 @@ index 82bf5fb128d..6f36331ccba 100644
  
  //#region Layout Implementation
  
-@@ -320,6 +321,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
+@@ -381,6 +382,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
  		private readonly layoutOptions?: { resetLayout: boolean }
  	) {
  		super();
@@ -1189,19 +1239,19 @@ index 76f36231872..c8883613fda 100644
  		clearNode(this.element);
  		this.item = item;
 diff --git a/src/vs/workbench/browser/parts/editor/editorGroupView.ts b/src/vs/workbench/browser/parts/editor/editorGroupView.ts
-index 0239aa1dd4b..62b7b5c2802 100644
+index c15bdecf969..ed1ab880fb9 100644
 --- a/src/vs/workbench/browser/parts/editor/editorGroupView.ts
 +++ b/src/vs/workbench/browser/parts/editor/editorGroupView.ts
 @@ -11,7 +11,7 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
  import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
  import { Emitter, Event, Relay } from '../../../../base/common/event.js';
  import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
--import { Dimension, trackFocus, addDisposableListener, EventType, EventHelper, findParentWithClass, isAncestor, IDomNodePagePosition, isMouseEvent, isActiveElement, getWindow, getActiveElement, $ } from '../../../../base/browser/dom.js';
-+import { Dimension, trackFocus, addDisposableListener, EventType, EventHelper, findParentWithClass, isAncestor, IDomNodePagePosition, isMouseEvent, isActiveElement, getWindow, getActiveElement, $, getRootContainer } from '../../../../base/browser/dom.js';
+-import { Dimension, trackFocus, addDisposableListener, EventType, EventHelper, findParentWithClass, isAncestor, IDomNodePagePosition, isMouseEvent, isActiveElement, getWindow, getActiveElement, $, hide, show } from '../../../../base/browser/dom.js';
++import { Dimension, trackFocus, addDisposableListener, EventType, EventHelper, findParentWithClass, isAncestor, IDomNodePagePosition, isMouseEvent, isActiveElement, getWindow, getActiveElement, $, hide, show, getRootContainer } from '../../../../base/browser/dom.js';
  import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
  import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
  import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
-@@ -1705,7 +1705,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
+@@ -1797,7 +1797,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
  
  	private shouldRestoreFocus(target: Element): boolean {
  		const activeElement = getActiveElement();
@@ -1211,7 +1261,7 @@ index 0239aa1dd4b..62b7b5c2802 100644
  		}
  
 diff --git a/src/vs/workbench/browser/parts/editor/modalEditorPart.ts b/src/vs/workbench/browser/parts/editor/modalEditorPart.ts
-index a0807c9cb50..bceccad9311 100644
+index 4929b9559a5..feee1e5f055 100644
 --- a/src/vs/workbench/browser/parts/editor/modalEditorPart.ts
 +++ b/src/vs/workbench/browser/parts/editor/modalEditorPart.ts
 @@ -4,7 +4,7 @@
@@ -1223,7 +1273,7 @@ index a0807c9cb50..bceccad9311 100644
  import { GlobalPointerMoveMonitor } from '../../../../base/browser/globalPointerMoveMonitor.js';
  import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
  import { ActionBar, prepareActions } from '../../../../base/browser/ui/actionbar/actionbar.js';
-@@ -347,7 +347,7 @@ export class ModalEditorPart {
+@@ -348,7 +348,7 @@ export class ModalEditorPart {
  			const tabbableElements = getModalTabbableElements(modalElement);
  			const target = isBackwardTab ? tabbableElements.at(-1) : tabbableElements[0];
  			const boundary = isBackwardTab ? tabbableElements[0] : tabbableElements.at(-1);
@@ -1232,7 +1282,7 @@ index a0807c9cb50..bceccad9311 100644
  				return;
  			}
  
-@@ -1024,7 +1024,7 @@ class ModalEditorPartImpl extends EditorPart implements IModalEditorPart {
+@@ -1026,7 +1026,7 @@ class ModalEditorPartImpl extends EditorPart implements IModalEditorPart {
  	}
  
  	override create(parent: HTMLElement, options?: object): void {
@@ -1255,7 +1305,7 @@ index bd299f24b0a..d0560ce3b9c 100644
  						return;
  					}
 diff --git a/src/vs/workbench/browser/workbench.ts b/src/vs/workbench/browser/workbench.ts
-index c344a32641c..97291659332 100644
+index a0799e57485..09117a8a746 100644
 --- a/src/vs/workbench/browser/workbench.ts
 +++ b/src/vs/workbench/browser/workbench.ts
 @@ -83,6 +83,9 @@ export class Workbench extends Layout {
@@ -1268,7 +1318,7 @@ index c344a32641c..97291659332 100644
  	}
  
  	protected registerErrorHandler(logService: ILogService): void {
-@@ -343,9 +346,6 @@ export class Workbench extends Layout {
+@@ -345,9 +348,6 @@ export class Workbench extends Layout {
  
  		// Notification Handlers
  		this.createNotificationsHandlers(instantiationService, notificationService);
@@ -1279,7 +1329,7 @@ index c344a32641c..97291659332 100644
  
  	private createPart(id: string, role: string, classes: string[]): HTMLElement {
 diff --git a/src/vs/workbench/contrib/browserView/electron-browser/widgets/browserUrlBarWidget.ts b/src/vs/workbench/contrib/browserView/electron-browser/widgets/browserUrlBarWidget.ts
-index 780eed233a9..b3e75ef972d 100644
+index e389f837be9..11ee01ef33a 100644
 --- a/src/vs/workbench/contrib/browserView/electron-browser/widgets/browserUrlBarWidget.ts
 +++ b/src/vs/workbench/contrib/browserView/electron-browser/widgets/browserUrlBarWidget.ts
 @@ -4,7 +4,7 @@
@@ -1289,9 +1339,9 @@ index 780eed233a9..b3e75ef972d 100644
 -import { $, addDisposableListener, AnimationFrameScheduler, EventType, isHTMLInputElement } from '../../../../../base/browser/dom.js';
 +import { $, addDisposableListener, AnimationFrameScheduler, EventType, getActiveElement, isHTMLInputElement } from '../../../../../base/browser/dom.js';
  import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
- import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
- import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
-@@ -136,7 +136,7 @@ export class BrowserUrlBarWidget extends Disposable {
+ import { status } from '../../../../../base/browser/ui/aria/aria.js';
+ import { IManagedHover } from '../../../../../base/browser/ui/hover/hover.js';
+@@ -142,7 +142,7 @@ export class BrowserUrlBarWidget extends Disposable {
  	 */
  	refreshUrl(): void {
  		this._updateReadonly();
@@ -1300,7 +1350,7 @@ index 780eed233a9..b3e75ef972d 100644
  		if (!isEditing) {
  			this._renderUrl();
  		}
-@@ -159,7 +159,7 @@ export class BrowserUrlBarWidget extends Disposable {
+@@ -165,7 +165,7 @@ export class BrowserUrlBarWidget extends Disposable {
  	 * display focused) so we don't clobber their in-progress text.
  	 */
  	previewUrl(url: string): void {
@@ -1309,7 +1359,7 @@ index 780eed233a9..b3e75ef972d 100644
  		if (!isEditing) {
  			this._renderUrl(url);
  		}
-@@ -240,7 +240,7 @@ export class BrowserUrlBarWidget extends Disposable {
+@@ -246,7 +246,7 @@ export class BrowserUrlBarWidget extends Disposable {
  		//   - Typing into the display promotes the edit into the picker via `input`.
  		let pendingMouseFocus = false;
  		this._register(addDisposableListener(this._urlDisplay, EventType.POINTER_DOWN, () => {
@@ -1318,7 +1368,7 @@ index 780eed233a9..b3e75ef972d 100644
  				pendingMouseFocus = true;
  			}
  		}));
-@@ -696,7 +696,7 @@ export class BrowserUrlBarWidget extends Disposable {
+@@ -731,7 +731,7 @@ export class BrowserUrlBarWidget extends Disposable {
  		// on the display when focus returns there (e.g. Escape).
  		let selectionAtHide: { start: number; end: number; direction: 'forward' | 'backward' } | undefined;
  		disposables.add(picker.onWillHide(() => {
@@ -1328,7 +1378,7 @@ index 780eed233a9..b3e75ef972d 100644
  				selectionAtHide = {
  					start: active.selectionStart,
 diff --git a/src/vs/workbench/contrib/chat/browser/actions/chatAccessibilityActions.ts b/src/vs/workbench/contrib/chat/browser/actions/chatAccessibilityActions.ts
-index b3a4dacda31..e2f207a7c66 100644
+index bf93db996aa..6843ac3f0f2 100644
 --- a/src/vs/workbench/contrib/chat/browser/actions/chatAccessibilityActions.ts
 +++ b/src/vs/workbench/contrib/chat/browser/actions/chatAccessibilityActions.ts
 @@ -19,6 +19,7 @@ import { AccessibleViewProviderId } from '../../../../../platform/accessibility/
@@ -1380,7 +1430,7 @@ index b5f3a499b8f..9fb8a3dba5d 100644
  		}
  
 diff --git a/src/vs/workbench/contrib/chat/browser/agentSessions/experiments/agentTitleBarStatusWidget.ts b/src/vs/workbench/contrib/chat/browser/agentSessions/experiments/agentTitleBarStatusWidget.ts
-index 87da3369106..2a9decc9789 100644
+index 25ed6e979e0..f78eac921a4 100644
 --- a/src/vs/workbench/contrib/chat/browser/agentSessions/experiments/agentTitleBarStatusWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/agentSessions/experiments/agentTitleBarStatusWidget.ts
 @@ -4,7 +4,7 @@
@@ -1392,7 +1442,7 @@ index 87da3369106..2a9decc9789 100644
  import { renderIcon } from '../../../../../../base/browser/ui/iconLabel/iconLabels.js';
  import { Disposable, DisposableStore } from '../../../../../../base/common/lifecycle.js';
  import { Codicon } from '../../../../../../base/common/codicons.js';
-@@ -296,7 +296,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
+@@ -307,7 +307,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
  		if (!this._container) {
  			return;
  		}
@@ -1402,10 +1452,10 @@ index 87da3369106..2a9decc9789 100644
  			activeElement.blur();
  		}
 diff --git a/src/vs/workbench/contrib/chat/browser/aiCustomization/customizationCardList.ts b/src/vs/workbench/contrib/chat/browser/aiCustomization/customizationCardList.ts
-index d9f2861468d..ea32d5f9249 100644
+index e766a595ade..f681d88ec31 100644
 --- a/src/vs/workbench/contrib/chat/browser/aiCustomization/customizationCardList.ts
 +++ b/src/vs/workbench/contrib/chat/browser/aiCustomization/customizationCardList.ts
-@@ -277,7 +277,7 @@ export class CustomizationCardListController extends Disposable {
+@@ -282,7 +282,7 @@ export class CustomizationCardListController extends Disposable {
  			}));
  			this._register(DOM.addDisposableListener(action, DOM.EventType.FOCUS_OUT, () => {
  				DOM.getWindow(entry.row).queueMicrotask(() => {
@@ -1415,7 +1465,7 @@ index d9f2861468d..ea32d5f9249 100644
  					}
  				});
 diff --git a/src/vs/workbench/contrib/chat/browser/chatInputPills.ts b/src/vs/workbench/contrib/chat/browser/chatInputPills.ts
-index 0dbea06845a..bb56e91ece1 100644
+index 60ecb8d4473..7911544eee0 100644
 --- a/src/vs/workbench/contrib/chat/browser/chatInputPills.ts
 +++ b/src/vs/workbench/contrib/chat/browser/chatInputPills.ts
 @@ -4,7 +4,7 @@
@@ -1427,17 +1477,30 @@ index 0dbea06845a..bb56e91ece1 100644
  import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
  import type { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
  import { Action, Separator, SubmenuAction, toAction, type IAction, type IActionRunner } from '../../../../base/common/actions.js';
-@@ -494,7 +494,7 @@ export class ChatInputPills extends Disposable {
- 			const anyRestorable = [...kindsWithData.read(reader)].some(kind => this._visibility.isVisible(kind, reader) || !isSessionChatPillHiddenByDefault(kind));
- 			return anyVisible ? 'visible' : anyRestorable ? 'empty' : 'hidden';
- 		}).recomputeInitiallyAndOnChange(this._store, state => {
+@@ -566,7 +566,7 @@ export class ChatInputPills extends Disposable {
+ 		// and pill size changes are already rescanned by the row's resize observer.
+ 		this._register(autorun(reader => {
+ 			const state = rowState.read(reader);
 -			const activeElement = getWindow(this._row.content).document.activeElement;
 +			const activeElement = getActiveElement(this._row.content.ownerDocument);
  			const restoreInputFocus = state === 'hidden' && !!activeElement && this._row.content.contains(activeElement);
  			const visible = state !== 'hidden';
  			this.element.classList.toggle('hidden', !visible);
+diff --git a/src/vs/workbench/contrib/chat/browser/chatResources/chatResourcesControl.ts b/src/vs/workbench/contrib/chat/browser/chatResources/chatResourcesControl.ts
+index 4aadb3594ba..9b62fd6d805 100644
+--- a/src/vs/workbench/contrib/chat/browser/chatResources/chatResourcesControl.ts
++++ b/src/vs/workbench/contrib/chat/browser/chatResources/chatResourcesControl.ts
+@@ -453,7 +453,7 @@ class ChatShownResourceFrame extends Disposable {
+ 			const drag = new DisposableStore();
+ 			// Like the workbench sash: webview iframes would otherwise swallow the pointer while it passes over them.
+ 			// eslint-disable-next-line eslint-js/no-restricted-syntax
+-			const iframes = [...handle.ownerDocument.getElementsByTagName('iframe')];
++			const iframes = [...(handle.getRootNode() as Document | ShadowRoot).querySelectorAll('iframe')];
+ 			for (const iframe of iframes) {
+ 				iframe.classList.add('pointer-events-disabled');
+ 			}
 diff --git a/src/vs/workbench/contrib/chat/browser/promptTimeline/promptTimelineGutterRail.ts b/src/vs/workbench/contrib/chat/browser/promptTimeline/promptTimelineGutterRail.ts
-index 8d821da0a84..bb5eeef55b5 100644
+index 70cb6f4a6b0..694d8586084 100644
 --- a/src/vs/workbench/contrib/chat/browser/promptTimeline/promptTimelineGutterRail.ts
 +++ b/src/vs/workbench/contrib/chat/browser/promptTimeline/promptTimelineGutterRail.ts
 @@ -3,7 +3,7 @@
@@ -1448,27 +1511,16 @@ index 8d821da0a84..bb5eeef55b5 100644
 +import { $, addDisposableListener, append, clearNode, EventType, getActiveElement, getWindow } from '../../../../../base/browser/dom.js';
  import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
  import { Gesture, EventType as TouchEventType } from '../../../../../base/browser/touch.js';
- import { Emitter, Event } from '../../../../../base/common/event.js';
-@@ -405,8 +405,8 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
- 			&& ticks.every((t, i) => this._rows[i]?.tick.requestId === t.requestId);
- 		if (sameStructure) {
- 			// Note the focused target before any button can disappear underneath it.
--			const doc = getWindow(this._domNode).document;
--			const focusedCell = this._isLiveCell(doc.activeElement) ? doc.activeElement : undefined;
-+			const activeElement = getActiveElement(this._domNode.ownerDocument);
-+			const focusedCell = this._isLiveCell(activeElement) ? activeElement : undefined;
- 			// Only the stats changed (streaming edits); update them in place so focus/hover are kept.
- 			for (let i = 0; i < ticks.length; i++) {
- 				if (!promptTickEquals(this._rows[i].tick, ticks[i])) {
-@@ -561,7 +561,7 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
+ import { Button } from '../../../../../base/browser/ui/button/button.js';
+@@ -577,7 +577,7 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
  			this._close();
  			return;
  		}
 -		const activeElement = getWindow(this._domNode).document.activeElement;
 +		const activeElement = getActiveElement(this._domNode.ownerDocument);
- 		const currentIndex = this._rows.findIndex(r => r.jump === activeElement || r.diff === activeElement);
- 		const currentColumn: RowColumn = this._rows[currentIndex]?.diff === activeElement ? 'diff' : 'jump';
- 		let nextIndex = currentIndex;
+ 		const currentIndex = this._rows.findIndex(r => r.jump === activeElement);
+ 		if (event.keyCode === KeyCode.Enter) {
+ 			// Activate the row button here: unhandled, Enter reaches workbench keybindings scoped to the
 diff --git a/src/vs/workbench/contrib/chat/browser/promptTimeline/promptTimelineRulerRail.ts b/src/vs/workbench/contrib/chat/browser/promptTimeline/promptTimelineRulerRail.ts
 index daa06865114..ae8d3769427 100644
 --- a/src/vs/workbench/contrib/chat/browser/promptTimeline/promptTimelineRulerRail.ts
@@ -1522,24 +1574,37 @@ index e8bea3cf170..ed0da21a7a4 100644
  			this.welcome.clear();
  			clearNode(content);
  			const info = this.updateService.updateInfo.read(reader);
+diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatHtmlPreviewPart.ts b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatHtmlPreviewPart.ts
+index b0998480543..cace6005352 100644
+--- a/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatHtmlPreviewPart.ts
++++ b/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatHtmlPreviewPart.ts
+@@ -205,7 +205,7 @@ export class ChatHtmlPreviewPart extends Disposable {
+ 	}
+ 
+ 	get isFocused(): boolean {
+-		return this.element.contains(dom.getWindow(this.element).document.activeElement);
++		return this.element.contains(dom.getActiveElement(this.element.ownerDocument));
+ 	}
+ 
+ 	hasSameContent(text: string): boolean {
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/chatFind/chatFindWidget.ts b/src/vs/workbench/contrib/chat/browser/widget/chatFind/chatFindWidget.ts
-index abe776b7a9b..becf6e5aefe 100644
+index d19117b602d..84c3a6fab63 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/chatFind/chatFindWidget.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/chatFind/chatFindWidget.ts
-@@ -321,7 +321,7 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
- 
- 	override show(seedText?: string, focus: boolean = true): void {
+@@ -365,7 +365,7 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
+ 			return;
+ 		}
  		if (shouldCaptureFocusBeforeShow(this.isVisible())) {
 -			this._lastFocusedElement = this._targetWindow.document.activeElement as HTMLElement | undefined;
 +			this._lastFocusedElement = dom.getActiveElement(this._targetWindow.document) as HTMLElement | undefined;
- 		}
- 		this._findWidgetVisibleKey.set(true);
- 		// Opening reads the count before the seed text reaches the model, reporting "No results".
+ 			const model = this.host.activeModel?.get();
+ 			if (model?.olderHistoryCursor) {
+ 				this._historyListeners.add(runOnChange(model.olderHistoryCursor, () => {
 diff --git a/src/vs/workbench/contrib/chat/browser/widget/input/chatInputPart.ts b/src/vs/workbench/contrib/chat/browser/widget/input/chatInputPart.ts
-index b9ac0b83813..2570d73948b 100644
+index 79b1b0e0216..294c61d0528 100644
 --- a/src/vs/workbench/contrib/chat/browser/widget/input/chatInputPart.ts
 +++ b/src/vs/workbench/contrib/chat/browser/widget/input/chatInputPart.ts
-@@ -4958,7 +4958,7 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
+@@ -5246,7 +5246,7 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
  			return;
  		}
  
@@ -1548,20 +1613,60 @@ index b9ac0b83813..2570d73948b 100644
  		const currentIndex = attachments.findIndex(attachment => attachment === activeElement);
  		let newIndex = currentIndex;
  
+diff --git a/src/vs/workbench/contrib/chatWindow/browser/chatWindowGrid.ts b/src/vs/workbench/contrib/chatWindow/browser/chatWindowGrid.ts
+index 9a366c20f30..8a878ba6226 100644
+--- a/src/vs/workbench/contrib/chatWindow/browser/chatWindowGrid.ts
++++ b/src/vs/workbench/contrib/chatWindow/browser/chatWindowGrid.ts
+@@ -3,7 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
+-import { $, addDisposableListener, EventType, getWindow, isHTMLElement, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
++import { $, addDisposableListener, EventType, getActiveElement, getWindow, isHTMLElement, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
+ import { Direction, ISerializedBranchNode, ISerializedGrid, ISerializedNode, IViewSize, Orientation, orthogonal } from '../../../../base/browser/ui/grid/grid.js';
+ import { Emitter, Event } from '../../../../base/common/event.js';
+ import { combinedDisposable, Disposable, DisposableMap, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+@@ -1132,7 +1132,7 @@ export class ChatWindowGrid extends Disposable {
+ 		if (grid && baseKey === this._baseTopologyKey) {
+ 			// The part grid may rebuild its grid for them, such as across the chat and the main part with the strip running past
+ 			// them, which takes the focus from what had it, such as the chat input
+-			const focused = this._container.ownerDocument.activeElement;
++			const focused = getActiveElement(this._container.ownerDocument);
+ 			if (!terminals) {
+ 				grid.removeCell(ChatWindowGridCell.Terminals);
+ 				this._terminalsInGrid = false;
+@@ -1159,7 +1159,7 @@ export class ChatWindowGrid extends Disposable {
+ 		const serializedGrid = restored ?? this._serializeArrangement(splitLayout, topology, key, baseKey, terminals ? position : undefined, { width, height });
+ 		const state = { grid: serializedGrid, hidden: [], parts: {}, created: Array.from(this._created.keys()) };
+ 		// The parts move into the cells of the new grid, which takes the focus from what had it in them, such as the chat input
+-		const focused = this._container.ownerDocument.activeElement;
++		const focused = getActiveElement(this._container.ownerDocument);
+ 		const partGrid = this._grid.value = PartGrid.restore(this._container, state, id => this._contentOf(id), this._editorGroupsService);
+ 		this._partFactoryRegistration.value = this._partFactory && partGrid.setPartFactory(this._partFactory);
+ 		// A part dropped on the chat goes beside it: its editors would join the chat's group, whose title is the chat's own.
+@@ -1294,7 +1294,7 @@ export class ChatWindowGrid extends Disposable {
+ 
+ 	/** Gives the focus back to `focused`, an element of the window that lost it as the grid arranged its cells. */
+ 	private _restoreFocus(focused: Element | null): void {
+-		if (isHTMLElement(focused) && focused.isConnected && this._container.contains(focused) && this._container.ownerDocument.activeElement !== focused) {
++		if (isHTMLElement(focused) && focused.isConnected && this._container.contains(focused) && getActiveElement(this._container.ownerDocument) !== focused) {
+ 			focused.focus();
+ 		}
+ 	}
 diff --git a/src/vs/workbench/contrib/issue/browser/issueReporterOverlay.ts b/src/vs/workbench/contrib/issue/browser/issueReporterOverlay.ts
-index 44356a9a224..13573a312d4 100644
+index 5f4e3996e22..78bf7348fa6 100644
 --- a/src/vs/workbench/contrib/issue/browser/issueReporterOverlay.ts
 +++ b/src/vs/workbench/contrib/issue/browser/issueReporterOverlay.ts
 @@ -7,7 +7,7 @@ import { KeybindingLabel } from '../../../../base/browser/ui/keybindingLabel/key
  import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
  import { OS } from '../../../../base/common/platform.js';
  import './media/issueReporterOverlay.css';
--import { $, addDisposableListener, append, disposableWindowInterval, EventType, getWindow, isHTMLElement } from '../../../../base/browser/dom.js';
-+import { $, addDisposableListener, append, disposableWindowInterval, EventType, getActiveElement, getDocument, getWindow, isHTMLElement } from '../../../../base/browser/dom.js';
+-import { $, addDisposableGenericMouseDownListener, addDisposableListener, append, disposableWindowInterval, EventType, getWindow, isHTMLElement } from '../../../../base/browser/dom.js';
++import { $, addDisposableGenericMouseDownListener, addDisposableListener, append, disposableWindowInterval, EventType, getActiveElement, getDocument, getWindow, isHTMLElement } from '../../../../base/browser/dom.js';
  import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
  import { status } from '../../../../base/browser/ui/aria/aria.js';
  import { Button } from '../../../../base/browser/ui/button/button.js';
-@@ -838,7 +838,7 @@ export class IssueReporterOverlay {
+@@ -966,7 +966,7 @@ export class IssueReporterOverlay {
  	private insertDescriptionText(text: string, atEnd = false): void {
  		const input = this.descriptionInput;
  		const targetWindow = getWindow(input);
@@ -1570,7 +1675,7 @@ index 44356a9a224..13573a312d4 100644
  		const { selectionStart, selectionEnd, selectionDirection } = input;
  		this.descriptionContainer.hidden = false;
  		if (atEnd) {
-@@ -848,7 +848,7 @@ export class IssueReporterOverlay {
+@@ -976,7 +976,7 @@ export class IssueReporterOverlay {
  		if (!atEnd || targetWindow.document.hasFocus()) {
  			input.focus({ preventScroll: true });
  		}
@@ -1579,7 +1684,7 @@ index 44356a9a224..13573a312d4 100644
  			input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end');
  			input.dispatchEvent(new InputEvent('input', { bubbles: true }));
  		}
-@@ -1304,7 +1304,7 @@ export class IssueReporterOverlay {
+@@ -1447,7 +1447,7 @@ export class IssueReporterOverlay {
  		if (!diagContainer || this.disposed) {
  			return;
  		}
@@ -1588,11 +1693,20 @@ index 44356a9a224..13573a312d4 100644
  		let focusedControl: { option: DiagnosticOption; control: 'include' | 'details' } | undefined;
  		for (const [option, controls] of this.diagnosticControls) {
  			if (activeElement === controls.include || activeElement === controls.details) {
+@@ -2356,7 +2356,7 @@ export class IssueReporterOverlay {
+ 			return;
+ 		}
+ 		// The cards are replaced, so focus moves to the new card of the edited image when it was on the old one.
+-		const activeElement = getWindow(this.screenshotContainer).document.activeElement;
++		const activeElement = getActiveElement(getDocument(this.screenshotContainer));
+ 		const refocus = isHTMLElement(activeElement) && this.screenshotContainer.contains(activeElement);
+ 		if (this.applyImageEdit(id, screenshot, edit.annotated ? edit.image.dataUrl : undefined, edit.annotationState, edit.annotated) && refocus) {
+ 			this.attachmentCards.get(id)?.focus();
 diff --git a/src/vs/workbench/contrib/notebook/browser/notebookEditorWidget.ts b/src/vs/workbench/contrib/notebook/browser/notebookEditorWidget.ts
-index 400bc1ed5cf..14679a0e6b0 100644
+index b0d2e3f3aed..17a468cb8c2 100644
 --- a/src/vs/workbench/contrib/notebook/browser/notebookEditorWidget.ts
 +++ b/src/vs/workbench/contrib/notebook/browser/notebookEditorWidget.ts
-@@ -1850,7 +1850,7 @@ export class NotebookEditorWidget extends Disposable implements INotebookEditorD
+@@ -1860,7 +1860,7 @@ export class NotebookEditorWidget extends Disposable implements INotebookEditorD
  				const element = this.viewModel.cellAt(focusRange.start);
  				if (element) {
  					const itemDOM = this._list.domElementOfElement(element);
@@ -1601,7 +1715,7 @@ index 400bc1ed5cf..14679a0e6b0 100644
  
  					state.editorFocused = editorFocused;
  					state.focus = focusRange.start;
-@@ -2450,8 +2450,8 @@ export class NotebookEditorWidget extends Disposable implements INotebookEditorD
+@@ -2462,8 +2462,8 @@ export class NotebookEditorWidget extends Disposable implements INotebookEditorD
  		} else {
  			// focus container
  			const itemDOM = this._list.domElementOfElement(cell);
@@ -1638,7 +1752,7 @@ index a23d2f8b28e..3f9739cf607 100644
  				}
  			}));
 diff --git a/src/vs/workbench/contrib/notebook/browser/view/cellParts/codeCell.ts b/src/vs/workbench/contrib/notebook/browser/view/cellParts/codeCell.ts
-index 5f68866684f..c9998a93ceb 100644
+index 7aed10c58b8..5c4af6fdd59 100644
 --- a/src/vs/workbench/contrib/notebook/browser/view/cellParts/codeCell.ts
 +++ b/src/vs/workbench/contrib/notebook/browser/view/cellParts/codeCell.ts
 @@ -34,7 +34,7 @@ import { CellEditorOptions } from './cellEditorOptions.js';
@@ -1659,7 +1773,7 @@ index 5f68866684f..c9998a93ceb 100644
  					{
  						this.templateData.editor.focus();
  					}
-@@ -501,7 +501,7 @@ export class CodeCell extends Disposable {
+@@ -506,7 +506,7 @@ export class CodeCell extends Disposable {
  		// the document active element is inside the notebook editor or the document body (cell editor being disposed previously)
  		return this.notebookEditor.getActiveCell() === this.viewCell
  			&& this.viewCell.focusMode === CellFocusMode.Editor
@@ -1756,7 +1870,7 @@ index ea5c3474c63..252475994c5 100644
  					preferencesEditor.focusSettings(true);
  				}
 diff --git a/src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts b/src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts
-index d9c338df77c..d10e64c022a 100644
+index 9698347e91d..972947924d5 100644
 --- a/src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts
 +++ b/src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts
 @@ -1262,7 +1262,7 @@ export class SettingsEditor2 extends EditorPane {
@@ -1777,8 +1891,199 @@ index d9c338df77c..d10e64c022a 100644
  		return (activeElement && DOM.isAncestorOfActiveElement(element)) ?
  			<HTMLElement>activeElement :
  			null;
+diff --git a/src/vs/workbench/contrib/screenshotTool/browser/screenshotToolService.ts b/src/vs/workbench/contrib/screenshotTool/browser/screenshotToolService.ts
+index 8069925f305..be70be9c639 100644
+--- a/src/vs/workbench/contrib/screenshotTool/browser/screenshotToolService.ts
++++ b/src/vs/workbench/contrib/screenshotTool/browser/screenshotToolService.ts
+@@ -3,7 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
+-import { $, addDisposableListener, EventType, getActiveWindow, getWindow, isHTMLElement, onDidUnregisterWindow, onWillUnregisterWindow } from '../../../../base/browser/dom.js';
++import { $, addDisposableListener, EventType, getActiveElement, getActiveWindow, getWindow, isHTMLElement, onDidUnregisterWindow, onWillUnregisterWindow } from '../../../../base/browser/dom.js';
+ import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
+ import { CodeWindow, mainWindow } from '../../../../base/browser/window.js';
+ import { DeferredPromise, isThenable, timeout } from '../../../../base/common/async.js';
+@@ -219,7 +219,7 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
+ 	async edit(screenshot: IScreenshotToolEditable, surface: ScreenshotToolSurface, name?: string): Promise<IScreenshotToolEdit | undefined> {
+ 		// The Images Preview opens as a modal editor in the main window, which comes to the front, and focus goes back to a reporter in its own window afterwards.
+ 		const previousWindow = getActiveWindow();
+-		const previousFocus = previousWindow.document.activeElement;
++		const previousFocus = getActiveElement(previousWindow.document);
+ 		const outcome = new DeferredPromise<IScreenshotToolEdit | undefined>();
+ 		const { data, mimeType } = getScreenshotToolImageData(screenshot.original);
+ 		const input = new ImageCarouselEditorInput({
+@@ -388,7 +388,7 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
+ 		}
+ 		// Keyboard input, such as Escape to cancel, only reaches the focused window.
+ 		const previousWindow = getActiveWindow();
+-		const previousFocus = new Set([targetWindow.document.activeElement, previousWindow.document.activeElement]);
++		const previousFocus = new Set([getActiveElement(targetWindow.document), getActiveElement(previousWindow.document)]);
+ 		if (previousWindow !== targetWindow) {
+ 			void this.hostService.focus(targetWindow);
+ 		}
+diff --git a/src/vs/workbench/contrib/sessions/browser/chat/externalSessionBanner.ts b/src/vs/workbench/contrib/sessions/browser/chat/externalSessionBanner.ts
+index 884c366628d..0a89466bbed 100644
+--- a/src/vs/workbench/contrib/sessions/browser/chat/externalSessionBanner.ts
++++ b/src/vs/workbench/contrib/sessions/browser/chat/externalSessionBanner.ts
+@@ -313,7 +313,7 @@ export class ExternalSessionBanner extends Disposable {
+ 			return;
+ 		}
+ 
+-		const hadFocus = !visible && this.domNode.contains(this.domNode.ownerDocument.activeElement);
++		const hadFocus = !visible && this.domNode.contains(dom.getActiveElement(this.domNode.ownerDocument));
+ 		this._visible = visible;
+ 		this.domNode.classList.toggle('hidden', !visible);
+ 		this._bannerOptions.onDidChangeLayout?.(visible);
+diff --git a/src/vs/workbench/contrib/sessions/browser/chat/sharedChatInputComposer.ts b/src/vs/workbench/contrib/sessions/browser/chat/sharedChatInputComposer.ts
+index aa799729b5e..caaaaf150dc 100644
+--- a/src/vs/workbench/contrib/sessions/browser/chat/sharedChatInputComposer.ts
++++ b/src/vs/workbench/contrib/sessions/browser/chat/sharedChatInputComposer.ts
+@@ -1139,9 +1139,9 @@ export class SharedChatInputComposer extends Disposable implements INewSessionCo
+ 		}
+ 		const targetWindow = dom.getWindow(widget.domNode);
+ 		const hadFocus = widget.input.hasFocus();
+-		let disabledInputFocus = targetWindow.document.activeElement;
++		let disabledInputFocus = dom.getActiveElement(targetWindow.document);
+ 		const canRestoreInputFocus = () => {
+-			const activeElement = targetWindow.document.activeElement;
++			const activeElement = dom.getActiveElement(targetWindow.document);
+ 			return this.options.inputVisible?.get() !== false && this.options.hostVisible?.get() !== false
+ 				&& (activeElement === targetWindow.document.body || activeElement === disabledInputFocus || widget.input.hasFocus());
+ 		};
+@@ -1154,7 +1154,7 @@ export class SharedChatInputComposer extends Disposable implements INewSessionCo
+ 			// The request is already captured, so edits made while it waits would be lost.
+ 			this._sending.set(true, undefined);
+ 			widget.input.setInputEnabled(false, this.options.preserveInputFocusOnSend);
+-			disabledInputFocus = targetWindow.document.activeElement;
++			disabledInputFocus = dom.getActiveElement(targetWindow.document);
+ 			let readiness: 'ready' | 'timeout' | 'disposed';
+ 			try {
+ 				readiness = await this._whenCanSendRequest();
+@@ -1182,7 +1182,7 @@ export class SharedChatInputComposer extends Disposable implements INewSessionCo
+ 			});
+ 			// The request is already captured, so edits made while the host confirms would be lost.
+ 			widget.input.setInputEnabled(false, this.options.preserveInputFocusOnSend);
+-			disabledInputFocus = targetWindow.document.activeElement;
++			disabledInputFocus = dom.getActiveElement(targetWindow.document);
+ 			let confirmed = false;
+ 			try {
+ 				confirmed = await this.options.confirmSend(query);
+@@ -1220,7 +1220,7 @@ export class SharedChatInputComposer extends Disposable implements INewSessionCo
+ 		const restoreFocusAfterSend = hadFocus && canRestoreInputFocus();
+ 		this._sending.set(true, undefined);
+ 		widget.input.setInputEnabled(false, this.options.preserveInputFocusOnSend);
+-		disabledInputFocus = targetWindow.document.activeElement;
++		disabledInputFocus = dom.getActiveElement(targetWindow.document);
+ 		// The send can dispose the input widget, e.g. when the composer is left while a workspace is
+ 		// applied or the send waits; the send itself completes and only the gone input is skipped.
+ 		const isInputAlive = () => this._widget === widget && !!widget.input;
+diff --git a/src/vs/workbench/contrib/sessions/browser/chat/webWorkspacePicker.ts b/src/vs/workbench/contrib/sessions/browser/chat/webWorkspacePicker.ts
+index 1c26ff1953c..61e83e94f2e 100644
+--- a/src/vs/workbench/contrib/sessions/browser/chat/webWorkspacePicker.ts
++++ b/src/vs/workbench/contrib/sessions/browser/chat/webWorkspacePicker.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { getActiveElement, getRootContainer } from '../../../../../base/browser/dom.js';
+ import { equals } from '../../../../../base/common/arrays.js';
+ import { CancellationToken, cancelOnDispose } from '../../../../../base/common/cancellation.js';
+ import { DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
+@@ -175,7 +176,7 @@ export class WebWorkspacePicker extends WorkspacePicker {
+ 					resetExpanded.dispose();
+ 					if (!token.isCancellationRequested) {
+ 						trigger.setAttribute('aria-expanded', 'false');
+-						if (trigger.isConnected && trigger.ownerDocument.activeElement === trigger.ownerDocument.body) {
++						if (trigger.isConnected && getActiveElement(trigger.ownerDocument) === getRootContainer(trigger)) {
+ 							trigger.focus();
+ 						}
+ 					}
+diff --git a/src/vs/workbench/contrib/sessions/browser/parts/chatCompositeBar.ts b/src/vs/workbench/contrib/sessions/browser/parts/chatCompositeBar.ts
+index 0b8cbefee73..a00a8c76fd5 100644
+--- a/src/vs/workbench/contrib/sessions/browser/parts/chatCompositeBar.ts
++++ b/src/vs/workbench/contrib/sessions/browser/parts/chatCompositeBar.ts
+@@ -8,7 +8,7 @@ import { Disposable, DisposableStore, MutableDisposable } from '../../../../../b
+ import { URI } from '../../../../../base/common/uri.js';
+ import { isEqual } from '../../../../../base/common/resources.js';
+ import { Emitter, Event } from '../../../../../base/common/event.js';
+-import { $, addDisposableGenericMouseDownListener, addDisposableGenericMouseUpListener, addDisposableListener, addStandardDisposableListener, DisposableResizeObserver, EventHelper, EventType, getWindow, isHTMLElement, reset } from '../../../../../base/browser/dom.js';
++import { $, addDisposableGenericMouseDownListener, addDisposableGenericMouseUpListener, addDisposableListener, addStandardDisposableListener, DisposableResizeObserver, EventHelper, EventType, getWindow, isActiveElement, isHTMLElement, reset } from '../../../../../base/browser/dom.js';
+ import { applyDragImage } from '../../../../../base/browser/ui/dnd/dnd.js';
+ import { ScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
+ import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
+@@ -730,7 +730,7 @@ export class ChatCompositeBar extends Disposable {
+ 	}
+ 
+ 	startFocusedTabEditing(): boolean {
+-		const chatTab = this._tabs.find(tab => tab.element === tab.element.ownerDocument.activeElement);
++		const chatTab = this._tabs.find(tab => isActiveElement(tab.element));
+ 		if (!chatTab) {
+ 			return false;
+ 		}
+diff --git a/src/vs/workbench/contrib/sessions/browser/parts/chatGroupsView.ts b/src/vs/workbench/contrib/sessions/browser/parts/chatGroupsView.ts
+index 2178ea5d0db..231a399e037 100644
+--- a/src/vs/workbench/contrib/sessions/browser/parts/chatGroupsView.ts
++++ b/src/vs/workbench/contrib/sessions/browser/parts/chatGroupsView.ts
+@@ -4,7 +4,7 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
+ import './media/chatGroupsView.css';
+-import { $, getWindow, isAncestorOfActiveElement, size } from '../../../../../base/browser/dom.js';
++import { $, getActiveElement, getWindow, isAncestorOfActiveElement, size } from '../../../../../base/browser/dom.js';
+ import { Color } from '../../../../../base/common/color.js';
+ import { onUnexpectedError } from '../../../../../base/common/errors.js';
+ import { DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+@@ -952,7 +952,7 @@ export class ChatGroupsView extends Themable {
+ 			if (this._groups.length <= 1) {
+ 				break;
+ 			}
+-			const hadFocus = group.view.element.contains(group.view.element.ownerDocument.activeElement);
++			const hadFocus = group.view.element.contains(getActiveElement(group.view.element.ownerDocument));
+ 			this._mutateGrid(() => {
+ 				this._grid!.removeView(group.view, Sizing.Distribute);
+ 				this._groups = this._groups.filter(g => g !== group);
+diff --git a/src/vs/workbench/contrib/sessions/browser/sessionsService.ts b/src/vs/workbench/contrib/sessions/browser/sessionsService.ts
+index 6ce3d66ddec..c689cd77415 100644
+--- a/src/vs/workbench/contrib/sessions/browser/sessionsService.ts
++++ b/src/vs/workbench/contrib/sessions/browser/sessionsService.ts
+@@ -10,6 +10,7 @@ import { onUnexpectedError } from '../../../../base/common/errors.js';
+ import { Emitter, Event } from '../../../../base/common/event.js';
+ import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+ import { ResourceMap } from '../../../../base/common/map.js';
++import { getActiveElement } from '../../../../base/browser/dom.js';
+ import { mainWindow } from '../../../../base/browser/window.js';
+ import { IHostService } from '../../../services/host/browser/host.js';
+ import { IObservable, IReader, autorun, constObservable, derived, observableValue, transaction } from '../../../../base/common/observable.js';
+@@ -978,7 +979,7 @@ export class SessionsService extends Disposable implements ISessionsService {
+ 		if (this._focusedWindowId !== mainWindow.vscodeWindowId) {
+ 			return false;
+ 		}
+-		const focused = mainWindow.document.activeElement;
++		const focused = getActiveElement(mainWindow.document);
+ 		if (!focused || focused === mainWindow.document.body) {
+ 			return false;
+ 		}
+@@ -2307,7 +2308,7 @@ export class SessionsService extends Disposable implements ISessionsService {
+ 		const skippedAt = this._focusSkippedAt;
+ 		this._focusSkippedAt = null;
+ 		// Where focus would have gone, unless the user moved it meanwhile: it is not there only when the element that held it went away or did not move since.
+-		const focused = mainWindow.document.activeElement;
++		const focused = getActiveElement(mainWindow.document);
+ 		if (!focused || focused === mainWindow.document.body || !focused.isConnected || focused === skippedAt) {
+ 			this._focusActivePane();
+ 		}
+@@ -2315,7 +2316,7 @@ export class SessionsService extends Disposable implements ISessionsService {
+ 
+ 	private _skipMainWindowFocus(): void {
+ 		this._focusPendingForMainWindow = true;
+-		this._focusSkippedAt = mainWindow.document.activeElement;
++		this._focusSkippedAt = getActiveElement(mainWindow.document);
+ 	}
+ 
+ 	hideChatFromGrid(session: ISession, chat: URI): IDisposable {
 diff --git a/src/vs/workbench/contrib/terminal/browser/terminalService.ts b/src/vs/workbench/contrib/terminal/browser/terminalService.ts
-index 83b8946afd0..57379131036 100644
+index d78d54f37c0..98da4d86e4e 100644
 --- a/src/vs/workbench/contrib/terminal/browser/terminalService.ts
 +++ b/src/vs/workbench/contrib/terminal/browser/terminalService.ts
 @@ -53,7 +53,7 @@ import { mark } from '../../../../base/common/performance.js';
@@ -1799,7 +2104,7 @@ index 83b8946afd0..57379131036 100644
  	}
  
  	async showProfileQuickPick(type: 'setDefault' | 'createInstance', cwd?: string | URI): Promise<ITerminalInstance | undefined> {
-@@ -1380,7 +1380,6 @@ class TerminalEditorStyle extends Themable {
+@@ -1381,7 +1381,6 @@ class TerminalEditorStyle extends Themable {
  	private _styleElement: HTMLElement;
  
  	constructor(
@@ -1807,7 +2112,7 @@ index 83b8946afd0..57379131036 100644
  		@ITerminalService private readonly _terminalService: ITerminalService,
  		@IThemeService private readonly _themeService: IThemeService,
  		@ITerminalProfileService private readonly _terminalProfileService: ITerminalProfileService,
-@@ -1388,7 +1387,7 @@ class TerminalEditorStyle extends Themable {
+@@ -1389,7 +1388,7 @@ class TerminalEditorStyle extends Themable {
  	) {
  		super(_themeService);
  		this._registerListeners();
@@ -1817,10 +2122,10 @@ index 83b8946afd0..57379131036 100644
  		this.updateStyles();
  	}
 diff --git a/src/vs/workbench/contrib/terminal/browser/terminalTabbedView.ts b/src/vs/workbench/contrib/terminal/browser/terminalTabbedView.ts
-index 7a3dd584458..b58e3170ff1 100644
+index 903813308df..b3338384962 100644
 --- a/src/vs/workbench/contrib/terminal/browser/terminalTabbedView.ts
 +++ b/src/vs/workbench/contrib/terminal/browser/terminalTabbedView.ts
-@@ -590,7 +590,7 @@ export class TerminalTabbedView extends Disposable {
+@@ -593,7 +593,7 @@ export class TerminalTabbedView extends Disposable {
  
  		// If the terminal is waiting to reconnect to remote terminals, then there is no TerminalInstance yet that can
  		// be focused. So wait for connection to finish, then focus.
@@ -1830,7 +2135,7 @@ index 7a3dd584458..b58e3170ff1 100644
  			const listener = this._register(Event.once(this._terminalService.onDidChangeConnectionState)(() => {
  				// Only focus the terminal if the activeElement has not changed since focus() was called
 diff --git a/src/vs/workbench/contrib/terminal/browser/terminalView.ts b/src/vs/workbench/contrib/terminal/browser/terminalView.ts
-index d845f788366..8be436ea715 100644
+index 8f2d71e5e2a..8dcc6e043a2 100644
 --- a/src/vs/workbench/contrib/terminal/browser/terminalView.ts
 +++ b/src/vs/workbench/contrib/terminal/browser/terminalView.ts
 @@ -335,7 +335,7 @@ export class TerminalViewPane extends ViewPane {
@@ -1842,8 +2147,30 @@ index d845f788366..8be436ea715 100644
  		if (previousActiveElement) {
  			const listener = this._register(Event.once(this._terminalService.onDidChangeConnectionState)(() => {
  				// Only focus the terminal if the activeElement has not changed since focus() was called
+diff --git a/src/vs/workbench/contrib/update/browser/releaseNotesEditor.ts b/src/vs/workbench/contrib/update/browser/releaseNotesEditor.ts
+index 6e80e83c86a..16c13a90ed9 100644
+--- a/src/vs/workbench/contrib/update/browser/releaseNotesEditor.ts
++++ b/src/vs/workbench/contrib/update/browser/releaseNotesEditor.ts
+@@ -4,7 +4,7 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
+ import { CancellationToken } from '../../../../base/common/cancellation.js';
+-import { $, addDisposableListener, getWindow } from '../../../../base/browser/dom.js';
++import { $, addDisposableListener, getActiveElement, getWindow } from '../../../../base/browser/dom.js';
+ import { safeSetInnerHtml, sanitizeHtml } from '../../../../base/browser/domSanitize.js';
+ import { mainWindow } from '../../../../base/browser/window.js';
+ import { allowedMarkdownHtmlAttributes, allowedMarkdownHtmlTags } from '../../../../base/browser/markdownRenderer.js';
+@@ -338,7 +338,7 @@ export class ReleaseNotesManager extends Disposable {
+ 				&& bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.right > 0
+ 				&& bounds.top < targetWindow.innerHeight && bounds.left < targetWindow.innerWidth;
+ 			const active = this._editorService.activeEditor === input
+-				&& (input.webview.isFocused || input.webview.container.contains(targetWindow.document.activeElement));
++				&& (input.webview.isFocused || input.webview.container.contains(getActiveElement(targetWindow.document)));
+ 			if (visible && !wasVisible) {
+ 				telemetry.waitForPresentation();
+ 			}
 diff --git a/src/vs/workbench/contrib/update/browser/releaseNotesTryouts.ts b/src/vs/workbench/contrib/update/browser/releaseNotesTryouts.ts
-index ef6f6ffe30b..d7df8859c58 100644
+index d7726447506..ec7d36a8b74 100644
 --- a/src/vs/workbench/contrib/update/browser/releaseNotesTryouts.ts
 +++ b/src/vs/workbench/contrib/update/browser/releaseNotesTryouts.ts
 @@ -3,7 +3,7 @@
@@ -1855,7 +2182,7 @@ index ef6f6ffe30b..d7df8859c58 100644
  import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
  import { isCancellationError } from '../../../../base/common/errors.js';
  import { Event } from '../../../../base/common/event.js';
-@@ -342,7 +342,7 @@ function applyReleaseNotesTryoutState(element: HTMLElement, state: IReleaseNotes
+@@ -355,7 +355,7 @@ function applyReleaseNotesTryoutState(element: HTMLElement, state: IReleaseNotes
  	const link = element.querySelector<HTMLAnchorElement>('.release-notes-tryout-link')!;
  	const message = element.querySelector<HTMLElement>('.release-notes-tryout-message')!;
  	const setup = element.querySelector<HTMLButtonElement>('.release-notes-tryout-setup')!;
@@ -1865,7 +2192,7 @@ index ef6f6ffe30b..d7df8859c58 100644
  	link.textContent = state.label;
  	link.setAttribute('aria-label', state.ariaLabel);
 diff --git a/src/vs/workbench/contrib/webview/browser/webviewElement.ts b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
-index 4473f67da8a..1957f5d755f 100644
+index ad5a064c135..fd7e5764a25 100644
 --- a/src/vs/workbench/contrib/webview/browser/webviewElement.ts
 +++ b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
 @@ -4,7 +4,7 @@
@@ -1887,7 +2214,7 @@ index 4473f67da8a..1957f5d755f 100644
  			// looks like https://github.com/microsoft/vscode/issues/132641
  			// where the focus is actually not in the `<iframe>`
  			return false;
-@@ -741,7 +742,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+@@ -763,7 +764,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
  	}
  
  	private isActiveElement(): boolean {
@@ -1896,7 +2223,7 @@ index 4473f67da8a..1957f5d755f 100644
  	}
  
  	private handleKeyEvent(type: 'keydown' | 'keyup', event: KeyEvent) {
-@@ -1020,8 +1021,11 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+@@ -1042,8 +1043,11 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
  				return;
  			}
  
@@ -1911,7 +2238,7 @@ index 4473f67da8a..1957f5d755f 100644
  
  			// It is possible for the webview to be contained in another window
 diff --git a/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts b/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
-index 105ad03c1d4..03277d391a3 100644
+index 52ed6c1196c..954eeaa01c2 100644
 --- a/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
 +++ b/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
 @@ -3,7 +3,7 @@
@@ -1923,7 +2250,7 @@ index 105ad03c1d4..03277d391a3 100644
  import { renderFormattedText } from '../../../../base/browser/formattedTextRenderer.js';
  import { status } from '../../../../base/browser/ui/aria/aria.js';
  import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
-@@ -1817,7 +1817,7 @@ export class GettingStartedPage extends EditorPane {
+@@ -1816,7 +1816,7 @@ export class GettingStartedPage extends EditorPane {
  	override focus() {
  		super.focus();
  
@@ -1933,7 +2260,7 @@ index 105ad03c1d4..03277d391a3 100644
  		let parent = this.container.parentElement;
  		while (parent && parent !== active) {
 diff --git a/src/vs/workbench/contrib/welcomeOnboarding/browser/onboardingVariationA.ts b/src/vs/workbench/contrib/welcomeOnboarding/browser/onboardingVariationA.ts
-index 8bf729db780..300be36096a 100644
+index 9e1123d6c7b..62e9e753060 100644
 --- a/src/vs/workbench/contrib/welcomeOnboarding/browser/onboardingVariationA.ts
 +++ b/src/vs/workbench/contrib/welcomeOnboarding/browser/onboardingVariationA.ts
 @@ -5,7 +5,7 @@
@@ -1945,7 +2272,7 @@ index 8bf729db780..300be36096a 100644
  import { isCancellationError } from '../../../../base/common/errors.js';
  import { StopWatch } from '../../../../base/common/stopwatch.js';
  import { URI } from '../../../../base/common/uri.js';
-@@ -175,7 +175,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
+@@ -174,7 +174,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
  		}
  
  		this._isShowing = true;
@@ -1954,7 +2281,7 @@ index 8bf729db780..300be36096a 100644
  
  		const container = this.layoutService.activeContainer;
  
-@@ -1216,10 +1216,10 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
+@@ -1214,10 +1214,10 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
  		const first = allFocusable[0];
  		const last = allFocusable[allFocusable.length - 1];
  
@@ -1968,7 +2295,7 @@ index 8bf729db780..300be36096a 100644
  			first.focus();
  		}
 diff --git a/src/vs/workbench/contrib/welcomeWalkthrough/browser/walkThroughPart.ts b/src/vs/workbench/contrib/welcomeWalkthrough/browser/walkThroughPart.ts
-index c6fb17f8525..8691b2f7a37 100644
+index b76550a7014..2156c8cf079 100644
 --- a/src/vs/workbench/contrib/welcomeWalkthrough/browser/walkThroughPart.ts
 +++ b/src/vs/workbench/contrib/welcomeWalkthrough/browser/walkThroughPart.ts
 @@ -32,8 +32,8 @@ import { UILabelProvider } from '../../../../base/common/keybindingLabels.js';
@@ -1984,11 +2311,11 @@ index c6fb17f8525..8691b2f7a37 100644
 @@ -159,7 +159,7 @@ export class WalkThroughPart extends EditorPane {
  			for (let node = event.target as HTMLElement; node; node = node.parentNode as HTMLElement) {
  				if (isHTMLAnchorElement(node) && node.href) {
- 					// eslint-disable-next-line no-restricted-syntax
+ 					// eslint-disable-next-line eslint-js/no-restricted-syntax
 -					const baseElement = node.ownerDocument.getElementsByTagName('base')[0] || this.window.location;
 +					const baseElement = (node.getRootNode() as ShadowRoot | Document).querySelector('base') || this.window.location;
  					if (baseElement && node.href.indexOf(baseElement.href) >= 0 && node.hash) {
- 						// eslint-disable-next-line no-restricted-syntax
+ 						// eslint-disable-next-line eslint-js/no-restricted-syntax
  						const scrollTarget = this.content.querySelector(node.hash);
 @@ -230,7 +230,7 @@ export class WalkThroughPart extends EditorPane {
  	override focus(): void {
@@ -1999,11 +2326,42 @@ index c6fb17f8525..8691b2f7a37 100644
  		while (active && active !== this.content) {
  			active = active.parentElement;
  		}
+diff --git a/src/vs/workbench/contrib/workspaces/browser/folderLocationStatusBar.ts b/src/vs/workbench/contrib/workspaces/browser/folderLocationStatusBar.ts
+index 439e79c7ed7..ecf87675c20 100644
+--- a/src/vs/workbench/contrib/workspaces/browser/folderLocationStatusBar.ts
++++ b/src/vs/workbench/contrib/workspaces/browser/folderLocationStatusBar.ts
+@@ -154,7 +154,7 @@ export class FolderLocationStatusBarContribution extends Disposable implements I
+ 		this._register(registerOnboardingTargetProvider(FOLDER_LOCATION_INTRODUCTION_TARGET_ID, scope => {
+ 			// The status bar names each item element after its entry id, but does not expose the element otherwise.
+ 			// eslint-disable-next-line eslint-js/no-restricted-syntax -- see above
+-			const element = scope === undefined ? mainWindow.document.getElementById(FOLDER_LOCATION_STATUS_ENTRY_ID) : null;
++			const element = scope === undefined ? (this.layoutService.mainContainer.getRootNode() as Document | ShadowRoot).getElementById(FOLDER_LOCATION_STATUS_ENTRY_ID) : null;
+ 			return element ? { element } : undefined;
+ 		}));
+ 
+@@ -323,7 +323,7 @@ registerAction2(class SwitchFolderLocationAction extends Action2 {
+ 
+ 		// The status bar names each item element after its entry id, but does not expose the element otherwise.
+ 		// eslint-disable-next-line eslint-js/no-restricted-syntax -- see above
+-		const anchor = anchorElementId ? mainWindow.document.getElementById(anchorElementId) : null;
++		const anchor = anchorElementId ? (accessor.get(IWorkbenchLayoutService).mainContainer.getRootNode() as Document | ShadowRoot).getElementById(anchorElementId) : null;
+ 
+ 		const isCurrentUri = (uri: URI) => uriIdentityService.extUri.isEqual(uri, folder.uri);
+ 		const currentLocation = folderLocationService.getLocation(folder);
 diff --git a/src/vs/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.ts b/src/vs/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.ts
-index 547adac39c1..4b0ab4c50da 100644
+index 6de6497821e..46c29cb62d4 100644
 --- a/src/vs/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.ts
 +++ b/src/vs/workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.ts
-@@ -492,6 +492,8 @@ export class BrowserAuxiliaryWindowService extends Disposable implements IAuxili
+@@ -5,7 +5,7 @@
+ 
+ import { getZoomLevel } from '../../../../base/browser/browser.js';
+ import { $, Dimension, EventHelper, EventType, ModifierKeyEmitter, addDisposableListener, copyAttributes, createLinkElement, createMetaElement, getActiveWindow, getClientArea, getWindowId, isHTMLElement, position, registerWindow, sharedMutationObserver, trackAttributes } from '../../../../base/browser/dom.js';
+-import { cloneGlobalStylesheets, isGlobalStylesheet } from '../../../../base/browser/domStylesheets.js';
++import { cloneGlobalStylesheets, isGlobalStylesheet, shadowRootContainer } from '../../../../base/browser/domStylesheets.js';
+ import { CodeWindow, ensureCodeWindow, mainWindow } from '../../../../base/browser/window.js';
+ import { coalesce } from '../../../../base/common/arrays.js';
+ import { Barrier } from '../../../../base/common/async.js';
+@@ -524,6 +524,8 @@ export class BrowserAuxiliaryWindowService extends Disposable implements IAuxili
  			mapOriginalToClone.set(originalNode, clonedNode);
  		}
  
@@ -2012,16 +2370,16 @@ index 547adac39c1..4b0ab4c50da 100644
  		// Clone all style elements and stylesheet links from the window to the child window
  		// and keep track of <link> elements to settle to signal that styles have loaded
  		// Increment pending links right from the beginning to ensure we only settle when
-@@ -499,7 +501,7 @@ export class BrowserAuxiliaryWindowService extends Disposable implements IAuxili
+@@ -531,7 +533,7 @@ export class BrowserAuxiliaryWindowService extends Disposable implements IAuxili
  		pendingLinksToSettle++;
  		try {
- 			// eslint-disable-next-line no-restricted-syntax
+ 			// eslint-disable-next-line eslint-js/no-restricted-syntax
 -			for (const originalNode of mainWindow.document.head.querySelectorAll('link[rel="stylesheet"], style')) {
 +			for (const originalNode of container.querySelectorAll('link[rel="stylesheet"], style')) {
  				cloneNode(originalNode);
  			}
  		} finally {
-@@ -513,7 +515,7 @@ export class BrowserAuxiliaryWindowService extends Disposable implements IAuxili
+@@ -545,7 +547,7 @@ export class BrowserAuxiliaryWindowService extends Disposable implements IAuxili
  
  		// Listen to new stylesheets as they are being added or removed in the main window
  		// and apply to child window (including changes to existing stylesheets elements)
@@ -2053,7 +2411,7 @@ index 1245acce54c..a2312b0d332 100644
  			return;
  		}
 diff --git a/src/vs/workbench/services/themes/browser/workbenchThemeService.ts b/src/vs/workbench/services/themes/browser/workbenchThemeService.ts
-index 28ab75641c8..b57e267d895 100644
+index 5ad7b04ec8d..6b423593c0d 100644
 --- a/src/vs/workbench/services/themes/browser/workbenchThemeService.ts
 +++ b/src/vs/workbench/services/themes/browser/workbenchThemeService.ts
 @@ -18,7 +18,7 @@ import { Event, Emitter } from '../../../../base/common/event.js';
@@ -2065,7 +2423,7 @@ index 28ab75641c8..b57e267d895 100644
  import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
  import { IFileService, FileChangeType } from '../../../../platform/files/common/files.js';
  import { URI } from '../../../../base/common/uri.js';
-@@ -912,9 +912,38 @@ class ThemeFileWatcher {
+@@ -917,9 +917,38 @@ class ThemeFileWatcher {
  	}
  }
  
@@ -2099,7 +2457,7 @@ index 28ab75641c8..b57e267d895 100644
 +	}
 +
 +	const container: HTMLElement | ShadowRoot = shadowRootContainer ?? mainWindow.document.head;
- 	// eslint-disable-next-line no-restricted-syntax
+ 	// eslint-disable-next-line eslint-js/no-restricted-syntax
 -	const themeStyles = mainWindow.document.head.getElementsByClassName(rulesClassName);
 +	const themeStyles = container.querySelectorAll(`.${rulesClassName}`);
  	if (themeStyles.length === 0) {
