@@ -33,7 +33,7 @@ index bde25a969d3..fdd9120e690 100644
  
  	codeAction: (data: { kind: string | undefined; providerId: ProviderId | undefined }) => createEditSource({ source: 'codeAction', $kind: data.kind, ...toProperties(data.providerId) } as const)
 diff --git a/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts b/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts
-index 37955ce9a53..2c550c6433c 100644
+index 1d6b6c7256e..9a6a7bb6071 100644
 --- a/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts
 +++ b/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts
 @@ -28,6 +28,7 @@ import { ICodeEditor, PastePayload } from '../../../browser/editorBrowser.js';

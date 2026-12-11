@@ -4,6 +4,7 @@ Date: Mon, 11 Mar 2024 17:32:31 +0100
 Subject: [PATCH] feat: export some classes and make some methods accessible
 
 ---
+ .../browser/copyPasteController.ts              |  6 +++---
  .../browser/keybindingCancellation.ts           |  6 ++++--
  .../browser/markerNavigationService.ts          |  2 +-
  .../gotoSymbol/browser/symbolNavigation.ts      |  2 +-
@@ -54,8 +55,39 @@ Subject: [PATCH] feat: export some classes and make some methods accessible
  .../terminal/common/embedderTerminalService.ts  |  2 +-
  .../common/remoteUserDataProfiles.ts            |  2 +-
  .../userDataSync/common/userDataSyncUtil.ts     |  2 +-
- 50 files changed, 87 insertions(+), 81 deletions(-)
+ 51 files changed, 90 insertions(+), 84 deletions(-)
 
+diff --git a/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts b/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts
+index 37955ce9a53..1d6b6c7256e 100644
+--- a/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts
++++ b/src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts
+@@ -98,7 +98,7 @@ export class CopyPasteController extends Disposable implements IEditorContributi
+ 		readonly operations: ReadonlyArray<CopyOperation>;
+ 	};
+ 
+-	private readonly _editor: ICodeEditor;
++	public readonly _editor: ICodeEditor;
+ 
+ 	private _currentPasteOperation?: CancelablePromise<boolean>;
+ 	private _pasteAsActionContext?: { readonly preferred?: PastePreference };
+@@ -163,7 +163,7 @@ export class CopyPasteController extends Disposable implements IEditorContributi
+ 		return (await this._currentPasteOperation) ?? true;
+ 	}
+ 
+-	private handleCopy(e: IClipboardCopyEvent) {
++	public handleCopy(e: IClipboardCopyEvent) {
+ 		this._logService.trace('CopyPasteController#handleCopy');
+ 		if (!this._editor.hasTextFocus()) {
+ 			return;
+@@ -227,7 +227,7 @@ export class CopyPasteController extends Disposable implements IEditorContributi
+ 		CopyPasteController._currentCopyOperation = { handle, operations };
+ 	}
+ 
+-	private async handlePaste(e: IClipboardPasteEvent) {
++	public async handlePaste(e: IClipboardPasteEvent) {
+ 		this._logService.trace('CopyPasteController#handlePaste for id : ', e.metadata?.id);
+ 
+ 		if (!this._editor.hasTextFocus()) {
 diff --git a/src/vs/editor/contrib/editorState/browser/keybindingCancellation.ts b/src/vs/editor/contrib/editorState/browser/keybindingCancellation.ts
 index 94020ce96b9..de1e9af237e 100644
 --- a/src/vs/editor/contrib/editorState/browser/keybindingCancellation.ts
