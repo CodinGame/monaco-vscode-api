@@ -184,7 +184,6 @@ ${`    default: return new Promise(function(resolve, reject) {
           }
 
           if (importMetaUrlType === 'static') {
-            const absoluteScriptDir = path.dirname(id)
             const relativeAssetPath = getRelativeAssetPath(node)
             const resolved = await this.resolve(relativeAssetPath, id)
             if (resolved == null) {
@@ -194,7 +193,8 @@ ${`    default: return new Promise(function(resolve, reject) {
             if (resolved.external) {
               return
             }
-            const absoluteAssetPath = path.resolve(absoluteScriptDir, relativeAssetPath)
+            // Use the resolved path so aliased specifiers (`vs/...`) keep their real location
+            const absoluteAssetPath = resolved.id
             const assetName = path.basename(absoluteAssetPath)
 
             try {
