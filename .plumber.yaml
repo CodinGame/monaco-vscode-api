@@ -1,0 +1,11 @@
+# Plumber configuration: the built-in defaults, with the changes below.
+extends: plumber:default
+
+github:
+  controls:
+    githubActionMustComeFromAuthorizedSources:
+      includePlumberDefaults: true
+      # third-party actions these workflows use, each recorded in .github/workflows/actions.lock
+      trustedGithubActions:
+        - jdx/mise-action
+        - nwtgck/actions-netlify
