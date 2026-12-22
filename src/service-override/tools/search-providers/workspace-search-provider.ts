@@ -318,6 +318,19 @@ export class WorkspaceSearchProvider
 
       const results: ITextSearchResult[] = []
       let match
+      let lines: string[] | undefined
+      let line = 0
+      let lineStart = 0
+      let lineEnd = fullText.indexOf('\n')
+      // Matches come in order, so the line only moves forward
+      const getPosition = (index: number): [line: number, column: number] => {
+        while (lineEnd >= 0 && lineEnd < index) {
+          line++
+          lineStart = lineEnd + 1
+          lineEnd = fullText.indexOf('\n', lineStart)
+        }
+        return [line, index - lineStart]
+      }
 
       try {
         regexp.lastIndex = 0
@@ -325,16 +338,12 @@ export class WorkspaceSearchProvider
         while ((match = regexp.exec(fullText)) !== null) {
           if (token?.isCancellationRequested) break
 
-          const lines = splitLines(fullText)
-          const lineNumber = this.getLineNumber(fullText, match.index)
-          const lineContent = lines[lineNumber] || ''
+          lines ??= splitLines(fullText)
+          const [startLine, startColumn] = getPosition(match.index)
+          const [endLine, endColumn] = getPosition(match.index + match[0].length)
+          const lineContent = lines[startLine] || ''
 
-          const searchRange = new Range(
-            lineNumber,
-            this.getColumnNumber(fullText, match.index),
-            this.getLineNumber(fullText, match.index + match[0].length),
-            this.getColumnNumber(fullText, match.index + match[0].length)
-          )
+          const searchRange = new Range(startLine, startColumn, endLine, endColumn)
 
           const textSearchMatch = new TextSearchMatch(
             lineContent,
@@ -360,28 +369,6 @@ export class WorkspaceSearchProvider
     } catch {
       return []
     }
-  }
-
-  /**
-   * Converts a character index to line number (0-based)
-   * @param content - The full file content
-   * @param index - The character index
-   * @returns The line number (0-based)
-   */
-  private getLineNumber(content: string, index: number): number {
-    const lines = content.substring(0, index).split('\n')
-    return lines.length - 1
-  }
-
-  /**
-   * Converts a character index to column number (0-based)
-   * @param content - The full file content
-   * @param index - The character index
-   * @returns The column number (0-based)
-   */
-  private getColumnNumber(content: string, index: number): number {
-    const lines = content.substring(0, index).split('\n')
-    return lines[lines.length - 1]?.length || 0
   }
 
   /**
