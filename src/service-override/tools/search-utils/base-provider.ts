@@ -11,6 +11,7 @@ import type { IWorkspaceContextService } from 'vs/platform/workspace/common/work
 import { IConfigurationService } from 'vs/platform/configuration/common/configuration.service'
 import type { FileChangesEvent, IFileStat } from 'vs/platform/files/common/files'
 import * as glob from 'vs/base/common/glob'
+import { ResourceSet } from 'vs/base/common/map'
 import { URI } from 'vs/base/common/uri'
 
 /**
@@ -19,7 +20,7 @@ import { URI } from 'vs/base/common/uri'
  */
 export abstract class BaseWorkspaceSearchProvider {
   protected readonly config: SearchConfig
-  protected readonly cachedFiles: Set<URI> = new Set()
+  protected readonly cachedFiles: Set<URI> = new ResourceSet()
   protected readonly fileService: IFileService
   protected readonly logger: ILogService
   protected readonly workspaceFolders: URI[] = []
